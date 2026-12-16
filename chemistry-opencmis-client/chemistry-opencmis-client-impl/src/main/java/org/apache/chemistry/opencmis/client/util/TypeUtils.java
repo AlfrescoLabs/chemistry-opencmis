@@ -242,12 +242,10 @@ public final class TypeUtils {
             }
         }
 
-        if (type instanceof DocumentTypeDefinition) {
+        if (type instanceof DocumentTypeDefinition docType) {
             if (type.getBaseTypeId() != BaseTypeId.CMIS_DOCUMENT) {
                 errors.add(new ValidationError("baseId", "Base type id does not match the type."));
             }
-
-            DocumentTypeDefinition docType = (DocumentTypeDefinition) type;
 
             if (docType.isVersionable() == null) {
                 errors.add(new ValidationError("versionable", "Versionable flag must be set."));

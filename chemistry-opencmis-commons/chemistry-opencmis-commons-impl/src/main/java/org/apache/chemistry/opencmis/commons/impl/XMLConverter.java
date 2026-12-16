@@ -1037,7 +1037,7 @@ public final class XMLConverter {
             return;
         }
 
-        List<String> ns = new ArrayList<String>();
+        var ns = new ArrayList<String>();
 
         if (source.getExtensions() != null) {
             for (CmisExtensionElement element : source.getExtensions()) {

@@ -121,7 +121,7 @@ public final class MimeHelper {
      * @return the encoded string
      */
     protected static String encodeRFC2231(String key, String value) {
-        StringBuilder buf = new StringBuilder(32);
+        var buf = new StringBuilder(32);
         boolean encoded = encodeRFC2231value(value, buf);
         if (encoded) {
             return "; " + key + "*=" + buf.toString();
@@ -162,7 +162,7 @@ public final class MimeHelper {
      * @return the filename
      */
     public static String decodeContentDispositionFilename(String value) {
-        Map<String, String> params = new HashMap<String, String>();
+        var params = new HashMap<String, String>();
         decodeContentDisposition(value, params);
         return params.get(DISPOSITION_FILENAME);
     }
@@ -185,7 +185,7 @@ public final class MimeHelper {
      */
     public static String decodeContentDisposition(String value, Map<String, String> params) {
         try {
-            HeaderTokenizer tokenizer = new HeaderTokenizer(value);
+            var tokenizer = new HeaderTokenizer(value);
             // get the first token, which must be an ATOM
             Token token = tokenizer.next();
             if (token.getType() != Token.ATOM) {
@@ -214,7 +214,7 @@ public final class MimeHelper {
      */
     public static String getCharsetFromContentType(String value) {
         try {
-            HeaderTokenizer tokenizer = new HeaderTokenizer(value, ";", true);
+            var tokenizer = new HeaderTokenizer(value, ";", true);
 
             // get the first token, which must be an ATOM
             Token token = tokenizer.next();
@@ -224,9 +224,8 @@ public final class MimeHelper {
 
             // the remainder is the parameters
             String remainder = tokenizer.getRemainder();
-            Map<String, String> params;
+            var params = new HashMap<String, String>();
             if (remainder != null) {
-                params = new HashMap<String, String>();
                 getParameters(remainder, params);
 
                 return params.get("charset");
@@ -254,13 +253,13 @@ public final class MimeHelper {
 
         final String trimValue = value.trim();
 
-        Map<String, Map<String, String>> result = new HashMap<String, Map<String, String>>();
+        var result = new HashMap<String, Map<String, String>>();
 
         boolean inQuotes = false;
         boolean inName = true;
         String challenge = null;
         String paramName = "";
-        StringBuilder sb = new StringBuilder(64);
+        var sb = new StringBuilder(64);
         for (int i = 0; i < trimValue.length(); i++) {
             char c = trimValue.charAt(i);
 
@@ -379,7 +378,7 @@ public final class MimeHelper {
             // the remainder is the parameters
             String remainder = tokenizer.getRemainder();
             if (remainder != null) {
-                Map<String, String> params = new HashMap<String, String>();
+                var params = new HashMap<String, String>();
                 getParameters(remainder, params);
 
                 String boundaryStr = params.get("boundary");
@@ -542,7 +541,7 @@ public final class MimeHelper {
          * @return The processed string value.
          */
         private String getEscapedValue(int start, int end) throws ParseException {
-            StringBuilder value = new StringBuilder(32);
+            var value = new StringBuilder(32);
             for (int i = start; i < end; i++) {
                 char ch = header.charAt(i);
                 // is this an escape character?
@@ -656,7 +655,7 @@ public final class MimeHelper {
      * Tweaked from geronimo-javamail_1.4_spec-1.7.1. ParameterList
      */
     protected static Map<String, String> getParameters(String list, Map<String, String> params) throws ParseException {
-        HeaderTokenizer tokenizer = new HeaderTokenizer(list);
+        var tokenizer = new HeaderTokenizer(list);
         while (true) {
             Token token = tokenizer.next();
             switch (token.getType()) {

@@ -195,7 +195,7 @@ public final class JSONConverter {
             return null;
         }
 
-        JSONObject result = new JSONObject();
+        var result = new JSONObject();
 
         result.put(JSON_REPINFO_ID, repositoryInfo.getId());
         result.put(JSON_REPINFO_NAME, repositoryInfo.getName());
@@ -211,7 +211,7 @@ public final class JSONConverter {
         setIfNotNull(JSON_REPINFO_THIN_CLIENT_URI, repositoryInfo.getThinClientUri(), result);
         setIfNotNull(JSON_REPINFO_CHANGES_INCOMPLETE, repositoryInfo.getChangesIncomplete(), result);
 
-        JSONArray changesOnType = new JSONArray();
+        var changesOnType = new JSONArray();
         if (repositoryInfo.getChangesOnType() != null) {
             for (BaseTypeId type : repositoryInfo.getChangesOnType()) {
                 if (type != null) {
@@ -225,7 +225,7 @@ public final class JSONConverter {
         setIfNotNull(JSON_REPINFO_PRINCIPAL_ID_ANYONE, repositoryInfo.getPrincipalIdAnyone(), result);
 
         if (isNotEmpty(repositoryInfo.getExtensionFeatures())) {
-            JSONArray extendedFeatures = new JSONArray();
+            var extendedFeatures = new JSONArray();
 
             for (ExtensionFeature feature : repositoryInfo.getExtensionFeatures()) {
                 extendedFeatures.add(convert(feature));
@@ -270,7 +270,7 @@ public final class JSONConverter {
             return null;
         }
 
-        JSONObject jsonFeature = new JSONObject();
+        var jsonFeature = new JSONObject();
 
         setIfNotNull(JSON_FEATURE_ID, feature.getId(), jsonFeature);
         setIfNotNull(JSON_FEATURE_URL, feature.getUrl(), jsonFeature);
@@ -279,7 +279,7 @@ public final class JSONConverter {
         setIfNotNull(JSON_FEATURE_DESCRIPTION, feature.getDescription(), jsonFeature);
 
         if (isNotEmpty(feature.getFeatureData())) {
-            JSONObject data = new JSONObject();
+            var data = new JSONObject();
             data.putAll(feature.getFeatureData());
             jsonFeature.put(JSON_FEATURE_DATA, data);
         }
@@ -297,7 +297,7 @@ public final class JSONConverter {
             return null;
         }
 
-        JSONObject result = new JSONObject();
+        var result = new JSONObject();
 
         result.put(JSON_CAP_CONTENT_STREAM_UPDATABILITY,
                 getJSONEnumValue(capabilities.getContentStreamUpdatesCapability()));
@@ -319,10 +319,10 @@ public final class JSONConverter {
         if (capabilities.getCreatablePropertyTypes() != null) {
             CreatablePropertyTypes creatablePropertyTypes = capabilities.getCreatablePropertyTypes();
 
-            JSONObject creatablePropertyTypesJson = new JSONObject();
+            var creatablePropertyTypesJson = new JSONObject();
 
             if (creatablePropertyTypes.canCreate() != null) {
-                JSONArray canCreate = new JSONArray();
+                var canCreate = new JSONArray();
                 for (PropertyType propType : creatablePropertyTypes.canCreate()) {
                     if (propType != null) {
                         canCreate.add(propType.value());
@@ -339,7 +339,7 @@ public final class JSONConverter {
         if (capabilities.getNewTypeSettableAttributes() != null) {
             NewTypeSettableAttributes newTypeSettableAttributes = capabilities.getNewTypeSettableAttributes();
 
-            JSONObject newTypeSettableAttributesJson = new JSONObject();
+            var newTypeSettableAttributesJson = new JSONObject();
             newTypeSettableAttributesJson.put(JSON_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES_ID,
                     newTypeSettableAttributes.canSetId());
             newTypeSettableAttributesJson.put(JSON_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES_LOCALNAME,
@@ -385,17 +385,17 @@ public final class JSONConverter {
             return null;
         }
 
-        JSONObject result = new JSONObject();
+        var result = new JSONObject();
 
         result.put(JSON_ACLCAP_SUPPORTED_PERMISSIONS, getJSONEnumValue(capabilities.getSupportedPermissions()));
         result.put(JSON_ACLCAP_ACL_PROPAGATION, getJSONEnumValue(capabilities.getAclPropagation()));
 
         // permissions
         if (capabilities.getPermissions() != null) {
-            JSONArray permissions = new JSONArray();
+            var permissions = new JSONArray();
 
             for (PermissionDefinition permDef : capabilities.getPermissions()) {
-                JSONObject permission = new JSONObject();
+                var permission = new JSONObject();
                 permission.put(JSON_ACLCAP_PERMISSION_PERMISSION, permDef.getId());
                 permission.put(JSON_ACLCAP_PERMISSION_DESCRIPTION, permDef.getDescription());
 
@@ -407,17 +407,17 @@ public final class JSONConverter {
 
         // permission mapping
         if (capabilities.getPermissionMapping() != null) {
-            JSONArray permissionMapping = new JSONArray();
+            var permissionMapping = new JSONArray();
 
             for (PermissionMapping permMap : capabilities.getPermissionMapping().values()) {
-                JSONArray mappingPermissions = new JSONArray();
+                var mappingPermissions = new JSONArray();
                 if (permMap.getPermissions() != null) {
                     for (String p : permMap.getPermissions()) {
                         mappingPermissions.add(p);
                     }
                 }
 
-                JSONObject mapping = new JSONObject();
+                var mapping = new JSONObject();
                 mapping.put(JSON_ACLCAP_MAPPING_KEY, permMap.getKey());
                 mapping.put(JSON_ACLCAP_MAPPING_PERMISSION, mappingPermissions);
 
@@ -457,7 +457,7 @@ public final class JSONConverter {
 
         List<Object> changesOnType = getList(json.get(JSON_REPINFO_CHANGES_ON_TYPE));
         if (changesOnType != null) {
-            List<BaseTypeId> types = new ArrayList<BaseTypeId>();
+            var types = new ArrayList<BaseTypeId>();
             for (Object type : changesOnType) {
                 if (type != null) {
                     types.add(BaseTypeId.fromValue(type.toString()));
@@ -471,7 +471,7 @@ public final class JSONConverter {
 
         List<Object> extendedFeatures = getList(json.get(JSON_REPINFO_EXTENDED_FEATURES));
         if (extendedFeatures != null) {
-            List<ExtensionFeature> features = new ArrayList<ExtensionFeature>();
+            var features = new ArrayList<ExtensionFeature>();
 
             for (Object extendedFeature : extendedFeatures) {
                 Map<String, Object> jsonFeature = getMap(extendedFeature);
@@ -485,7 +485,7 @@ public final class JSONConverter {
 
                 Map<String, Object> data = getMap(jsonFeature.get(JSON_FEATURE_DATA));
                 if (data != null) {
-                    LinkedHashMap<String, String> dataMap = new LinkedHashMap<String, String>();
+                    var dataMap = new LinkedHashMap<String, String>();
                     for (Map.Entry<String, Object> e : data.entrySet()) {
                         dataMap.put(e.getKey(), (e.getValue() == null ? null : e.getValue().toString()));
                     }
@@ -618,7 +618,7 @@ public final class JSONConverter {
 
         List<Object> permissions = getList(json.get(JSON_ACLCAP_PERMISSIONS));
         if (permissions != null) {
-            List<PermissionDefinition> permissionDefinitionList = new ArrayList<PermissionDefinition>();
+            var permissionDefinitionList = new ArrayList<PermissionDefinition>();
 
             for (Object permission : permissions) {
                 Map<String, Object> permissionMap = getMap(permission);
@@ -639,7 +639,7 @@ public final class JSONConverter {
 
         List<Object> permissionMapping = getList(json.get(JSON_ACLCAP_PERMISSION_MAPPING));
         if (permissionMapping != null) {
-            Map<String, PermissionMapping> permMap = new HashMap<String, PermissionMapping>();
+            var permMap = new HashMap<String, PermissionMapping>();
 
             for (Object permission : permissionMapping) {
                 Map<String, Object> permissionMap = getMap(permission);
@@ -651,7 +651,7 @@ public final class JSONConverter {
 
                     Object perms = permissionMap.get(JSON_ACLCAP_MAPPING_PERMISSION);
                     if (perms instanceof List permList) {
-                        List<String> permissions = new ArrayList<String>(3);
+                        var permissions = new ArrayList<String>(3);
 
                         for (Object perm : permList) {
                             if (perm != null) {
@@ -710,7 +710,7 @@ public final class JSONConverter {
 
             Object allowedSourceTypes = json.get(JSON_TYPE_ALLOWED_SOURCE_TYPES);
             if (allowedSourceTypes instanceof List sourceList) {
-                List<String> types = new ArrayList<String>();
+                var types = new ArrayList<String>();
                 for (Object type : sourceList) {
                     if (type != null) {
                         types.add(type.toString());
@@ -722,7 +722,7 @@ public final class JSONConverter {
 
             Object allowedTargetTypes = json.get(JSON_TYPE_ALLOWED_TARGET_TYPES);
             if (allowedTargetTypes instanceof List targetList) {
-                List<String> types = new ArrayList<String>();
+                var types = new ArrayList<String>();
                 for (Object type : targetList) {
                     if (type != null) {
                         types.add(type.toString());

@@ -73,8 +73,8 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
     @Override
     public FolderType getFolderType() {
         ObjectType objectType = super.getType();
-        if (objectType instanceof FolderType) {
-            return (FolderType) objectType;
+        if (objectType instanceof FolderType folderType) {
+            return folderType;
         } else {
             throw new ClassCastException("Object type is not a folder type.");
         }
@@ -418,8 +418,8 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
                 if (objectData.getProperties() != null && objectData.getProperties().getProperties() != null) {
                     PropertyData<?> pathProperty = objectData.getProperties().getProperties().get(PropertyIds.PATH);
 
-                    if (pathProperty instanceof PropertyString) {
-                        path = ((PropertyString) pathProperty).getFirstValue();
+                    if (pathProperty instanceof PropertyString propStr) {
+                        path = propStr.getFirstValue();
                     }
                 }
             }

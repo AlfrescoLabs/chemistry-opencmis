@@ -106,8 +106,7 @@ public class TypeDefinitionInfoPanel extends InfoPanel {
                 typeMutabilityField.setText("");
             }
 
-            if (type instanceof DocumentTypeDefinition) {
-                DocumentTypeDefinition docType = (DocumentTypeDefinition) type;
+            if (type instanceof DocumentTypeDefinition docType) {
                 versionableLabel.setVisible(true);
                 versionableLabel.setValue(is(docType.isVersionable()));
                 contentStreamAllowedField.setVisible(true);
@@ -118,8 +117,7 @@ public class TypeDefinitionInfoPanel extends InfoPanel {
                 contentStreamAllowedField.setVisible(false);
             }
 
-            if (type instanceof RelationshipTypeDefinition) {
-                RelationshipTypeDefinition relationshipType = (RelationshipTypeDefinition) type;
+            if (type instanceof RelationshipTypeDefinition relationshipType) {
                 allowedSourceTypesField.setVisible(true);
                 allowedSourceTypesField.setText(relationshipType.getAllowedSourceTypeIds() == null ? "???"
                         : relationshipType.getAllowedSourceTypeIds().toString());

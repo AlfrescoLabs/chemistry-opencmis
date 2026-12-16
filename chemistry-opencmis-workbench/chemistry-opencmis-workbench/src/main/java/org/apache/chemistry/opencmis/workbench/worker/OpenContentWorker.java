@@ -103,16 +103,16 @@ public abstract class OpenContentWorker extends InfoWorkbenchWorker {
     }
 
     public void doWork() throws Exception {
-        if (cmisObject instanceof Document) {
-            contentStream = ((Document) cmisObject).getContentStream(streamId);
+        if (cmisObject instanceof Document doc) {
+            contentStream = doc.getContentStream(streamId);
         } else if (rendition != null) {
             contentStream = rendition.getContentStream();
         }
 
         filename = contentStream.getFileName();
         if (filename == null || filename.length() == 0) {
-            if (cmisObject instanceof Document) {
-                filename = ((Document) cmisObject).getContentStreamFileName();
+            if (cmisObject instanceof Document doc) {
+                filename = doc.getContentStreamFileName();
             }
         }
         if (filename == null || filename.length() == 0) {

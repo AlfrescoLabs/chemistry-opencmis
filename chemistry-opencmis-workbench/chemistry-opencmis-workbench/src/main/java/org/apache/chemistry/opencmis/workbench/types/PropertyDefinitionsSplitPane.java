@@ -356,36 +356,36 @@ public class PropertyDefinitionsSplitPane extends JSplitPane {
                 List choices = (List) propDef.getChoices();
                 choicesTree.setData(choices == null || choices.isEmpty() ? null : choices);
 
-                if (propDef instanceof PropertyIntegerDefinition) {
+                if (propDef instanceof PropertyIntegerDefinition propIntDef) {
                     maxLengthField.setText("");
-                    BigInteger min = ((PropertyIntegerDefinition) propDef).getMinValue();
+                    BigInteger min = propIntDef.getMinValue();
                     minField.setText(min == null ? "" : min.toString());
-                    BigInteger max = ((PropertyIntegerDefinition) propDef).getMaxValue();
+                    BigInteger max = propIntDef.getMaxValue();
                     maxField.setText(max == null ? "" : max.toString());
                     precisionField.setText("");
                     dateTimeResolutionField.setText("");
-                } else if (propDef instanceof PropertyDecimalDefinition) {
+                } else if (propDef instanceof PropertyDecimalDefinition propDecimalDef) {
                     maxLengthField.setText("");
-                    BigDecimal min = ((PropertyDecimalDefinition) propDef).getMinValue();
+                    BigDecimal min = propDecimalDef.getMinValue();
                     minField.setText(min == null ? "" : min.toPlainString());
-                    BigDecimal max = ((PropertyDecimalDefinition) propDef).getMaxValue();
+                    BigDecimal max = propDecimalDef.getMaxValue();
                     maxField.setText(max == null ? "" : max.toPlainString());
-                    DecimalPrecision precision = ((PropertyDecimalDefinition) propDef).getPrecision();
+                    DecimalPrecision precision = propDecimalDef.getPrecision();
                     precisionField.setText(precision == null ? "" : precision.value().toString() + "-bit precision");
                     dateTimeResolutionField.setText("");
-                } else if (propDef instanceof PropertyStringDefinition) {
-                    BigInteger maxLen = ((PropertyStringDefinition) propDef).getMaxLength();
+                } else if (propDef instanceof PropertyStringDefinition propStringDef) {
+                    BigInteger maxLen = propStringDef.getMaxLength();
                     maxLengthField.setText(maxLen == null ? "" : maxLen.toString());
                     minField.setText("");
                     maxField.setText("");
                     precisionField.setText("");
                     dateTimeResolutionField.setText("");
-                } else if (propDef instanceof PropertyDateTimeDefinition) {
+                } else if (propDef instanceof PropertyDateTimeDefinition propDateTimeDef) {
                     maxLengthField.setText("");
                     minField.setText("");
                     maxField.setText("");
                     precisionField.setText("");
-                    DateTimeResolution dateTimeResolution = ((PropertyDateTimeDefinition) propDef)
+                    DateTimeResolution dateTimeResolution = propDateTimeDef
                             .getDateTimeResolution();
                     dateTimeResolutionField.setText(dateTimeResolution == null ? "" : dateTimeResolution.value());
                 } else {

@@ -459,8 +459,7 @@ public class TckDialog {
                 setBackground(backgroundNonSelectionColor);
             }
 
-            if (value instanceof TestTreeNode) {
-                TestTreeNode node = (TestTreeNode) value;
+            if (value instanceof TestTreeNode node) {
                 setText(node.getName());
                 setSelected(node.isEnabled());
                 setToolTipText(node.getDescription());

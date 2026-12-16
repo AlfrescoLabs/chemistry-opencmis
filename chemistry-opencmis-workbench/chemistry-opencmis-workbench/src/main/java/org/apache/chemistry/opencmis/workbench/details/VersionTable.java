@@ -62,8 +62,7 @@ public class VersionTable extends AbstractDetailsTable {
             lock.writeLock().unlock();
         }
 
-        if (getObject() instanceof Document) {
-            final Document doc = (Document) getObject();
+        if (getObject() instanceof Document doc) {
 
             boolean fetchVersions = (getObject().getAllowableActions() == null)
                     || (getObject().getAllowableActions().getAllowableActions() == null)

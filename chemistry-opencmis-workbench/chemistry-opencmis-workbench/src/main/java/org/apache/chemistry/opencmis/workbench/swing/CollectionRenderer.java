@@ -93,14 +93,14 @@ public class CollectionRenderer extends DefaultTableCellRenderer {
             }
             if (o == null) {
                 sb.append("<i>null</i>");
-            } else if (o instanceof GregorianCalendar) {
-                sb.append(ClientHelper.getDateString((GregorianCalendar) o));
-            } else if (o instanceof Choice<?>) {
-                Object choiceValue = ((Choice<?>) o).getValue();
+            } else if (o instanceof GregorianCalendar gregorianCalendar) {
+                sb.append(ClientHelper.getDateString(gregorianCalendar));
+            } else if (o instanceof Choice<?> choice) {
+                Object choiceValue = choice.getValue();
                 if (choiceValue == null) {
                     sb.append("<i>null</i>");
-                } else if (o instanceof GregorianCalendar) {
-                    sb.append(ClientHelper.getDateString((GregorianCalendar) o));
+                } else if (choiceValue instanceof GregorianCalendar gregorianCalendarChoice) {
+                    sb.append(ClientHelper.getDateString(gregorianCalendarChoice));
                 } else {
                     ClientHelper.encodeHtml(sb, choiceValue.toString());
                 }

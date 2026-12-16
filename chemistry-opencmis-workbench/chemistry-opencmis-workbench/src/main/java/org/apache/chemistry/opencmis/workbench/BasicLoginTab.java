@@ -347,8 +347,8 @@ public class BasicLoginTab extends AbstractSpringLoginTab {
         }
 
         long connectTimeout = 0;
-        if (connectTimeoutField.getValue() instanceof Number) {
-            connectTimeout = ((Number) connectTimeoutField.getValue()).longValue() * 1000;
+        if (connectTimeoutField.getValue() instanceof Number number) {
+            connectTimeout = number.longValue() * 1000;
             if (connectTimeout < 0) {
                 connectTimeoutField.setValue(0);
                 connectTimeout = 0;
@@ -356,8 +356,8 @@ public class BasicLoginTab extends AbstractSpringLoginTab {
         }
 
         long readTimeout = 0;
-        if (readTimeoutField.getValue() instanceof Number) {
-            readTimeout = ((Number) readTimeoutField.getValue()).longValue() * 1000;
+        if (readTimeoutField.getValue() instanceof Number number) {
+            readTimeout = number.longValue() * 1000;
             if (readTimeout < 0) {
                 readTimeoutField.setValue(0);
                 readTimeout = 0;

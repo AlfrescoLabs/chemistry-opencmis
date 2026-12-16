@@ -115,9 +115,7 @@ public final class ClientHelper {
         if (LOG.isErrorEnabled()) {
             LOG.error(t.getClass().getSimpleName() + ": " + t.getMessage(), t);
 
-            if (t instanceof CmisBaseException) {
-                CmisBaseException cex = (CmisBaseException) t;
-
+            if (t instanceof CmisBaseException cex) {
                 if (cex.getCode() != null) {
                     LOG.error("Error code: " + cex.getCode());
                 }
@@ -140,10 +138,10 @@ public final class ClientHelper {
             new ExceptionDialog((Frame) null, t);
         } else {
             Window window = (Window) SwingUtilities.getRoot(parent);
-            if (window instanceof Frame) {
-                new ExceptionDialog((Frame) window, t);
-            } else if (window instanceof Dialog) {
-                new ExceptionDialog((Dialog) window, t);
+            if (window instanceof Frame frame) {
+                new ExceptionDialog(frame, t);
+            } else if (window instanceof Dialog dialog) {
+                new ExceptionDialog(dialog, t);
             } else {
                 new ExceptionDialog((Frame) null, t);
             }
@@ -320,7 +318,7 @@ public final class ClientHelper {
                 try {
                     desktop.open(file);
                 } catch (Exception e) {
-                    if (e instanceof IOException) {
+                    if (e instanceof IOException ioException) {
                         copy(file);
                     } else {
                         showError(e);
@@ -441,11 +439,9 @@ public final class ClientHelper {
     private static String formatCSVValue(Object value) {
         if (value == null) {
             return "";
-        } else if (value instanceof GregorianCalendar) {
-            return getDateString((GregorianCalendar) value);
-        } else if (value instanceof String) {
-            String s = value.toString();
-
+        } else if (value instanceof GregorianCalendar cal) {
+            return getDateString(cal);
+        } else if (value instanceof String s) {
             StringBuilder sb = new StringBuilder(s.length() + 16);
             sb.append('\"');
 
@@ -460,11 +456,11 @@ public final class ClientHelper {
             sb.append('\"');
 
             return sb.toString();
-        } else if (value instanceof Collection<?>) {
-            StringBuilder sb = new StringBuilder(((Collection<?>) value).size() * 16 + 16);
+        } else if (value instanceof Collection<?> collection) {
+            StringBuilder sb = new StringBuilder(collection.size() * 16 + 16);
             sb.append('[');
 
-            for (Object v : (Collection<?>) value) {
+            for (Object v : collection) {
                 if (sb.length() > 1) {
                     sb.append(',');
                 }
@@ -474,8 +470,8 @@ public final class ClientHelper {
             sb.append(']');
 
             return sb.toString();
-        } else if (value instanceof ObjectId) {
-            return formatCSVValue(((ObjectId) value).getId());
+        } else if (value instanceof ObjectId objectId) {
+            return formatCSVValue(objectId.getId());
         } else if (value instanceof Icon) {
             return "<icon>";
         }

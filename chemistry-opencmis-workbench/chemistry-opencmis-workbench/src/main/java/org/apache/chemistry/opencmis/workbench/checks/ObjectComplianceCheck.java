@@ -51,11 +51,11 @@ public class ObjectComplianceCheck extends AbstractSessionTest {
 
         addResult(checkObject(session, object, propertiesToCheck, "Object check: " + object.getId()));
 
-        if (object instanceof Document) {
-            addResult(checkVersionHistory(session, object, propertiesToCheck,
+        if (object instanceof Document doc) {
+            addResult(checkVersionHistory(session, doc, propertiesToCheck,
                     "Version history check: " + object.getId()));
-        } else if (object instanceof Folder) {
-            addResult(checkChildren(session, (Folder) object, "Folder children check: " + object.getId()));
+        } else if (object instanceof Folder folder) {
+            addResult(checkChildren(session, folder, "Folder children check: " + object.getId()));
         }
 
         if (getResults().isEmpty()) {

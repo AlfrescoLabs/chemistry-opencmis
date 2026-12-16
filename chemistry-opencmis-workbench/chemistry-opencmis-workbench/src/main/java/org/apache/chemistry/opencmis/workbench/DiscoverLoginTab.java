@@ -435,8 +435,7 @@ public class DiscoverLoginTab extends AbstractLoginTab {
         public void setValue(Object value) {
             StringBuilder text = new StringBuilder(128);
 
-            if (value instanceof CmisAuthentication) {
-                CmisAuthentication auth = (CmisAuthentication) value;
+            if (value instanceof CmisAuthentication auth) {
 
                 text.append("<html>");
 

@@ -67,8 +67,8 @@ public class ExceptionDialog extends JDialog {
 
         // exception name
         String exceptionName;
-        if (throwable instanceof CmisBaseException) {
-            exceptionName = "CMIS Exception: <em>" + ((CmisBaseException) throwable).getExceptionName() + "</em>";
+        if (throwable instanceof CmisBaseException cmisEx) {
+            exceptionName = "CMIS Exception: <em>" + cmisEx.getExceptionName() + "</em>";
         } else {
             exceptionName = "Exception: <em>" + throwable.getClass().getSimpleName() + "</em>";
         }
@@ -83,8 +83,8 @@ public class ExceptionDialog extends JDialog {
             ClientHelper.encodeHtml(exceptionText, throwable.getCause().getMessage());
             exceptionText.append("</h3>");
         }
-        if (throwable instanceof CmisBaseException) {
-            Map<String, String> additionalData = ((CmisBaseException) throwable).getAdditionalData();
+        if (throwable instanceof CmisBaseException cmisEx) {
+            Map<String, String> additionalData = cmisEx.getAdditionalData();
             if (additionalData != null && !additionalData.isEmpty()) {
                 exceptionText.append("<hr><br><b>Additional data:</b><br><table>");
                 for (Map.Entry<String, String> e : additionalData.entrySet()) {
@@ -97,7 +97,7 @@ public class ExceptionDialog extends JDialog {
                 exceptionText.append("</table>");
             }
 
-            String errorContent = ((CmisBaseException) throwable).getErrorContent();
+            String errorContent = cmisEx.getErrorContent();
             if (errorContent != null && errorContent.length() > 0) {
                 exceptionText.append("<hr><br><b>Error Content:</b><br>");
                 ClientHelper.encodeHtml(exceptionText, errorContent);

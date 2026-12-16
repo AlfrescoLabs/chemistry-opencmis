@@ -227,14 +227,13 @@ public class SwingReport extends AbstractCmisTestReport {
 
                 DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
 
-                if (node.getUserObject() instanceof CmisTestGroup) {
-                    setText(((CmisTestGroup) node.getUserObject()).getName());
+                if (node.getUserObject() instanceof CmisTestGroup testGroup) {
+                    setText(testGroup.getName());
                     setIcon(GROUP_ICON);
-                } else if (node.getUserObject() instanceof CmisTest) {
-                    setText(((CmisTest) node.getUserObject()).getName());
+                } else if (node.getUserObject() instanceof CmisTest cmisTest) {
+                    setText(cmisTest.getName());
                     setIcon(TEST_ICON);
-                } else if (node.getUserObject() instanceof CmisTestResult) {
-                    CmisTestResult result = (CmisTestResult) node.getUserObject();
+                } else if (node.getUserObject() instanceof CmisTestResult result) {
 
                     String text = "<html><b>" + result.getStatus() + ": " + result.getMessage() + "</b>";
                     if ((result.getStackTrace() != null) && (result.getStackTrace().length > 0)) {

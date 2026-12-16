@@ -225,18 +225,18 @@ public abstract class CreateDialog extends JDialog {
             PropertyDefinition<?> propDef = type.getPropertyDefinitions().get(component.getKey());
 
             Object value = null;
-            if (component.getValue() instanceof JFormattedTextField) {
-                value = ((JFormattedTextField) component.getValue()).getValue();
+            if (component.getValue() instanceof JFormattedTextField formattedTextField) {
+                value = formattedTextField.getValue();
 
                 if (value != null) {
                     if (propDef.getPropertyType() == PropertyType.INTEGER) {
                         value = ((BigDecimal) value).toBigIntegerExact();
                     }
                 }
-            } else if (component.getValue() instanceof JTextField) {
-                value = ((JTextField) component.getValue()).getText();
-            } else if (component.getValue() instanceof JCheckBox) {
-                value = ((JCheckBox) component.getValue()).isSelected();
+            } else if (component.getValue() instanceof JTextField textField) {
+                value = textField.getText();
+            } else if (component.getValue() instanceof JCheckBox checkBox) {
+                value = checkBox.isSelected();
             }
 
             if (value != null) {

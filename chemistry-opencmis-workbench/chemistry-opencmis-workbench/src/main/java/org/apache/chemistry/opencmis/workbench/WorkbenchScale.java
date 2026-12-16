@@ -98,17 +98,17 @@ public class WorkbenchScale {
 
     public static Border scaleBorder(Border border) {
         if (scale) {
-            if (border instanceof EmptyBorder) {
-                Insets borderInsets = scaleInsets(((EmptyBorder) border).getBorderInsets());
+            if (border instanceof EmptyBorder emptyBorder) {
+                Insets borderInsets = scaleInsets(emptyBorder.getBorderInsets());
                 return BorderFactory.createEmptyBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
                         borderInsets.right);
-            } else if (border instanceof LineBorder) {
-                return BorderFactory.createLineBorder(((LineBorder) border).getLineColor(),
-                        scaleInt(((LineBorder) border).getThickness()));
-            } else if (border instanceof MatteBorder) {
-                Insets borderInsets = scaleInsets(((MatteBorder) border).getBorderInsets());
+            } else if (border instanceof LineBorder lineBorder) {
+                return BorderFactory.createLineBorder(lineBorder.getLineColor(),
+                        scaleInt(lineBorder.getThickness()));
+            } else if (border instanceof MatteBorder matteBorder) {
+                Insets borderInsets = scaleInsets(matteBorder.getBorderInsets());
                 return BorderFactory.createMatteBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
-                        borderInsets.right, ((MatteBorder) border).getMatteColor());
+                        borderInsets.right, matteBorder.getMatteColor());
             } else {
                 return border;
             }

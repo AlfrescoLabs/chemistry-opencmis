@@ -155,8 +155,8 @@ public class FolderTable extends JTable implements FolderListener {
 
                     if (answer == JOptionPane.YES_OPTION) {
                         DeleteWorker worker = null;
-                        if (model.getCurrentObject() instanceof Folder) {
-                            worker = new DeleteWorker(FolderTable.this, (Folder) model.getCurrentObject(), true,
+                        if (model.getCurrentObject() instanceof Folder folder) {
+                            worker = new DeleteWorker(FolderTable.this, folder, true,
                                     UnfileObject.DELETE, true) {
                                 @Override
                                 protected void done() {
@@ -305,14 +305,14 @@ public class FolderTable extends JTable implements FolderListener {
             String id = getModel().getValueAt(getRowSorter().convertRowIndexToModel(row), ID_COLUMN).toString();
             CmisObject object = model.getFromCurrentChildren(id);
 
-            if (object instanceof Document) {
+            if (object instanceof Document doc) {
                 if (alternate) {
-                    ClientHelper.download(this.getParent(), object, null);
+                    ClientHelper.download(this.getParent(), doc, null);
                 } else {
-                    ClientHelper.open(this.getParent(), object, null);
+                    ClientHelper.open(this.getParent(), doc, null);
                 }
-            } else if (object instanceof Folder) {
-                LoadFolderWorker.loadFolderById(FolderTable.this, model, object.getId());
+            } else if (object instanceof Folder folder) {
+                LoadFolderWorker.loadFolderById(FolderTable.this, model, folder.getId());
             }
         }
     }
@@ -342,8 +342,7 @@ public class FolderTable extends JTable implements FolderListener {
 
             switch (columnIndex) {
             case 0:
-                if (obj instanceof Document) {
-                    Document doc = (Document) obj;
+                if (obj instanceof Document doc) {
                     if (Boolean.TRUE.equals(doc.isVersionSeriesCheckedOut())) {
                         if (Boolean.TRUE.equals(doc.isVersionSeriesPrivateWorkingCopy())) {
                             return pwcIcon;
@@ -360,14 +359,14 @@ public class FolderTable extends JTable implements FolderListener {
             case 2:
                 return obj.getType().getId();
             case 3:
-                if (obj instanceof Document) {
-                    return ((Document) obj).getContentStreamMimeType();
+                if (obj instanceof Document doc) {
+                    return doc.getContentStreamMimeType();
                 } else {
                     return null;
                 }
             case 4:
-                if (obj instanceof Document) {
-                    return ((Document) obj).getContentStreamLength();
+                if (obj instanceof Document doc) {
+                    return doc.getContentStreamLength();
                 } else {
                     return null;
                 }

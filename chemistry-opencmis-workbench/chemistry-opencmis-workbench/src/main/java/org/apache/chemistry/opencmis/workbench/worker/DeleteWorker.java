@@ -76,8 +76,8 @@ public class DeleteWorker extends InfoWorkbenchWorker {
 
     @Override
     protected Object doInBackground() throws Exception {
-        if (cmisObject instanceof Folder && deleteTree) {
-            failedIds = ((Folder) cmisObject).deleteTree(allversions, unfile, continueOnFailure);
+        if (cmisObject instanceof Folder folder && deleteTree) {
+            failedIds = folder.deleteTree(allversions, unfile, continueOnFailure);
         } else {
             cmisObject.delete(allversions);
         }

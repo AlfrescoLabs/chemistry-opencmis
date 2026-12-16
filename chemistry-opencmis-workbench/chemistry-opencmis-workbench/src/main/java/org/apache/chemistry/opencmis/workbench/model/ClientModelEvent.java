@@ -29,8 +29,8 @@ public class ClientModelEvent extends EventObject {
     }
 
     public ClientModel getClientModel() {
-        if (getSource() instanceof ClientModel) {
-            return (ClientModel) getSource();
+        if (getSource() instanceof ClientModel clientModel) {
+            return clientModel;
         }
 
         return null;

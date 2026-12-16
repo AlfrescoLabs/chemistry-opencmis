@@ -160,8 +160,7 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                             secondaryTypesList.removeAll();
                         }
 
-                        if (object instanceof Document) {
-                            Document doc = (Document) object;
+                        if (object instanceof Document doc) {
 
                             latestAccessibleStateIdField.setText(doc.getLatestAccessibleStateId());
 
@@ -192,8 +191,8 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                         }
 
                         if (object instanceof FileableCmisObject) {
-                            if (object instanceof Folder) {
-                                pathsList.setList(Collections.singletonList(((Folder) object).getPath()));
+                            if (object instanceof Folder folder) {
+                                pathsList.setList(Collections.singletonList(folder.getPath()));
                             } else {
                                 pathsList.setList(Collections.singletonList(""));
                                 final FileableCmisObject pathObject = (FileableCmisObject) object;
@@ -248,8 +247,8 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                         checkButton.setEnabled(true);
                         consoleButton.setEnabled(true);
 
-                        if (object instanceof Document) {
-                            String name = object.getName().toLowerCase(Locale.ENGLISH);
+                        if (object instanceof Document doc) {
+                            String name = doc.getName().toLowerCase(Locale.ENGLISH);
                             int x = name.lastIndexOf('.');
                             if ((x > -1) && (scriptExtensions.contains(name.substring(x + 1)))) {
                                 scriptPanel.setVisible(true);
@@ -431,11 +430,10 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
     }
 
     private String getDocumentURL(final CmisObject document, final Session session) {
-        if (!(document instanceof Document)) {
-            return null;
+        if (document instanceof Document doc) {
+            return doc.getContentUrl();
         }
-
-        return ((Document) document).getContentUrl();
+        return null;
     }
 
     private String createGroovySourceCode(CmisObject object) {

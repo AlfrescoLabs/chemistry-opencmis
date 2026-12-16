@@ -324,8 +324,8 @@ public class PropertyEditorFrame extends JFrame {
                 valueComponents.add(valueField);
                 add(valueField);
             } else {
-                if (value instanceof List<?>) {
-                    for (Object v : (List<?>) value) {
+                if (value instanceof List<?> listValues) {
+                    for (Object v : listValues) {
                         JComponent valueField = new MultiValuePropertyInputField(createInputField(v), this, bgColor);
                         valueComponents.add(valueField);
                         add(valueField);
@@ -671,8 +671,8 @@ public class PropertyEditorFrame extends JFrame {
             month.setValue(MONTH_STRINGS[cal.get(Calendar.MONTH)]);
             JSpinner monthSpinner = new JSpinner(month);
             JComponent editor = monthSpinner.getEditor();
-            if (editor instanceof JSpinner.DefaultEditor) {
-                JFormattedTextField tf = ((JSpinner.DefaultEditor) editor).getTextField();
+            if (editor instanceof JSpinner.DefaultEditor defaultEditor) {
+                JFormattedTextField tf = defaultEditor.getTextField();
                 tf.setColumns(6);
                 tf.setHorizontalAlignment(SwingConstants.RIGHT);
             }

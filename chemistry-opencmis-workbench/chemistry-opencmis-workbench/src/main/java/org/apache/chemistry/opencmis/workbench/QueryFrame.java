@@ -436,8 +436,7 @@ public class QueryFrame extends JFrame {
                 return;
             }
 
-            if (value instanceof List<?>) {
-                List<?> values = (List<?>) value;
+            if (value instanceof List<?> values) {
                 if (values.isEmpty()) {
                     return;
                 }
@@ -454,8 +453,8 @@ public class QueryFrame extends JFrame {
                 }
             }
 
-            if (value instanceof GregorianCalendar) {
-                value = ClientHelper.getDateString((GregorianCalendar) value);
+            if (value instanceof GregorianCalendar cal) {
+                value = ClientHelper.getDateString(cal);
             }
 
             columnClass.put(col, value.getClass());

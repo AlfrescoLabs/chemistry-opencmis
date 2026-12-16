@@ -105,27 +105,14 @@
         <module>chemistry-opencmis-client/chemistry-opencmis-client-api</module>
         <module>chemistry-opencmis-client/chemistry-opencmis-client-impl</module>
         <module>chemistry-opencmis-client/chemistry-opencmis-client-bindings</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-support</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-bindings</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-bindings-war</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-inmemory</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-fileshare</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-archetype</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-extension-archetype</module>
-        <module>chemistry-opencmis-server/chemistry-opencmis-server-async</module>
-        <module>chemistry-opencmis-bridge/chemistry-opencmis-bridge</module>
-        <module>chemistry-opencmis-test/chemistry-opencmis-test-fit</module>
         <module>chemistry-opencmis-test/chemistry-opencmis-test-tck</module>
         <module>chemistry-opencmis-workbench/chemistry-opencmis-workbench</module>
-        <module>chemistry-opencmis-osgi/chemistry-opencmis-osgi-client</module>
-        <module>chemistry-opencmis-android/chemistry-opencmis-android-client</module>
-        <module>chemistry-opencmis-dist</module>
     </modules>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compile.source>1.8</maven.compile.source>
-        <maven.compile.target>1.8</maven.compile.target>
+        <maven.compile.source>21</maven.compile.source>
+        <maven.compile.target>21</maven.compile.target>
         <docs.start.url>https://chemistry.apache.org/java/opencmis.html</docs.start.url>
         <docs.download.directory>${project.build.directory}/downloaded-site</docs.download.directory>
         <!--
@@ -148,18 +135,18 @@
         <site.staging.url>${site.staging.protocol}://${site.staging.host}${site.staging.folder}</site.staging.url>
         <parentBasedir>${project.basedir}</parentBasedir>
 
-        <woodstox.version>5.1.0</woodstox.version>
+        <woodstox.version>5.4.0</woodstox.version>
         <osgi.version>6.0.0</osgi.version>
         <felix.plugin.version>3.3.0</felix.plugin.version>
-        <junit.version>4.12</junit.version>
-        <surefire.version>2.22.2</surefire.version>
-        <failsafe.version>2.22.2</failsafe.version>
-        <jacoco.version>0.7.5.201505241946</jacoco.version>
-        <slf4j.version>1.7.25</slf4j.version>
-        <log4j.version>2.11.2</log4j.version>
-        <apacheclient.version>4.2.6</apacheclient.version>
-        <cxf.version>3.3.2</cxf.version>
-        <okhttp.version>3.14.2</okhttp.version>
+        <junit.version>4.13.2</junit.version>
+        <surefire.version>3.1.2</surefire.version>
+        <failsafe.version>3.1.2</failsafe.version>
+        <jacoco.version>0.8.10</jacoco.version>
+        <slf4j.version>2.0.13</slf4j.version>
+        <log4j.version>2.23.1</log4j.version>
+        <apacheclient.version>4.5.14</apacheclient.version>
+        <cxf.version>3.6.3</cxf.version>
+        <okhttp.version>4.11.0</okhttp.version>
     </properties>
 
     <build>
@@ -183,7 +170,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
-                    <version>3.1.0</version>
+                    <version>3.6.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -193,12 +180,12 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
-                    <version>1.2.1</version>
+                    <version>3.1.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-war-plugin</artifactId>
-                    <version>2.4</version>
+                    <version>3.4.0</version>
                     <configuration>
                         <archive>
                             <manifestEntries>
@@ -210,30 +197,30 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-remote-resources-plugin</artifactId>
-                    <version>1.4</version>
+                    <version>3.0.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-archetype-plugin</artifactId>
-                    <version>3.1.0</version>
+                    <version>3.1.2</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
-                    <version>2.5.3</version>
+                    <version>3.0.1</version>
                 </plugin>
                 <plugin>
                     <artifactId>maven-source-plugin</artifactId>
-                    <version>3.1.0</version>
+                    <version>3.3.0</version>
                 </plugin>
                 <plugin>
                     <artifactId>maven-resources-plugin</artifactId>
-                    <version>2.6</version>
+                    <version>3.3.1</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
-                    <version>3.0.0-M2</version>
+                    <version>3.4.1</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -318,7 +305,7 @@
             <plugin>
                 <inherited>true</inherited>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>3.11.0</version>
                 <configuration>
                     <target>${maven.compile.target}</target>
                     <source>${maven.compile.source}</source>
@@ -362,7 +349,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.0.0</version>
+                <version>3.3.1</version>
                 <configuration>
                     <configLocation>src/main/resources/checkstyle.xml</configLocation>
                     <suppressionsLocation>src/main/resources/suppressions.xml</suppressionsLocation>
@@ -371,12 +358,12 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-site-plugin</artifactId>
-                <version>3.7.1</version>
+                <version>3.12.1</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
-                <version>1.6</version>
+                <version>3.1.0</version>
             </plugin>
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -396,7 +383,7 @@
             </plugin>
             <plugin>
                 <artifactId>maven-deploy-plugin</artifactId>
-                <version>2.8.2</version>
+                <version>3.1.1</version>
                 <dependencies>
                     <dependency>
                         <groupId>com.google.code.maven-svn-wagon</groupId>
@@ -471,7 +458,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>3.6.3</version>
                 <configuration>
                     <tags>
                         <tag>
@@ -557,10 +544,6 @@
                         ${basedir}/chemistry-opencmis-client/chemistry-opencmis-client-api/src/main/java:
                         ${basedir}/chemistry-opencmis-client/chemistry-opencmis-client-bindings/src/main/java:
                         ${basedir}/chemistry-opencmis-client/chemistry-opencmis-client-impl/src/main/java:
-                        ${basedir}/chemistry-opencmis-server/chemistry-opencmis-server-bindings/src/main/java:
-                        ${basedir}/chemistry-opencmis-server/chemistry-opencmis-server-support/src/main/java:
-                        ${basedir}/chemistry-opencmis-server/chemistry-opencmis-server-async/src/main/java:
-                        ${basedir}/chemistry-opencmis-bridge/chemistry-opencmis-bridge/src/main/java:
                         ${basedir}/chemistry-opencmis-test/chemistry-opencmis-test-tck/src/main/java
                     </sourcepath>
  
@@ -578,18 +561,6 @@
                             <packages>org.apache.chemistry.opencmis.client.bindings</packages>
                         </group>
                         <group>
-                            <title>OpenCMIS Server</title>
-                            <packages>org.apache.chemistry.opencmis.commons.server:org.apache.chemistry.opencmis.commons.impl.server:org.apache.chemistry.opencmis.server.support:org.apache.chemistry.opencmis.server.support.wrapper:org.apache.chemistry.opencmis.server.support.query:org.apache.chemistry.opencmis.server.filter:org.apache.chemistry.opencmis.server.shared</packages>
-                        </group>
-                        <group>
-                            <title>OpenCMIS Server (async)</title>
-                            <packages>org.apache.chemistry.opencmis.server.async</packages>
-                        </group>
-                        <group>
-                            <title>OpenCMIS Bridge</title>
-                            <packages>org.apache.chemistry.opencmis.bridge*</packages>
-                        </group>
-                        <group>
                             <title>OpenCMIS TCK</title>
                             <packages>org.apache.chemistry.opencmis.tck*</packages>
                         </group>
@@ -603,17 +574,10 @@
                         <exclude>org/apache/chemistry/opencmis/commons/impl/dataobjects/**</exclude>
                         <exclude>org/apache/chemistry/opencmis/commons/impl/json/**</exclude>
                         <exclude>org/apache/chemistry/opencmis/commons/impl/jaxb/**</exclude>
-                        <exclude>org/apache/chemistry/opencmis/commons/impl/server/ObjectInfoImpl*</exclude>
-                        <exclude>org/apache/chemistry/opencmis/commons/impl/server/RenditionInfoImpl*</exclude>
-                        <exclude>org/apache/chemistry/opencmis/commons/impl/server/LinkInfoImp*</exclude>
                         <exclude>org/apache/chemistry/opencmis/client/runtime/**</exclude>
                         <exclude>org/apache/chemistry/opencmis/client/bindings/impl/**</exclude>
                         <exclude>org/apache/chemistry/opencmis/client/bindings/cache/**</exclude>
                         <exclude>org/apache/chemistry/opencmis/client/bindings/spi/**</exclude>
-                        <exclude>org/apache/chemistry/opencmis/server/impl/**</exclude>
-                        <exclude>org/apache/chemistry/opencmis/server/shared/**</exclude>
-                        <exclude>org/apache/chemistry/opencmis/server/support/filter/**</exclude>
-                        <exclude>org/apache/chemistry/opencmis/server/async/impl/**</exclude>
                     </sourceFileExcludes>
                     <tags>
                         <tag>

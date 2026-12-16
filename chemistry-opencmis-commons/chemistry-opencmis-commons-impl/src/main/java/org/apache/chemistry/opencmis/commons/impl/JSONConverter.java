@@ -242,9 +242,9 @@ public final class JSONConverter {
                 result.put(JSON_REPINFO_EXTENDED_FEATURES, extendedFeatures);
             } else {
                 for (Object ef : extendedFeatures) {
-                    if (ef instanceof ExtensionFeature) {
+                    if (ef instanceof ExtensionFeature ef2) {
                         if (ExtensionFeatures.EXTENDED_DATETIME_FORMAT.getId()
-                                .equals(((ExtensionFeature) ef).getId())) {
+                                .equals(ef2.getId())) {
                             addFeature = false;
                             break;
                         }
@@ -650,16 +650,16 @@ public final class JSONConverter {
                     mapping.setKey(key);
 
                     Object perms = permissionMap.get(JSON_ACLCAP_MAPPING_PERMISSION);
-                    if (perms instanceof List) {
-                        List<String> permList = new ArrayList<String>(3);
+                    if (perms instanceof List permList) {
+                        List<String> permissions = new ArrayList<String>(3);
 
-                        for (Object perm : (List<Object>) perms) {
+                        for (Object perm : permList) {
                             if (perm != null) {
-                                permList.add(perm.toString());
+                                permissions.add(perm.toString());
                             }
                         }
 
-                        mapping.setPermissions(permList);
+                        mapping.setPermissions(permissions);
                     }
 
                     convertExtension(permissionMap, mapping, ACLCAP_MAPPING_KEYS);
@@ -709,9 +709,9 @@ public final class JSONConverter {
             result = new RelationshipTypeDefinitionImpl();
 
             Object allowedSourceTypes = json.get(JSON_TYPE_ALLOWED_SOURCE_TYPES);
-            if (allowedSourceTypes instanceof List) {
+            if (allowedSourceTypes instanceof List sourceList) {
                 List<String> types = new ArrayList<String>();
-                for (Object type : (List<Object>) allowedSourceTypes) {
+                for (Object type : sourceList) {
                     if (type != null) {
                         types.add(type.toString());
                     }
@@ -721,9 +721,9 @@ public final class JSONConverter {
             }
 
             Object allowedTargetTypes = json.get(JSON_TYPE_ALLOWED_TARGET_TYPES);
-            if (allowedTargetTypes instanceof List) {
+            if (allowedTargetTypes instanceof List targetList) {
                 List<String> types = new ArrayList<String>();
-                for (Object type : (List<Object>) allowedTargetTypes) {
+                for (Object type : targetList) {
                     if (type != null) {
                         types.add(type.toString());
                     }
@@ -872,9 +872,9 @@ public final class JSONConverter {
         // default value
         Object defaultValue = json.get(JSON_PROPERTY_TYPE_DEAULT_VALUE);
         if (defaultValue != null) {
-            if (defaultValue instanceof List) {
+            if (defaultValue instanceof List defaultList) {
                 List values = new ArrayList();
-                for (Object value : (List) defaultValue) {
+                for (Object value : defaultList) {
                     values.add(getCMISValue(value, propertyType));
                 }
                 result.setDefaultValue(values);
@@ -924,8 +924,8 @@ public final class JSONConverter {
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
                 List<String> values = new ArrayList<String>();
-                if (choiceValue instanceof List) {
-                    for (Object value : (List) choiceValue) {
+                if (choiceValue instanceof List valueList) {
+                    for (Object value : valueList) {
                         values.add((String) getCMISValue(value, PropertyType.STRING));
                     }
                 } else {
@@ -961,8 +961,8 @@ public final class JSONConverter {
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
                 List<Boolean> values = new ArrayList<Boolean>();
-                if (choiceValue instanceof List) {
-                    for (Object value : (List) choiceValue) {
+                if (choiceValue instanceof List valueList) {
+                    for (Object value : valueList) {
                         values.add((Boolean) getCMISValue(value, PropertyType.BOOLEAN));
                     }
                 } else {
@@ -998,8 +998,8 @@ public final class JSONConverter {
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
                 List<BigInteger> values = new ArrayList<BigInteger>();
-                if (choiceValue instanceof List) {
-                    for (Object value : (List) choiceValue) {
+                if (choiceValue instanceof List valueList) {
+                    for (Object value : valueList) {
                         values.add((BigInteger) getCMISValue(value, PropertyType.INTEGER));
                     }
                 } else {
@@ -1035,8 +1035,8 @@ public final class JSONConverter {
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
                 List<BigDecimal> values = new ArrayList<BigDecimal>();
-                if (choiceValue instanceof List) {
-                    for (Object value : (List) choiceValue) {
+                if (choiceValue instanceof List valueList) {
+                    for (Object value : valueList) {
                         values.add((BigDecimal) getCMISValue(value, PropertyType.DECIMAL));
                     }
                 } else {
@@ -1072,8 +1072,8 @@ public final class JSONConverter {
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
                 List<GregorianCalendar> values = new ArrayList<GregorianCalendar>();
-                if (choiceValue instanceof List) {
-                    for (Object value : (List) choiceValue) {
+                if (choiceValue instanceof List valueList) {
+                    for (Object value : valueList) {
                         values.add((GregorianCalendar) getCMISValue(value, PropertyType.DATETIME));
                     }
                 } else {
@@ -1206,8 +1206,8 @@ public final class JSONConverter {
         TypeDefinition type = null;
         if (typeCache != null) {
             PropertyData<?> typeProp = properties.getProperties().get(PropertyIds.OBJECT_TYPE_ID);
-            if (typeProp instanceof PropertyId) {
-                String typeId = ((PropertyId) typeProp).getFirstValue();
+            if (typeProp instanceof PropertyId propertyId) {
+                String typeId = propertyId.getFirstValue();
                 if (typeId != null) {
                     type = typeCache.getTypeDefinition(typeId);
                 }
@@ -1221,8 +1221,8 @@ public final class JSONConverter {
             assert property.getId() != null;
 
             PropertyDefinition<?> propDef = null;
-            if (property instanceof PropertyDataWithDefinition) {
-                propDef = ((PropertyDataWithDefinition<?>) property).getPropertyDefinition();
+            if (property instanceof PropertyDataWithDefinition propWithDef) {
+                propDef = propWithDef.getPropertyDefinition();
             }
             if (propDef == null && typeCache != null) {
                 propDef = typeCache.getPropertyDefinition(property.getId());
@@ -1588,17 +1588,17 @@ public final class JSONConverter {
             result.put(JSON_TYPE_TYPE_MUTABILITY, typeMutabilityJson);
         }
 
-        if (type instanceof DocumentTypeDefinition) {
-            result.put(JSON_TYPE_VERSIONABLE, ((DocumentTypeDefinition) type).isVersionable());
+        if (type instanceof DocumentTypeDefinition docType) {
+            result.put(JSON_TYPE_VERSIONABLE, docType.isVersionable());
             result.put(JSON_TYPE_CONTENTSTREAM_ALLOWED,
-                    getJSONEnumValue(((DocumentTypeDefinition) type).getContentStreamAllowed()));
+                    getJSONEnumValue(docType.getContentStreamAllowed()));
         }
 
-        if (type instanceof RelationshipTypeDefinition) {
+        if (type instanceof RelationshipTypeDefinition relType) {
             result.put(JSON_TYPE_ALLOWED_SOURCE_TYPES,
-                    getJSONArrayFromList(((RelationshipTypeDefinition) type).getAllowedSourceTypeIds()));
+                    getJSONArrayFromList(relType.getAllowedSourceTypeIds()));
             result.put(JSON_TYPE_ALLOWED_TARGET_TYPES,
-                    getJSONArrayFromList(((RelationshipTypeDefinition) type).getAllowedTargetTypeIds()));
+                    getJSONArrayFromList(relType.getAllowedTargetTypeIds()));
         }
 
         if (isNotEmpty(type.getPropertyDefinitions())) {
@@ -1628,29 +1628,29 @@ public final class JSONConverter {
         JSONObject result = new JSONObject();
 
         // type specific
-        if (propertyDefinition instanceof PropertyStringDefinition) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_LENGTH, ((PropertyStringDefinition) propertyDefinition).getMaxLength(),
+        if (propertyDefinition instanceof PropertyStringDefinition propDef) {
+            setIfNotNull(JSON_PROPERTY_TYPE_MAX_LENGTH, propDef.getMaxLength(),
                     result);
         } else if (propertyDefinition instanceof PropertyIdDefinition) {
             // nothing to do
-        } else if (propertyDefinition instanceof PropertyIntegerDefinition) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, ((PropertyIntegerDefinition) propertyDefinition).getMinValue(),
+        } else if (propertyDefinition instanceof PropertyIntegerDefinition propDef) {
+            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
                     result);
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, ((PropertyIntegerDefinition) propertyDefinition).getMaxValue(),
+            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
                     result);
-        } else if (propertyDefinition instanceof PropertyDecimalDefinition) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, ((PropertyDecimalDefinition) propertyDefinition).getMinValue(),
+        } else if (propertyDefinition instanceof PropertyDecimalDefinition propDef) {
+            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
                     result);
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, ((PropertyDecimalDefinition) propertyDefinition).getMaxValue(),
+            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
                     result);
-            DecimalPrecision precision = ((PropertyDecimalDefinition) propertyDefinition).getPrecision();
+            DecimalPrecision precision = propDef.getPrecision();
             if (precision != null) {
                 result.put(JSON_PROPERTY_TYPE_PRECISION, String.valueOf(precision.value().intValue()));
             }
         } else if (propertyDefinition instanceof PropertyBooleanDefinition) {
             // nothing to do
-        } else if (propertyDefinition instanceof PropertyDateTimeDefinition) {
-            DateTimeResolution resolution = ((PropertyDateTimeDefinition) propertyDefinition).getDateTimeResolution();
+        } else if (propertyDefinition instanceof PropertyDateTimeDefinition propDef) {
+            DateTimeResolution resolution = propDef.getDateTimeResolution();
             if (resolution != null) {
                 result.put(JSON_PROPERTY_TYPE_RESOLUTION, resolution.value());
             }
@@ -1789,10 +1789,10 @@ public final class JSONConverter {
         Object typesList = json.get(JSON_TYPESLIST_TYPES);
         List<TypeDefinition> types = new ArrayList<TypeDefinition>();
 
-        if (typesList instanceof List) {
-            for (Object type : (List) typesList) {
-                if (type instanceof Map) {
-                    types.add(convertTypeDefinition((Map<String, Object>) type));
+        if (typesList instanceof List list) {
+            for (Object type : list) {
+                if (type instanceof Map map) {
+                    types.add(convertTypeDefinition((Map<String, Object>) map));
                 }
             }
         }
@@ -1847,20 +1847,20 @@ public final class JSONConverter {
         List<TypeDefinitionContainer> result = new ArrayList<TypeDefinitionContainer>();
 
         for (Object obj : json) {
-            if (obj instanceof Map) {
-                Map<String, Object> jsonContainer = (Map<String, Object>) obj;
+            if (obj instanceof Map jsonContainer) {
+                Map<String, Object> jsonMap = (Map<String, Object>) jsonContainer;
                 TypeDefinitionContainerImpl container = new TypeDefinitionContainerImpl();
 
-                container.setTypeDefinition(convertTypeDefinition(getMap(jsonContainer.get(JSON_TYPESCONTAINER_TYPE))));
+                container.setTypeDefinition(convertTypeDefinition(getMap(jsonMap.get(JSON_TYPESCONTAINER_TYPE))));
 
-                Object children = jsonContainer.get(JSON_TYPESCONTAINER_CHILDREN);
-                if (children instanceof List) {
-                    container.setChildren(convertTypeDescendants((List<Object>) children));
+                Object children = jsonMap.get(JSON_TYPESCONTAINER_CHILDREN);
+                if (children instanceof List childList) {
+                    container.setChildren(convertTypeDescendants((List<Object>) childList));
                 } else {
                     container.setChildren(Collections.<TypeDefinitionContainer> emptyList());
                 }
 
-                convertExtension(jsonContainer, container, TYPESCONTAINER_KEYS);
+                convertExtension(jsonMap, container, TYPESCONTAINER_KEYS);
 
                 result.add(container);
             }
@@ -2038,8 +2038,8 @@ public final class JSONConverter {
 
         if (ids != null) {
             for (Object obj : ids) {
-                if (obj instanceof String) {
-                    policyIds.add((String) obj);
+                if (obj instanceof String str) {
+                    policyIds.add(str);
                 }
             }
         }
@@ -2083,8 +2083,8 @@ public final class JSONConverter {
 
                 Object value = jsonPropertyMap.get(JSON_PROPERTY_VALUE);
                 List<Object> values = null;
-                if (value instanceof List) {
-                    values = (List<Object>) value;
+                if (value instanceof List list) {
+                    values = (List<Object>) list;
                 } else if (value != null) {
                     values = Collections.singletonList(value);
                 }
@@ -2155,8 +2155,8 @@ public final class JSONConverter {
         }
 
         TypeDefinition typeDef = null;
-        if (json.get(PropertyIds.OBJECT_TYPE_ID) instanceof String) {
-            typeDef = typeCache.getTypeDefinition((String) json.get(PropertyIds.OBJECT_TYPE_ID));
+        if (json.get(PropertyIds.OBJECT_TYPE_ID) instanceof String typeId) {
+            typeDef = typeCache.getTypeDefinition(typeId);
         }
 
         List<Object> secTypeIds = getList(json.get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS));
@@ -2164,8 +2164,8 @@ public final class JSONConverter {
         if (isNotEmpty(secTypeIds)) {
             secTypeDefs = new ArrayList<TypeDefinition>(secTypeIds.size());
             for (Object secTypeId : secTypeIds) {
-                if (secTypeId instanceof String) {
-                    secTypeDefs.add(typeCache.getTypeDefinition((String) secTypeId));
+                if (secTypeId instanceof String secTypeIdStr) {
+                    secTypeDefs.add(typeCache.getTypeDefinition(secTypeIdStr));
                 }
             }
         }
@@ -2220,8 +2220,8 @@ public final class JSONConverter {
             }
 
             List<Object> values = null;
-            if (entry.getValue() instanceof List) {
-                values = (List<Object>) entry.getValue();
+            if (entry.getValue() instanceof List list) {
+                values = (List<Object>) list;
             } else if (entry.getValue() != null) {
                 values = Collections.singletonList(entry.getValue());
             }
@@ -2315,8 +2315,8 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<String>(source.size());
             for (Object obj : source) {
-                if (obj instanceof String) {
-                    result.add(obj.toString());
+                if (obj instanceof String str) {
+                    result.add(str);
                 } else {
                     throw new CmisRuntimeException("Invalid property value: " + obj);
                 }
@@ -2331,8 +2331,8 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<Boolean>(source.size());
             for (Object obj : source) {
-                if (obj instanceof Boolean) {
-                    result.add((Boolean) obj);
+                if (obj instanceof Boolean bool) {
+                    result.add(bool);
                 } else {
                     throw new CmisRuntimeException("Invalid property value: " + obj);
                 }
@@ -2347,8 +2347,8 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<BigInteger>(source.size());
             for (Object obj : source) {
-                if (obj instanceof BigInteger) {
-                    result.add((BigInteger) obj);
+                if (obj instanceof BigInteger bigInt) {
+                    result.add(bigInt);
                 } else {
                     throw new CmisRuntimeException("Invalid property value: " + obj);
                 }
@@ -2363,10 +2363,10 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<BigDecimal>(source.size());
             for (Object obj : source) {
-                if (obj instanceof BigDecimal) {
-                    result.add((BigDecimal) obj);
-                } else if (obj instanceof BigInteger) {
-                    result.add(new BigDecimal((BigInteger) obj));
+                if (obj instanceof BigDecimal bigDec) {
+                    result.add(bigDec);
+                } else if (obj instanceof BigInteger bigInt) {
+                    result.add(new BigDecimal(bigInt));
                 } else {
                     throw new CmisRuntimeException("Invalid property value: " + obj);
                 }
@@ -2381,12 +2381,12 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<GregorianCalendar>(source.size());
             for (Object obj : source) {
-                if (obj instanceof Number) {
+                if (obj instanceof Number num) {
                     GregorianCalendar cal = new GregorianCalendar(DateTimeHelper.GMT);
-                    cal.setTimeInMillis(((Number) obj).longValue());
+                    cal.setTimeInMillis(num.longValue());
                     result.add(cal);
-                } else if (obj instanceof String) {
-                    GregorianCalendar cal = DateTimeHelper.parseXmlDateTime((String) obj);
+                } else if (obj instanceof String str) {
+                    GregorianCalendar cal = DateTimeHelper.parseXmlDateTime(str);
                     if (cal == null) {
                         throw new CmisRuntimeException("Invalid property value: " + obj);
                     }
@@ -2769,8 +2769,8 @@ public final class JSONConverter {
             Object extValue = target.get(ext.getName());
 
             JSONArray array;
-            if (extValue instanceof JSONArray) {
-                array = (JSONArray) extValue;
+            if (extValue instanceof JSONArray jsonArray) {
+                array = jsonArray;
             } else {
                 array = new JSONArray();
                 array.add(extValue);
@@ -2800,11 +2800,11 @@ public final class JSONConverter {
                 extensions = new ArrayList<CmisExtensionElement>();
             }
 
-            if (element.getValue() instanceof Map) {
+            if (element.getValue() instanceof Map map) {
                 extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null,
-                        convertExtension((Map<String, Object>) element.getValue())));
-            } else if (element.getValue() instanceof List) {
-                extensions.addAll(convertExtension(element.getKey(), (List<Object>) element.getValue()));
+                        convertExtension((Map<String, Object>) map)));
+            } else if (element.getValue() instanceof List list) {
+                extensions.addAll(convertExtension(element.getKey(), (List<Object>) list));
             } else {
                 String value = element.getValue() == null ? null : element.getValue().toString();
                 extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, value));
@@ -2823,11 +2823,11 @@ public final class JSONConverter {
         List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
 
         for (Map.Entry<String, Object> element : map.entrySet()) {
-            if (element.getValue() instanceof Map) {
+            if (element.getValue() instanceof Map mapVal) {
                 extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null,
-                        convertExtension((Map<String, Object>) element.getValue())));
-            } else if (element.getValue() instanceof List) {
-                extensions.addAll(convertExtension(element.getKey(), (List<Object>) element.getValue()));
+                        convertExtension((Map<String, Object>) mapVal)));
+            } else if (element.getValue() instanceof List listVal) {
+                extensions.addAll(convertExtension(element.getKey(), (List<Object>) listVal));
             } else {
                 String value = element.getValue() == null ? null : element.getValue().toString();
                 extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, value));
@@ -2846,11 +2846,11 @@ public final class JSONConverter {
         List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
 
         for (Object element : list) {
-            if (element instanceof Map) {
+            if (element instanceof Map mapVal) {
                 extensions.add(new CmisExtensionElementImpl(null, name, null,
-                        convertExtension((Map<String, Object>) element)));
-            } else if (element instanceof List) {
-                extensions.addAll(convertExtension(name, (List<Object>) element));
+                        convertExtension((Map<String, Object>) mapVal)));
+            } else if (element instanceof List listVal) {
+                extensions.addAll(convertExtension(name, (List<Object>) listVal));
             } else {
                 String value = element == null ? null : element.toString();
                 extensions.add(new CmisExtensionElementImpl(null, name, null, value));
@@ -2871,11 +2871,11 @@ public final class JSONConverter {
     }
 
     public static Object getJSONValue(final Object value, final DateTimeFormat dateTimeFormat) {
-        if (value instanceof GregorianCalendar) {
+        if (value instanceof GregorianCalendar cal) {
             if (dateTimeFormat == DateTimeFormat.EXTENDED) {
-                return DateTimeHelper.formatXmlDateTime((GregorianCalendar) value);
+                return DateTimeHelper.formatXmlDateTime(cal);
             } else {
-                return ((GregorianCalendar) value).getTimeInMillis();
+                return cal.getTimeInMillis();
             }
         }
 
@@ -2909,32 +2909,32 @@ public final class JSONConverter {
         case ID:
         case HTML:
         case URI:
-            if (value instanceof String) {
-                return value;
+            if (value instanceof String str) {
+                return str;
             }
             throw new CmisRuntimeException("Invalid String value!");
         case BOOLEAN:
-            if (value instanceof Boolean) {
-                return value;
+            if (value instanceof Boolean bool) {
+                return bool;
             }
             throw new CmisRuntimeException("Invalid Boolean value!");
         case INTEGER:
-            if (value instanceof BigInteger) {
-                return value;
+            if (value instanceof BigInteger bigInt) {
+                return bigInt;
             }
             throw new CmisRuntimeException("Invalid Integer value!");
         case DECIMAL:
-            if (value instanceof BigDecimal) {
-                return value;
+            if (value instanceof BigDecimal bigDec) {
+                return bigDec;
             }
             throw new CmisRuntimeException("Invalid Decimal value!");
         case DATETIME:
-            if (value instanceof Number) {
+            if (value instanceof Number num) {
                 GregorianCalendar cal = new GregorianCalendar(DateTimeHelper.GMT);
-                cal.setTimeInMillis(((Number) value).longValue());
+                cal.setTimeInMillis(num.longValue());
                 return cal;
-            } else if (value instanceof String) {
-                GregorianCalendar cal = DateTimeHelper.parseXmlDateTime((String) value);
+            } else if (value instanceof String str) {
+                GregorianCalendar cal = DateTimeHelper.parseXmlDateTime(str);
                 if (cal == null) {
                     throw new CmisRuntimeException("Invalid DateTime value!");
                 }
@@ -2992,8 +2992,8 @@ public final class JSONConverter {
             return null;
         }
 
-        if (o instanceof Map) {
-            return (Map<String, Object>) o;
+        if (o instanceof Map map) {
+            return (Map<String, Object>) map;
         }
 
         throw new CmisRuntimeException("Expected a JSON object but found a "
@@ -3006,8 +3006,8 @@ public final class JSONConverter {
             return null;
         }
 
-        if (o instanceof List) {
-            return (List<Object>) o;
+        if (o instanceof List list) {
+            return (List<Object>) list;
         }
 
         throw new CmisRuntimeException("Expected a JSON array but found a "
@@ -3022,8 +3022,8 @@ public final class JSONConverter {
     public static Boolean getBoolean(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
 
-        if (obj instanceof Boolean) {
-            return (Boolean) obj;
+        if (obj instanceof Boolean bool) {
+            return bool;
         }
 
         return null;
@@ -3032,8 +3032,8 @@ public final class JSONConverter {
     public static BigInteger getInteger(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
 
-        if (obj instanceof BigInteger) {
-            return (BigInteger) obj;
+        if (obj instanceof BigInteger bigInt) {
+            return bigInt;
         }
 
         return null;
@@ -3042,12 +3042,12 @@ public final class JSONConverter {
     public static BigDecimal getDecimal(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
 
-        if (obj instanceof BigDecimal) {
-            return (BigDecimal) obj;
+        if (obj instanceof BigDecimal bigDec) {
+            return bigDec;
         }
 
-        if (obj instanceof BigInteger) {
-            return new BigDecimal((BigInteger) obj);
+        if (obj instanceof BigInteger bigInt) {
+            return new BigDecimal(bigInt);
         }
 
         return null;
@@ -3056,12 +3056,12 @@ public final class JSONConverter {
     public static GregorianCalendar getDateTime(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
 
-        if (obj instanceof Number) {
+        if (obj instanceof Number num) {
             GregorianCalendar cal = new GregorianCalendar(DateTimeHelper.GMT);
-            cal.setTimeInMillis(((Number) obj).longValue());
+            cal.setTimeInMillis(num.longValue());
             return cal;
-        } else if (obj instanceof String) {
-            return DateTimeHelper.parseXmlDateTime((String) obj);
+        } else if (obj instanceof String str) {
+            return DateTimeHelper.parseXmlDateTime(str);
         }
 
         return null;

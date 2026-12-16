@@ -627,15 +627,13 @@ public class SessionImpl implements Session {
 
         // first attempt: if we got a Document object, try getting the version
         // series ID from it
-        if (objectId instanceof Document) {
-            Document sourceDoc = (Document) objectId;
-
-            if (!sourceDoc.isVersionable()) {
+        if (objectId instanceof Document doc) {
+            if (!doc.isVersionable()) {
                 // if it is not versionable, a getObject() is sufficient
-                return (Document) getObject(sourceDoc, context);
+                return (Document) getObject(doc, context);
             }
 
-            versionSeriesId = sourceDoc.getVersionSeriesId();
+            versionSeriesId = doc.getVersionSeriesId();
         }
 
         // second attempt: if we have a Document object in the cache, retrieve
@@ -643,15 +641,13 @@ public class SessionImpl implements Session {
         if (versionSeriesId == null) {
             if (context.isCacheEnabled()) {
                 CmisObject sourceObj = cache.getById(objectId.getId(), context.getCacheKey());
-                if (sourceObj instanceof Document) {
-                    Document sourceDoc = (Document) sourceObj;
-
-                    if (!sourceDoc.isVersionable()) {
+                if (sourceObj instanceof Document doc) {
+                    if (!doc.isVersionable()) {
                         // if it is not versionable, a getObject() is sufficient
-                        return (Document) getObject(sourceDoc, context);
+                        return (Document) getObject(doc, context);
                     }
 
-                    versionSeriesId = sourceDoc.getVersionSeriesId();
+                    versionSeriesId = doc.getVersionSeriesId();
                 }
             }
         }
@@ -676,14 +672,14 @@ public class SessionImpl implements Session {
 
                     PropertyData<?> objectTypeIdProp = sourceObjectData.getProperties().getProperties()
                             .get(PropertyIds.OBJECT_TYPE_ID);
-                    if (objectTypeIdProp != null && objectTypeIdProp.getFirstValue() instanceof String) {
-                        objectTypeId = (String) objectTypeIdProp.getFirstValue();
+                    if (objectTypeIdProp != null && objectTypeIdProp.getFirstValue() instanceof String objTypeIdStr) {
+                        objectTypeId = objTypeIdStr;
                     }
 
                     PropertyData<?> verionsSeriesIdProp = sourceObjectData.getProperties().getProperties()
                             .get(PropertyIds.VERSION_SERIES_ID);
-                    if (verionsSeriesIdProp != null && verionsSeriesIdProp.getFirstValue() instanceof String) {
-                        versionSeriesId = (String) verionsSeriesIdProp.getFirstValue();
+                    if (verionsSeriesIdProp != null && verionsSeriesIdProp.getFirstValue() instanceof String verSeriesIdStr) {
+                        versionSeriesId = verSeriesIdStr;
                     }
                 }
 
@@ -691,7 +687,7 @@ public class SessionImpl implements Session {
                 if (versionSeriesId == null) {
 
                     ObjectType type = getTypeDefinition(objectTypeId);
-                    if (type instanceof DocumentType && Boolean.FALSE.equals(((DocumentType) type).isVersionable())) {
+                    if (type instanceof DocumentType docType && Boolean.FALSE.equals(docType.isVersionable())) {
                         // if the document is not versionable, we don't need a
                         // version series ID
                         return (Document) getObject(objectId, context);
@@ -1178,9 +1174,9 @@ public class SessionImpl implements Session {
         // get the type of the source document
         ObjectType type = null;
         List<SecondaryType> secondaryTypes = null;
-        if (source instanceof CmisObject) {
-            type = ((CmisObject) source).getType();
-            secondaryTypes = ((CmisObject) source).getSecondaryTypes();
+        if (source instanceof CmisObject cmisObj) {
+            type = cmisObj.getType();
+            secondaryTypes = cmisObj.getSecondaryTypes();
         } else {
             CmisObject sourceObj = getObject(source);
             type = sourceObj.getType();
@@ -1267,8 +1263,7 @@ public class SessionImpl implements Session {
 
         // check start folder
         if (startFolderId != null && startFolderId.getId() != null) {
-            if (startFolderId instanceof Folder) {
-                Folder startFolder = (Folder) startFolderId;
+            if (startFolderId instanceof Folder startFolder) {
                 if (!startFolder.isRootFolder()) {
                     nextPath.append(startFolder.getPath());
                     lastFolderId = startFolder;

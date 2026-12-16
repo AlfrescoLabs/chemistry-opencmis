@@ -61,58 +61,60 @@ public final class CmisEnumHelper {
         }
 
         try {
-            if (Action.class == clazz) {
-                return (E) Action.fromValue(value);
-            } else if (BaseTypeId.class == clazz) {
-                return (E) BaseTypeId.fromValue(value);
-            } else if (CmisVersion.class == clazz) {
-                return (E) CmisVersion.fromValue(value);
-            } else if (IncludeRelationships.class == clazz) {
-                return (E) IncludeRelationships.fromValue(value);
-            } else if (ReturnVersion.class == clazz) {
-                return (E) ReturnVersion.fromValue(value);
-            } else if (VersioningState.class == clazz) {
-                return (E) VersioningState.fromValue(value);
-            } else if (RelationshipDirection.class == clazz) {
-                return (E) RelationshipDirection.fromValue(value);
-            } else if (AclPropagation.class == clazz) {
-                return (E) AclPropagation.fromValue(value);
-            } else if (UnfileObject.class == clazz) {
-                return (E) UnfileObject.fromValue(value);
-            } else if (PropertyType.class == clazz) {
-                return (E) PropertyType.fromValue(value);
-            } else if (Cardinality.class == clazz) {
-                return (E) Cardinality.fromValue(value);
-            } else if (Updatability.class == clazz) {
-                return (E) Updatability.fromValue(value);
-            } else if (ContentStreamAllowed.class == clazz) {
-                return (E) ContentStreamAllowed.fromValue(value);
-            } else if (DateTimeResolution.class == clazz) {
-                return (E) DateTimeResolution.fromValue(value);
-            } else if (ChangeType.class == clazz) {
-                return (E) ChangeType.fromValue(value);
-            } else if (SupportedPermissions.class == clazz) {
-                return (E) SupportedPermissions.fromValue(value);
-            } else if (CapabilityAcl.class == clazz) {
-                return (E) CapabilityAcl.fromValue(value);
-            } else if (CapabilityChanges.class == clazz) {
-                return (E) CapabilityChanges.fromValue(value);
-            } else if (CapabilityContentStreamUpdates.class == clazz) {
-                return (E) CapabilityContentStreamUpdates.fromValue(value);
-            } else if (CapabilityJoin.class == clazz) {
-                return (E) CapabilityJoin.fromValue(value);
-            } else if (CapabilityOrderBy.class == clazz) {
-                return (E) CapabilityOrderBy.fromValue(value);
-            } else if (CapabilityQuery.class == clazz) {
-                return (E) CapabilityQuery.fromValue(value);
-            } else if (CapabilityRenditions.class == clazz) {
-                return (E) CapabilityRenditions.fromValue(value);
-            }
+            return switch (clazz.getName()) {
+                case "org.apache.chemistry.opencmis.commons.enums.Action" ->
+                    (E) Action.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.BaseTypeId" ->
+                    (E) BaseTypeId.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CmisVersion" ->
+                    (E) CmisVersion.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.IncludeRelationships" ->
+                    (E) IncludeRelationships.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.impl.ReturnVersion" ->
+                    (E) ReturnVersion.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.VersioningState" ->
+                    (E) VersioningState.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.RelationshipDirection" ->
+                    (E) RelationshipDirection.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.AclPropagation" ->
+                    (E) AclPropagation.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.UnfileObject" ->
+                    (E) UnfileObject.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.PropertyType" ->
+                    (E) PropertyType.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.Cardinality" ->
+                    (E) Cardinality.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.Updatability" ->
+                    (E) Updatability.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.ContentStreamAllowed" ->
+                    (E) ContentStreamAllowed.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.DateTimeResolution" ->
+                    (E) DateTimeResolution.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.ChangeType" ->
+                    (E) ChangeType.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.SupportedPermissions" ->
+                    (E) SupportedPermissions.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityAcl" ->
+                    (E) CapabilityAcl.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityChanges" ->
+                    (E) CapabilityChanges.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityContentStreamUpdates" ->
+                    (E) CapabilityContentStreamUpdates.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityJoin" ->
+                    (E) CapabilityJoin.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityOrderBy" ->
+                    (E) CapabilityOrderBy.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityQuery" ->
+                    (E) CapabilityQuery.fromValue(value);
+                case "org.apache.chemistry.opencmis.commons.enums.CapabilityRenditions" ->
+                    (E) CapabilityRenditions.fromValue(value);
+                default -> throw new CmisRuntimeException(clazz.getSimpleName() + " is not a CMIS enum!");
+            };
+        } catch (CmisRuntimeException e) {
+            throw e;
         } catch (IllegalArgumentException e) {
             throw new CmisInvalidArgumentException("Invalid enum value '" + value + "'!", e);
         }
-
-        throw new CmisRuntimeException(clazz.getSimpleName() + " is not a CMIS enum!");
     }
 
     @SuppressWarnings("unchecked")
@@ -122,13 +124,15 @@ public final class CmisEnumHelper {
         }
 
         try {
-            if (DecimalPrecision.class == clazz) {
-                return (E) DecimalPrecision.fromValue(value);
-            }
+            return switch (clazz.getName()) {
+                case "org.apache.chemistry.opencmis.commons.enums.DecimalPrecision" ->
+                    (E) DecimalPrecision.fromValue(value);
+                default -> throw new CmisRuntimeException(clazz.getSimpleName() + " is not a CMIS enum!");
+            };
+        } catch (CmisRuntimeException e) {
+            throw e;
         } catch (IllegalArgumentException e) {
             throw new CmisInvalidArgumentException("Invalid enum value '" + value + "'!", e);
         }
-
-        throw new CmisRuntimeException(clazz.getSimpleName() + " is not a CMIS enum!");
     }
 }

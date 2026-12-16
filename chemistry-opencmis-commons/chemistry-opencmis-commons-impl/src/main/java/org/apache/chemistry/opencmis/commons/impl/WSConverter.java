@@ -716,35 +716,25 @@ public final class WSConverter {
             return null;
         }
 
-        AbstractTypeDefinition result = null;
-
-        if (typeDefinition instanceof CmisTypeFolderDefinitionType) {
-            result = new FolderTypeDefinitionImpl();
-        } else if (typeDefinition instanceof CmisTypeDocumentDefinitionType) {
-            result = new DocumentTypeDefinitionImpl();
-
-            ((DocumentTypeDefinitionImpl) result).setContentStreamAllowed(convert(ContentStreamAllowed.class,
-                    ((CmisTypeDocumentDefinitionType) typeDefinition).getContentStreamAllowed()));
-            ((DocumentTypeDefinitionImpl) result).setIsVersionable(((CmisTypeDocumentDefinitionType) typeDefinition)
-                    .isVersionable());
-        } else if (typeDefinition instanceof CmisTypeRelationshipDefinitionType) {
-            result = new RelationshipTypeDefinitionImpl();
-
-            ((RelationshipTypeDefinitionImpl) result)
-                    .setAllowedSourceTypes(((CmisTypeRelationshipDefinitionType) typeDefinition)
-                            .getAllowedSourceTypes());
-            ((RelationshipTypeDefinitionImpl) result)
-                    .setAllowedTargetTypes(((CmisTypeRelationshipDefinitionType) typeDefinition)
-                            .getAllowedTargetTypes());
-        } else if (typeDefinition instanceof CmisTypePolicyDefinitionType) {
-            result = new PolicyTypeDefinitionImpl();
-        } else if (typeDefinition instanceof CmisTypeItemDefinitionType) {
-            result = new ItemTypeDefinitionImpl();
-        } else if (typeDefinition instanceof CmisTypeSecondaryDefinitionType) {
-            result = new SecondaryTypeDefinitionImpl();
-        } else {
-            throw new CmisRuntimeException("Type '" + typeDefinition.getId() + "' does not match a base type!");
-        }
+        AbstractTypeDefinition result = switch (typeDefinition) {
+            case CmisTypeFolderDefinitionType ignored -> new FolderTypeDefinitionImpl();
+            case CmisTypeDocumentDefinitionType docType -> {
+                DocumentTypeDefinitionImpl impl = new DocumentTypeDefinitionImpl();
+                impl.setContentStreamAllowed(convert(ContentStreamAllowed.class, docType.getContentStreamAllowed()));
+                impl.setIsVersionable(docType.isVersionable());
+                yield impl;
+            }
+            case CmisTypeRelationshipDefinitionType relType -> {
+                RelationshipTypeDefinitionImpl impl = new RelationshipTypeDefinitionImpl();
+                impl.setAllowedSourceTypes(relType.getAllowedSourceTypes());
+                impl.setAllowedTargetTypes(relType.getAllowedTargetTypes());
+                yield impl;
+            }
+            case CmisTypePolicyDefinitionType ignored -> new PolicyTypeDefinitionImpl();
+            case CmisTypeItemDefinitionType ignored -> new ItemTypeDefinitionImpl();
+            case CmisTypeSecondaryDefinitionType ignored -> new SecondaryTypeDefinitionImpl();
+            default -> throw new CmisRuntimeException("Type '" + typeDefinition.getId() + "' does not match a base type!");
+        };
 
         result.setBaseTypeId(convert(BaseTypeId.class, typeDefinition.getBaseId()));
         result.setDescription(typeDefinition.getDescription());
@@ -793,123 +783,97 @@ public final class WSConverter {
             return null;
         }
 
-        AbstractPropertyDefinition<?> result = null;
-
-        if (propertyDefinition instanceof CmisPropertyStringDefinitionType) {
-            result = new PropertyStringDefinitionImpl();
-
-            ((PropertyStringDefinitionImpl) result)
-                    .setChoices(convertChoiceStringList(((CmisPropertyStringDefinitionType) propertyDefinition)
-                            .getChoice()));
-
-            CmisPropertyString prop = ((CmisPropertyStringDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyStringDefinitionImpl) result).setDefaultValue(prop.getValue());
-            }
-
-            // specific
-            ((PropertyStringDefinitionImpl) result)
-                    .setMaxLength(((CmisPropertyStringDefinitionType) propertyDefinition).getMaxLength());
-        } else if (propertyDefinition instanceof CmisPropertyIdDefinitionType) {
-            result = new PropertyIdDefinitionImpl();
-
-            ((PropertyIdDefinitionImpl) result)
-                    .setChoices(convertChoiceIdList(((CmisPropertyIdDefinitionType) propertyDefinition).getChoice()));
-
-            CmisPropertyId prop = ((CmisPropertyIdDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyIdDefinitionImpl) result).setDefaultValue(prop.getValue());
-            }
-        } else if (propertyDefinition instanceof CmisPropertyIntegerDefinitionType) {
-            result = new PropertyIntegerDefinitionImpl();
-
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setChoices(convertChoiceIntegerList(((CmisPropertyIntegerDefinitionType) propertyDefinition)
-                            .getChoice()));
-
-            CmisPropertyInteger prop = ((CmisPropertyIntegerDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyIntegerDefinitionImpl) result).setDefaultValue(prop.getValue());
-            }
-
-            // specific
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setMinValue(((CmisPropertyIntegerDefinitionType) propertyDefinition).getMinValue());
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setMaxValue(((CmisPropertyIntegerDefinitionType) propertyDefinition).getMaxValue());
-        } else if (propertyDefinition instanceof CmisPropertyDecimalDefinitionType) {
-            result = new PropertyDecimalDefinitionImpl();
-
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setChoices(convertChoiceDecimalList(((CmisPropertyDecimalDefinitionType) propertyDefinition)
-                            .getChoice()));
-
-            CmisPropertyDecimal prop = ((CmisPropertyDecimalDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyDecimalDefinitionImpl) result).setDefaultValue(prop.getValue());
-            }
-
-            // specific
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setMinValue(((CmisPropertyDecimalDefinitionType) propertyDefinition).getMinValue());
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setMaxValue(((CmisPropertyDecimalDefinitionType) propertyDefinition).getMaxValue());
-
-            BigInteger precision = ((CmisPropertyDecimalDefinitionType) propertyDefinition).getPrecision();
-            if (precision != null) {
-                if (BIG_INT_32.equals(precision)) {
-                    ((PropertyDecimalDefinitionImpl) result).setPrecision(DecimalPrecision.BITS32);
-                } else if (BIG_INT_64.equals(precision)) {
-                    ((PropertyDecimalDefinitionImpl) result).setPrecision(DecimalPrecision.BITS64);
+        AbstractPropertyDefinition<?> result = switch (propertyDefinition) {
+            case CmisPropertyStringDefinitionType stringDef -> {
+                PropertyStringDefinitionImpl impl = new PropertyStringDefinitionImpl();
+                impl.setChoices(convertChoiceStringList(stringDef.getChoice()));
+                CmisPropertyString prop = stringDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
                 }
+                impl.setMaxLength(stringDef.getMaxLength());
+                yield impl;
             }
-        } else if (propertyDefinition instanceof CmisPropertyBooleanDefinitionType) {
-            result = new PropertyBooleanDefinitionImpl();
-
-            ((PropertyBooleanDefinitionImpl) result)
-                    .setChoices(convertChoiceBooleanList(((CmisPropertyBooleanDefinitionType) propertyDefinition)
-                            .getChoice()));
-
-            CmisPropertyBoolean prop = ((CmisPropertyBooleanDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyBooleanDefinitionImpl) result).setDefaultValue(prop.getValue());
+            case CmisPropertyIdDefinitionType idDef -> {
+                PropertyIdDefinitionImpl impl = new PropertyIdDefinitionImpl();
+                impl.setChoices(convertChoiceIdList(idDef.getChoice()));
+                CmisPropertyId prop = idDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                yield impl;
             }
-        } else if (propertyDefinition instanceof CmisPropertyDateTimeDefinitionType) {
-            result = new PropertyDateTimeDefinitionImpl();
-
-            ((PropertyDateTimeDefinitionImpl) result)
-                    .setChoices(convertChoiceDateTimeList(((CmisPropertyDateTimeDefinitionType) propertyDefinition)
-                            .getChoice()));
-
-            CmisPropertyDateTime prop = ((CmisPropertyDateTimeDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyDateTimeDefinitionImpl) result).setDefaultValue(convertXMLCalendar(prop.getValue()));
+            case CmisPropertyIntegerDefinitionType intDef -> {
+                PropertyIntegerDefinitionImpl impl = new PropertyIntegerDefinitionImpl();
+                impl.setChoices(convertChoiceIntegerList(intDef.getChoice()));
+                CmisPropertyInteger prop = intDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                impl.setMinValue(intDef.getMinValue());
+                impl.setMaxValue(intDef.getMaxValue());
+                yield impl;
             }
-
-            // specific
-            ((PropertyDateTimeDefinitionImpl) result).setDateTimeResolution(convert(DateTimeResolution.class,
-                    ((CmisPropertyDateTimeDefinitionType) propertyDefinition).getResolution()));
-        } else if (propertyDefinition instanceof CmisPropertyHtmlDefinitionType) {
-            result = new PropertyHtmlDefinitionImpl();
-
-            ((PropertyHtmlDefinitionImpl) result)
-                    .setChoices(convertChoiceHtmlList(((CmisPropertyHtmlDefinitionType) propertyDefinition).getChoice()));
-
-            CmisPropertyHtml prop = ((CmisPropertyHtmlDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyHtmlDefinitionImpl) result).setDefaultValue(prop.getValue());
+            case CmisPropertyDecimalDefinitionType decimalDef -> {
+                PropertyDecimalDefinitionImpl impl = new PropertyDecimalDefinitionImpl();
+                impl.setChoices(convertChoiceDecimalList(decimalDef.getChoice()));
+                CmisPropertyDecimal prop = decimalDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                impl.setMinValue(decimalDef.getMinValue());
+                impl.setMaxValue(decimalDef.getMaxValue());
+                BigInteger precision = decimalDef.getPrecision();
+                if (precision != null) {
+                    if (BIG_INT_32.equals(precision)) {
+                        impl.setPrecision(DecimalPrecision.BITS32);
+                    } else if (BIG_INT_64.equals(precision)) {
+                        impl.setPrecision(DecimalPrecision.BITS64);
+                    }
+                }
+                yield impl;
             }
-        } else if (propertyDefinition instanceof CmisPropertyUriDefinitionType) {
-            result = new PropertyUriDefinitionImpl();
-
-            ((PropertyUriDefinitionImpl) result)
-                    .setChoices(convertChoiceUriList(((CmisPropertyUriDefinitionType) propertyDefinition).getChoice()));
-
-            CmisPropertyUri prop = ((CmisPropertyUriDefinitionType) propertyDefinition).getDefaultValue();
-            if (prop != null) {
-                ((PropertyUriDefinitionImpl) result).setDefaultValue(prop.getValue());
+            case CmisPropertyBooleanDefinitionType boolDef -> {
+                PropertyBooleanDefinitionImpl impl = new PropertyBooleanDefinitionImpl();
+                impl.setChoices(convertChoiceBooleanList(boolDef.getChoice()));
+                CmisPropertyBoolean prop = boolDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                yield impl;
             }
-        } else {
+            case CmisPropertyDateTimeDefinitionType dateDef -> {
+                PropertyDateTimeDefinitionImpl impl = new PropertyDateTimeDefinitionImpl();
+                impl.setChoices(convertChoiceDateTimeList(dateDef.getChoice()));
+                CmisPropertyDateTime prop = dateDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(convertXMLCalendar(prop.getValue()));
+                }
+                impl.setDateTimeResolution(convert(DateTimeResolution.class, dateDef.getResolution()));
+                yield impl;
+            }
+            case CmisPropertyHtmlDefinitionType htmlDef -> {
+                PropertyHtmlDefinitionImpl impl = new PropertyHtmlDefinitionImpl();
+                impl.setChoices(convertChoiceHtmlList(htmlDef.getChoice()));
+                CmisPropertyHtml prop = htmlDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                yield impl;
+            }
+            case CmisPropertyUriDefinitionType uriDef -> {
+                PropertyUriDefinitionImpl impl = new PropertyUriDefinitionImpl();
+                impl.setChoices(convertChoiceUriList(uriDef.getChoice()));
+                CmisPropertyUri prop = uriDef.getDefaultValue();
+                if (prop != null) {
+                    impl.setDefaultValue(prop.getValue());
+                }
+                yield impl;
+            }
+            default -> null;
+        };
+
+        if (result == null) {
             return null;
         }
 
@@ -942,41 +906,35 @@ public final class WSConverter {
             return null;
         }
 
-        CmisTypeDefinitionType result = null;
-
-        if (typeDefinition instanceof DocumentTypeDefinition) {
-            result = new CmisTypeDocumentDefinitionType();
-
-            DocumentTypeDefinition docTypeDefintion = (DocumentTypeDefinition) typeDefinition;
-            ((CmisTypeDocumentDefinitionType) result).setVersionable(convertBoolean(docTypeDefintion.isVersionable(),
-                    false));
-            ((CmisTypeDocumentDefinitionType) result).setContentStreamAllowed(convert(EnumContentStreamAllowed.class,
-                    docTypeDefintion.getContentStreamAllowed()));
-        } else if (typeDefinition instanceof FolderTypeDefinition) {
-            result = new CmisTypeFolderDefinitionType();
-        } else if (typeDefinition instanceof RelationshipTypeDefinition) {
-            result = new CmisTypeRelationshipDefinitionType();
-
-            RelationshipTypeDefinition relationshipTypeDefinition = (RelationshipTypeDefinition) typeDefinition;
-
-            if (relationshipTypeDefinition.getAllowedSourceTypeIds() != null) {
-                for (String type : relationshipTypeDefinition.getAllowedSourceTypeIds()) {
-                    ((CmisTypeRelationshipDefinitionType) result).getAllowedSourceTypes().add(type);
-                }
+        CmisTypeDefinitionType result = switch (typeDefinition) {
+            case DocumentTypeDefinition docTypeDefintion -> {
+                CmisTypeDocumentDefinitionType docType = new CmisTypeDocumentDefinitionType();
+                docType.setVersionable(convertBoolean(docTypeDefintion.isVersionable(), false));
+                docType.setContentStreamAllowed(convert(EnumContentStreamAllowed.class, docTypeDefintion.getContentStreamAllowed()));
+                yield docType;
             }
-
-            if (relationshipTypeDefinition.getAllowedTargetTypeIds() != null) {
-                for (String type : relationshipTypeDefinition.getAllowedTargetTypeIds()) {
-                    ((CmisTypeRelationshipDefinitionType) result).getAllowedTargetTypes().add(type);
+            case FolderTypeDefinition ignored -> new CmisTypeFolderDefinitionType();
+            case RelationshipTypeDefinition relationshipTypeDefinition -> {
+                CmisTypeRelationshipDefinitionType relType = new CmisTypeRelationshipDefinitionType();
+                if (relationshipTypeDefinition.getAllowedSourceTypeIds() != null) {
+                    for (String type : relationshipTypeDefinition.getAllowedSourceTypeIds()) {
+                        relType.getAllowedSourceTypes().add(type);
+                    }
                 }
+                if (relationshipTypeDefinition.getAllowedTargetTypeIds() != null) {
+                    for (String type : relationshipTypeDefinition.getAllowedTargetTypeIds()) {
+                        relType.getAllowedTargetTypes().add(type);
+                    }
+                }
+                yield relType;
             }
-        } else if (typeDefinition instanceof PolicyTypeDefinition) {
-            result = new CmisTypePolicyDefinitionType();
-        } else if (typeDefinition instanceof ItemTypeDefinition) {
-            result = new CmisTypeItemDefinitionType();
-        } else if (typeDefinition instanceof SecondaryTypeDefinition) {
-            result = new CmisTypeSecondaryDefinitionType();
-        } else {
+            case PolicyTypeDefinition ignored -> new CmisTypePolicyDefinitionType();
+            case ItemTypeDefinition ignored -> new CmisTypeItemDefinitionType();
+            case SecondaryTypeDefinition ignored -> new CmisTypeSecondaryDefinitionType();
+            default -> null;
+        };
+
+        if (result == null) {
             return null;
         }
 
@@ -1029,154 +987,124 @@ public final class WSConverter {
             return null;
         }
 
-        CmisPropertyDefinitionType result = null;
-
-        if (propertyDefinition instanceof PropertyStringDefinition) {
-            result = new CmisPropertyStringDefinitionType();
-
-            PropertyStringDefinition source = (PropertyStringDefinition) propertyDefinition;
-            CmisPropertyStringDefinitionType target = (CmisPropertyStringDefinitionType) result;
-
-            convertChoiceStringList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyString defaultValue = new CmisPropertyString();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (String value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+        CmisPropertyDefinitionType result = switch (propertyDefinition) {
+            case PropertyStringDefinition source -> {
+                CmisPropertyStringDefinitionType target = new CmisPropertyStringDefinitionType();
+                convertChoiceStringList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyString defaultValue = new CmisPropertyString();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (String value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                target.setMaxLength(source.getMaxLength());
+                yield target;
             }
-
-            // specific
-            target.setMaxLength(source.getMaxLength());
-        } else if (propertyDefinition instanceof PropertyIdDefinition) {
-            result = new CmisPropertyIdDefinitionType();
-
-            PropertyIdDefinition source = (PropertyIdDefinition) propertyDefinition;
-            CmisPropertyIdDefinitionType target = (CmisPropertyIdDefinitionType) result;
-
-            convertChoiceIdList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyId defaultValue = new CmisPropertyId();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (String value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+            case PropertyIdDefinition source -> {
+                CmisPropertyIdDefinitionType target = new CmisPropertyIdDefinitionType();
+                convertChoiceIdList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyId defaultValue = new CmisPropertyId();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (String value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                yield target;
             }
-        } else if (propertyDefinition instanceof PropertyIntegerDefinition) {
-            result = new CmisPropertyIntegerDefinitionType();
-
-            PropertyIntegerDefinition source = (PropertyIntegerDefinition) propertyDefinition;
-            CmisPropertyIntegerDefinitionType target = (CmisPropertyIntegerDefinitionType) result;
-
-            convertChoiceIntegerList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyInteger defaultValue = new CmisPropertyInteger();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (BigInteger value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+            case PropertyIntegerDefinition source -> {
+                CmisPropertyIntegerDefinitionType target = new CmisPropertyIntegerDefinitionType();
+                convertChoiceIntegerList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyInteger defaultValue = new CmisPropertyInteger();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (BigInteger value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                target.setMinValue(source.getMinValue());
+                target.setMaxValue(source.getMaxValue());
+                yield target;
             }
-
-            // specific
-            target.setMinValue(source.getMinValue());
-            target.setMaxValue(source.getMaxValue());
-        } else if (propertyDefinition instanceof PropertyDecimalDefinition) {
-            result = new CmisPropertyDecimalDefinitionType();
-
-            PropertyDecimalDefinition source = (PropertyDecimalDefinition) propertyDefinition;
-            CmisPropertyDecimalDefinitionType target = (CmisPropertyDecimalDefinitionType) result;
-
-            convertChoiceDecimalList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyDecimal defaultValue = new CmisPropertyDecimal();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (BigDecimal value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+            case PropertyDecimalDefinition source -> {
+                CmisPropertyDecimalDefinitionType target = new CmisPropertyDecimalDefinitionType();
+                convertChoiceDecimalList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyDecimal defaultValue = new CmisPropertyDecimal();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (BigDecimal value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
-            }
-
-            // specific
-            target.setMinValue(source.getMinValue());
-            target.setMaxValue(source.getMaxValue());
-            if (source.getPrecision() != null) {
-                target.setPrecision(source.getPrecision().value());
-            }
-        } else if (propertyDefinition instanceof PropertyBooleanDefinition) {
-            result = new CmisPropertyBooleanDefinitionType();
-
-            PropertyBooleanDefinition source = (PropertyBooleanDefinition) propertyDefinition;
-            CmisPropertyBooleanDefinitionType target = (CmisPropertyBooleanDefinitionType) result;
-
-            convertChoiceBooleanList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyBoolean defaultValue = new CmisPropertyBoolean();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (Boolean value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+                target.setMinValue(source.getMinValue());
+                target.setMaxValue(source.getMaxValue());
+                if (source.getPrecision() != null) {
+                    target.setPrecision(source.getPrecision().value());
                 }
-                target.setDefaultValue(defaultValue);
+                yield target;
             }
-        } else if (propertyDefinition instanceof PropertyDateTimeDefinition) {
-            result = new CmisPropertyDateTimeDefinitionType();
-
-            PropertyDateTimeDefinition source = (PropertyDateTimeDefinition) propertyDefinition;
-            CmisPropertyDateTimeDefinitionType target = (CmisPropertyDateTimeDefinitionType) result;
-
-            convertChoiceDateTimeList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyDateTime defaultValue = new CmisPropertyDateTime();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (XMLGregorianCalendar value : convertCalendar(source.getDefaultValue())) {
-                    defaultValue.getValue().add(value);
+            case PropertyBooleanDefinition source -> {
+                CmisPropertyBooleanDefinitionType target = new CmisPropertyBooleanDefinitionType();
+                convertChoiceBooleanList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyBoolean defaultValue = new CmisPropertyBoolean();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (Boolean value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                yield target;
             }
-
-            // specific
-            target.setResolution(convert(EnumDateTimeResolution.class, source.getDateTimeResolution()));
-        } else if (propertyDefinition instanceof PropertyHtmlDefinition) {
-            result = new CmisPropertyHtmlDefinitionType();
-
-            PropertyHtmlDefinition source = (PropertyHtmlDefinition) propertyDefinition;
-            CmisPropertyHtmlDefinitionType target = (CmisPropertyHtmlDefinitionType) result;
-
-            convertChoiceHtmlList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyHtml defaultValue = new CmisPropertyHtml();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (String value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+            case PropertyDateTimeDefinition source -> {
+                CmisPropertyDateTimeDefinitionType target = new CmisPropertyDateTimeDefinitionType();
+                convertChoiceDateTimeList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyDateTime defaultValue = new CmisPropertyDateTime();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (XMLGregorianCalendar value : convertCalendar(source.getDefaultValue())) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                target.setResolution(convert(EnumDateTimeResolution.class, source.getDateTimeResolution()));
+                yield target;
             }
-        } else if (propertyDefinition instanceof PropertyUriDefinition) {
-            result = new CmisPropertyUriDefinitionType();
-
-            PropertyUriDefinition source = (PropertyUriDefinition) propertyDefinition;
-            CmisPropertyUriDefinitionType target = (CmisPropertyUriDefinitionType) result;
-
-            convertChoiceUriList(source.getChoices(), target.getChoice());
-
-            if (source.getDefaultValue() != null) {
-                CmisPropertyUri defaultValue = new CmisPropertyUri();
-                defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
-                for (String value : source.getDefaultValue()) {
-                    defaultValue.getValue().add(value);
+            case PropertyHtmlDefinition source -> {
+                CmisPropertyHtmlDefinitionType target = new CmisPropertyHtmlDefinitionType();
+                convertChoiceHtmlList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyHtml defaultValue = new CmisPropertyHtml();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (String value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
                 }
-                target.setDefaultValue(defaultValue);
+                yield target;
             }
-        } else {
+            case PropertyUriDefinition source -> {
+                CmisPropertyUriDefinitionType target = new CmisPropertyUriDefinitionType();
+                convertChoiceUriList(source.getChoices(), target.getChoice());
+                if (source.getDefaultValue() != null) {
+                    CmisPropertyUri defaultValue = new CmisPropertyUri();
+                    defaultValue.setPropertyDefinitionId(propertyDefinition.getId());
+                    for (String value : source.getDefaultValue()) {
+                        defaultValue.getValue().add(value);
+                    }
+                    target.setDefaultValue(defaultValue);
+                }
+                yield target;
+            }
+            default -> null;
+        };
+
+        if (result == null) {
             return null;
         }
 
@@ -1666,30 +1594,19 @@ public final class WSConverter {
             return null;
         }
 
-        PropertyData<?> result = null;
+        PropertyData<?> result = switch (property) {
+            case CmisPropertyString p -> new PropertyStringImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyId p -> new PropertyIdImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyInteger p -> new PropertyIntegerImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyDecimal p -> new PropertyDecimalImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyBoolean p -> new PropertyBooleanImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyDateTime p -> new PropertyDateTimeImpl(property.getPropertyDefinitionId(), convertXMLCalendar(p.getValue()));
+            case CmisPropertyHtml p -> new PropertyHtmlImpl(property.getPropertyDefinitionId(), p.getValue());
+            case CmisPropertyUri p -> new PropertyUriImpl(property.getPropertyDefinitionId(), p.getValue());
+            default -> null;
+        };
 
-        if (property instanceof CmisPropertyString) {
-            result = new PropertyStringImpl(property.getPropertyDefinitionId(),
-                    ((CmisPropertyString) property).getValue());
-        } else if (property instanceof CmisPropertyId) {
-            result = new PropertyIdImpl(property.getPropertyDefinitionId(), ((CmisPropertyId) property).getValue());
-        } else if (property instanceof CmisPropertyInteger) {
-            result = new PropertyIntegerImpl(property.getPropertyDefinitionId(),
-                    ((CmisPropertyInteger) property).getValue());
-        } else if (property instanceof CmisPropertyDecimal) {
-            result = new PropertyDecimalImpl(property.getPropertyDefinitionId(),
-                    ((CmisPropertyDecimal) property).getValue());
-        } else if (property instanceof CmisPropertyBoolean) {
-            result = new PropertyBooleanImpl(property.getPropertyDefinitionId(),
-                    ((CmisPropertyBoolean) property).getValue());
-        } else if (property instanceof CmisPropertyDateTime) {
-            result = new PropertyDateTimeImpl(property.getPropertyDefinitionId(),
-                    convertXMLCalendar(((CmisPropertyDateTime) property).getValue()));
-        } else if (property instanceof CmisPropertyHtml) {
-            result = new PropertyHtmlImpl(property.getPropertyDefinitionId(), ((CmisPropertyHtml) property).getValue());
-        } else if (property instanceof CmisPropertyUri) {
-            result = new PropertyUriImpl(property.getPropertyDefinitionId(), ((CmisPropertyUri) property).getValue());
-        } else {
+        if (result == null) {
             return null;
         }
 
@@ -1733,34 +1650,51 @@ public final class WSConverter {
             return null;
         }
 
-        CmisProperty result = null;
+        CmisProperty result = switch (property) {
+            case PropertyString p -> {
+                CmisPropertyString cmisProp = new CmisPropertyString();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyId p -> {
+                CmisPropertyId cmisProp = new CmisPropertyId();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyInteger p -> {
+                CmisPropertyInteger cmisProp = new CmisPropertyInteger();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyDecimal p -> {
+                CmisPropertyDecimal cmisProp = new CmisPropertyDecimal();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyBoolean p -> {
+                CmisPropertyBoolean cmisProp = new CmisPropertyBoolean();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyDateTime p -> {
+                CmisPropertyDateTime cmisProp = new CmisPropertyDateTime();
+                cmisProp.getValue().addAll(convertCalendar(p.getValues()));
+                yield cmisProp;
+            }
+            case PropertyHtml p -> {
+                CmisPropertyHtml cmisProp = new CmisPropertyHtml();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            case PropertyUri p -> {
+                CmisPropertyUri cmisProp = new CmisPropertyUri();
+                cmisProp.getValue().addAll(p.getValues());
+                yield cmisProp;
+            }
+            default -> null;
+        };
 
-        if (property instanceof PropertyString) {
-            result = new CmisPropertyString();
-            ((CmisPropertyString) result).getValue().addAll(((PropertyString) property).getValues());
-        } else if (property instanceof PropertyId) {
-            result = new CmisPropertyId();
-            ((CmisPropertyId) result).getValue().addAll(((PropertyId) property).getValues());
-        } else if (property instanceof PropertyInteger) {
-            result = new CmisPropertyInteger();
-            ((CmisPropertyInteger) result).getValue().addAll(((PropertyInteger) property).getValues());
-        } else if (property instanceof PropertyDecimal) {
-            result = new CmisPropertyDecimal();
-            ((CmisPropertyDecimal) result).getValue().addAll(((PropertyDecimal) property).getValues());
-        } else if (property instanceof PropertyBoolean) {
-            result = new CmisPropertyBoolean();
-            ((CmisPropertyBoolean) result).getValue().addAll(((PropertyBoolean) property).getValues());
-        } else if (property instanceof PropertyDateTime) {
-            result = new CmisPropertyDateTime();
-            ((CmisPropertyDateTime) result).getValue().addAll(
-                    convertCalendar(((PropertyDateTime) property).getValues()));
-        } else if (property instanceof PropertyHtml) {
-            result = new CmisPropertyHtml();
-            ((CmisPropertyHtml) result).getValue().addAll(((PropertyHtml) property).getValues());
-        } else if (property instanceof PropertyUri) {
-            result = new CmisPropertyUri();
-            ((CmisPropertyUri) result).getValue().addAll(((PropertyUri) property).getValues());
-        } else {
+        if (result == null) {
             return null;
         }
 
@@ -2644,12 +2578,10 @@ public final class WSConverter {
 
         if (streamDataHandler != null) {
             try {
-                if (streamDataHandler instanceof Closeable) {
-                    ((Closeable) streamDataHandler).close();
-                } else {
-                    if (streamDataHandlerClass != null && streamDataHandlerClass.isInstance(streamDataHandler)) {
-                        streamDataHandlerCloseMethod.invoke(streamDataHandler, (Object[]) null);
-                    }
+                if (streamDataHandler instanceof Closeable closeableHandler) {
+                    closeableHandler.close();
+                } else if (streamDataHandlerClass != null && streamDataHandlerClass.isInstance(streamDataHandler)) {
+                    streamDataHandlerCloseMethod.invoke(streamDataHandler, (Object[]) null);
                 }
             } catch (Exception e) {
                 if (LOG.isDebugEnabled()) {
@@ -2674,14 +2606,13 @@ public final class WSConverter {
         result.setMimeType(contentStream.getMimeType());
 
         InputStream in = contentStream.getStream();
-        final InputStream stream;
 
         // avoid double buffering
-        if (!(in instanceof BufferedInputStream) && !(in instanceof ByteArrayInputStream)) {
-            stream = new BufferedInputStream(in, BUFFER_SIZE);
-        } else {
-            stream = in;
-        }
+        final InputStream stream = switch (in) {
+            case BufferedInputStream ignored -> in;
+            case ByteArrayInputStream ignored -> in;
+            default -> new BufferedInputStream(in, BUFFER_SIZE);
+        };
 
         result.setStream(new DataHandler(new DataSource() {
 
@@ -3002,11 +2933,10 @@ public final class WSConverter {
      */
     private static CmisExtensionElement convertDomToCmisExtensionElement(Object source) {
         // if it's not a Node, skip it
-        if (!(source instanceof Node)) {
+        if (!(source instanceof Node node)) {
             return null;
         }
 
-        Node node = (Node) source;
         if (node.getNodeType() != Node.ELEMENT_NODE) {
             return null;
         }

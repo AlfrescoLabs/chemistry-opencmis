@@ -242,18 +242,18 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
 
     @Override
     public ObjectType convertTypeDefinition(TypeDefinition typeDefinition) {
-        if (typeDefinition instanceof DocumentTypeDefinition) {
-            return new DocumentTypeImpl(this.session, (DocumentTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof FolderTypeDefinition) {
-            return new FolderTypeImpl(this.session, (FolderTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof RelationshipTypeDefinition) {
-            return new RelationshipTypeImpl(this.session, (RelationshipTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof PolicyTypeDefinition) {
-            return new PolicyTypeImpl(this.session, (PolicyTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof ItemTypeDefinition) {
-            return new ItemTypeImpl(this.session, (ItemTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof SecondaryTypeDefinition) {
-            return new SecondaryTypeImpl(this.session, (SecondaryTypeDefinition) typeDefinition);
+        if (typeDefinition instanceof DocumentTypeDefinition docTypeDef) {
+            return new DocumentTypeImpl(this.session, docTypeDef);
+        } else if (typeDefinition instanceof FolderTypeDefinition folderTypeDef) {
+            return new FolderTypeImpl(this.session, folderTypeDef);
+        } else if (typeDefinition instanceof RelationshipTypeDefinition relTypeDef) {
+            return new RelationshipTypeImpl(this.session, relTypeDef);
+        } else if (typeDefinition instanceof PolicyTypeDefinition policyTypeDef) {
+            return new PolicyTypeImpl(this.session, policyTypeDef);
+        } else if (typeDefinition instanceof ItemTypeDefinition itemTypeDef) {
+            return new ItemTypeImpl(this.session, itemTypeDef);
+        } else if (typeDefinition instanceof SecondaryTypeDefinition secondaryTypeDef) {
+            return new SecondaryTypeImpl(this.session, secondaryTypeDef);
         } else if (typeDefinition == null) {
             throw new CmisRuntimeException("No base type supplied!");
         } else {
@@ -415,10 +415,10 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         if (type == null) {
             Object typeId = properties.get(PropertyIds.OBJECT_TYPE_ID);
 
-            if (typeId instanceof String) {
-                type = session.getTypeDefinition(typeId.toString());
-            } else if (typeId instanceof List && !((List) typeId).isEmpty() && ((List) typeId).get(0) instanceof String) {
-                type = session.getTypeDefinition(((List) typeId).get(0).toString());
+            if (typeId instanceof String typeIdStr) {
+                type = session.getTypeDefinition(typeIdStr);
+            } else if (typeId instanceof List<?> typeIdList && !typeIdList.isEmpty() && typeIdList.get(0) instanceof String) {
+                type = session.getTypeDefinition(typeIdList.get(0).toString());
             } else {
                 throw new IllegalArgumentException("Type or type property must be set!");
             }
@@ -427,10 +427,10 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         // get secondary types
         Collection<SecondaryType> allSecondaryTypes = null;
         Object secondaryTypeIds = properties.get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS);
-        if (secondaryTypeIds instanceof List) {
+        if (secondaryTypeIds instanceof List<?> secondaryTypeIdList) {
             allSecondaryTypes = new ArrayList<SecondaryType>();
 
-            for (Object secondaryTypeId : (List<?>) secondaryTypeIds) {
+            for (Object secondaryTypeId : secondaryTypeIdList) {
                 if (!(secondaryTypeId instanceof String)) {
                     throw new IllegalArgumentException("Secondary types property contains an invalid entry: "
                             + secondaryTypeId);
@@ -463,12 +463,11 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             String id = property.getKey();
             Object value = property.getValue();
 
-            if (value instanceof Property<?>) {
-                Property<?> p = (Property<?>) value;
-                if (!id.equals(p.getId())) {
-                    throw new IllegalArgumentException("Property id mismatch: '" + id + "' != '" + p.getId() + "'!");
+            if (value instanceof Property<?> prop) {
+                if (!id.equals(prop.getId())) {
+                    throw new IllegalArgumentException("Property id mismatch: '" + id + "' != '" + prop.getId() + "'!");
                 }
-                value = (p.getDefinition().getCardinality() == Cardinality.SINGLE ? p.getFirstValue() : p.getValues());
+                value = (prop.getDefinition().getCardinality() == Cardinality.SINGLE ? prop.getFirstValue() : prop.getValues());
             }
 
             // get the property definition
@@ -536,7 +535,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             if (definition instanceof PropertyStringDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyStringData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
+                } else if (firstValue instanceof String stringVal) {
                     propertyData = bof.createPropertyStringData(id, (List<String>) values);
                 } else {
                     throwWrongTypeError(firstValue, "string", String.class, id);
@@ -544,7 +543,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyIdDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyIdData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
+                } else if (firstValue instanceof String stringVal) {
                     propertyData = bof.createPropertyIdData(id, (List<String>) values);
                 } else {
                     throwWrongTypeError(firstValue, "string", String.class, id);
@@ -552,7 +551,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyHtmlDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyHtmlData(id, (List<String>) values);
-                } else if (firstValue instanceof String) {
+                } else if (firstValue instanceof String stringVal) {
                     propertyData = bof.createPropertyHtmlData(id, (List<String>) values);
                 } else {
                     throwWrongTypeError(firstValue, "html", String.class, id);
@@ -560,7 +559,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyUriDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyUriData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
+                } else if (firstValue instanceof String stringVal) {
                     propertyData = bof.createPropertyUriData(id, (List<String>) values);
                 } else {
                     throwWrongTypeError(firstValue, "uri", String.class, id);
@@ -568,7 +567,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyIntegerDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyIntegerData(id, (List<BigInteger>) null);
-                } else if (firstValue instanceof BigInteger) {
+                } else if (firstValue instanceof BigInteger bigIntVal) {
                     propertyData = bof.createPropertyIntegerData(id, (List<BigInteger>) values);
                 } else if ((firstValue instanceof Byte) || (firstValue instanceof Short)
                         || (firstValue instanceof Integer) || (firstValue instanceof Long)) {
@@ -585,7 +584,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyBooleanDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyBooleanData(id, (List<Boolean>) null);
-                } else if (firstValue instanceof Boolean) {
+                } else if (firstValue instanceof Boolean boolVal) {
                     propertyData = bof.createPropertyBooleanData(id, (List<Boolean>) values);
                 } else {
                     throwWrongTypeError(firstValue, "boolean", Boolean.class, id);
@@ -593,7 +592,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyDecimalDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyDecimalData(id, (List<BigDecimal>) null);
-                } else if (firstValue instanceof BigDecimal) {
+                } else if (firstValue instanceof BigDecimal bigDecVal) {
                     propertyData = bof.createPropertyDecimalData(id, (List<BigDecimal>) values);
                 } else if ((firstValue instanceof Float) || (firstValue instanceof Double)
                         || (firstValue instanceof Byte) || (firstValue instanceof Short)
@@ -612,9 +611,9 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             } else if (definition instanceof PropertyDateTimeDefinition) {
                 if (firstValue == null) {
                     propertyData = bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) null);
-                } else if (firstValue instanceof GregorianCalendar) {
+                } else if (firstValue instanceof GregorianCalendar calVal) {
                     propertyData = bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) values);
-                } else if (firstValue instanceof Date) {
+                } else if (firstValue instanceof Date dateVal) {
                     List<GregorianCalendar> list = new ArrayList<GregorianCalendar>(values.size());
                     for (Object d : values) {
                         GregorianCalendar cal = new GregorianCalendar();

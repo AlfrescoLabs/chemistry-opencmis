@@ -443,15 +443,13 @@ public final class XMLConverter {
             }
         }
 
-        if (source instanceof DocumentTypeDefinition) {
-            DocumentTypeDefinition docDef = (DocumentTypeDefinition) source;
+        if (source instanceof DocumentTypeDefinition docDef) {
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_TYPE_VERSIONABLE, docDef.isVersionable());
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_TYPE_CONTENTSTREAM_ALLOWED,
                     docDef.getContentStreamAllowed());
         }
 
-        if (source instanceof RelationshipTypeDefinition) {
-            RelationshipTypeDefinition relDef = (RelationshipTypeDefinition) source;
+        if (source instanceof RelationshipTypeDefinition relDef) {
             if (relDef.getAllowedSourceTypeIds() != null) {
                 for (String id : relDef.getAllowedSourceTypeIds()) {
                     if (id != null) {
@@ -527,47 +525,41 @@ public final class XMLConverter {
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_ORDERABLE, source.isOrderable());
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_OPENCHOICE, source.isOpenChoice());
 
-        if (source instanceof PropertyStringDefinition) {
-            PropertyStringDefinition def = (PropertyStringDefinition) source;
-
+        switch (source) {
+        case PropertyStringDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyStringImpl((String) null, def.getDefaultValue()), true);
             }
 
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_MAX_LENGTH, def.getMaxLength());
-        } else if (source instanceof PropertyIdDefinition) {
-            PropertyIdDefinition def = (PropertyIdDefinition) source;
-
+        }
+        case PropertyIdDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyIdImpl((String) null, def.getDefaultValue()), true);
             }
-        } else if (source instanceof PropertyIntegerDefinition) {
-            PropertyIntegerDefinition def = (PropertyIntegerDefinition) source;
-
+        }
+        case PropertyIntegerDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyIntegerImpl((String) null, def.getDefaultValue()), true);
             }
 
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_MAX_VALUE, def.getMaxValue());
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_MIN_VALUE, def.getMinValue());
-        } else if (source instanceof PropertyBooleanDefinition) {
-            PropertyBooleanDefinition def = (PropertyBooleanDefinition) source;
-
+        }
+        case PropertyBooleanDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyBooleanImpl((String) null, def.getDefaultValue()), true);
             }
-        } else if (source instanceof PropertyDateTimeDefinition) {
-            PropertyDateTimeDefinition def = (PropertyDateTimeDefinition) source;
-
+        }
+        case PropertyDateTimeDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyDateTimeImpl((String) null, def.getDefaultValue()), true);
             }
 
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_RESOLUTION,
                     def.getDateTimeResolution());
-        } else if (source instanceof PropertyDecimalDefinition) {
-            PropertyDecimalDefinition def = (PropertyDecimalDefinition) source;
-
+        }
+        case PropertyDecimalDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyDecimalImpl((String) null, def.getDefaultValue()), true);
             }
@@ -575,18 +567,20 @@ public final class XMLConverter {
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_MAX_VALUE, def.getMaxValue());
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_MIN_VALUE, def.getMinValue());
             XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_PRECISION, def.getPrecision());
-        } else if (source instanceof PropertyHtmlDefinition) {
-            PropertyHtmlDefinition def = (PropertyHtmlDefinition) source;
-
+        }
+        case PropertyHtmlDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyHtmlImpl((String) null, def.getDefaultValue()), true);
             }
-        } else if (source instanceof PropertyUriDefinition) {
-            PropertyUriDefinition def = (PropertyUriDefinition) source;
-
+        }
+        case PropertyUriDefinition def -> {
             if (def.getDefaultValue() != null) {
                 writeProperty(writer, new PropertyUriImpl((String) null, def.getDefaultValue()), true);
             }
+        }
+        default -> {
+            // No specific handling for other types
+        }
         }
 
         if (source.getChoices() != null) {
@@ -777,24 +771,16 @@ public final class XMLConverter {
         if (isDefaultValue) {
             writer.writeStartElement(PREFIX_CMIS, TAG_PROPERTY_TYPE_DEAULT_VALUE, NAMESPACE_CMIS);
         } else {
-            if (source instanceof PropertyString) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_STRING, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyId) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_ID, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyInteger) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_INTEGER, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyBoolean) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_BOOLEAN, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyDateTime) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_DATETIME, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyDecimal) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_DECIMAL, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyHtml) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_HTML, NAMESPACE_CMIS);
-            } else if (source instanceof PropertyUri) {
-                writer.writeStartElement(PREFIX_CMIS, TAG_PROP_URI, NAMESPACE_CMIS);
-            } else {
-                throw new CmisRuntimeException("Invalid property datatype!");
+            switch (source) {
+            case PropertyString _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_STRING, NAMESPACE_CMIS);
+            case PropertyId _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_ID, NAMESPACE_CMIS);
+            case PropertyInteger _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_INTEGER, NAMESPACE_CMIS);
+            case PropertyBoolean _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_BOOLEAN, NAMESPACE_CMIS);
+            case PropertyDateTime _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_DATETIME, NAMESPACE_CMIS);
+            case PropertyDecimal _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_DECIMAL, NAMESPACE_CMIS);
+            case PropertyHtml _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_HTML, NAMESPACE_CMIS);
+            case PropertyUri _ -> writer.writeStartElement(PREFIX_CMIS, TAG_PROP_URI, NAMESPACE_CMIS);
+            default -> throw new CmisRuntimeException("Invalid property datatype!");
             }
         }
 
@@ -811,42 +797,74 @@ public final class XMLConverter {
             writer.writeAttribute(ATTR_PROPERTY_QUERYNAME, source.getQueryName());
         }
 
-        if ((source instanceof PropertyString) || (source instanceof PropertyId) || (source instanceof PropertyHtml)
-                || (source instanceof PropertyUri)) {
-            List<String> values = (List<String>) source.getValues();
+        switch (source) {
+        case PropertyString stringProp -> {
+            List<String> values = stringProp.getValues();
             if (values != null) {
                 for (String value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
                 }
             }
-        } else if (source instanceof PropertyInteger) {
-            List<BigInteger> values = ((PropertyInteger) source).getValues();
+        }
+        case PropertyId idProp -> {
+            List<String> values = idProp.getValues();
+            if (values != null) {
+                for (String value : values) {
+                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
+                }
+            }
+        }
+        case PropertyHtml htmlProp -> {
+            List<String> values = htmlProp.getValues();
+            if (values != null) {
+                for (String value : values) {
+                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
+                }
+            }
+        }
+        case PropertyUri uriProp -> {
+            List<String> values = uriProp.getValues();
+            if (values != null) {
+                for (String value : values) {
+                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
+                }
+            }
+        }
+        case PropertyInteger intProp -> {
+            List<BigInteger> values = intProp.getValues();
             if (values != null) {
                 for (BigInteger value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
                 }
             }
-        } else if (source instanceof PropertyBoolean) {
-            List<Boolean> values = ((PropertyBoolean) source).getValues();
+        }
+        case PropertyBoolean boolProp -> {
+            List<Boolean> values = boolProp.getValues();
             if (values != null) {
                 for (Boolean value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
                 }
             }
-        } else if (source instanceof PropertyDateTime) {
-            List<GregorianCalendar> values = ((PropertyDateTime) source).getValues();
+        }
+        case PropertyDateTime dtProp -> {
+            List<GregorianCalendar> values = dtProp.getValues();
             if (values != null) {
                 for (GregorianCalendar value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
                 }
             }
-        } else if (source instanceof PropertyDecimal) {
-            List<BigDecimal> values = ((PropertyDecimal) source).getValues();
+        }
+        case PropertyDecimal decProp -> {
+            List<BigDecimal> values = decProp.getValues();
             if (values != null) {
                 for (BigDecimal value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
                 }
             }
+        }
+        default -> {
+            // No specific handling for other property types
+        }
         }
 
         writeExtensions(writer, source);
@@ -1722,29 +1740,27 @@ public final class XMLConverter {
                     return true;
                 }
 
-                if (target instanceof DocumentTypeDefinitionImpl) {
+                if (target instanceof DocumentTypeDefinitionImpl docTarget) {
                     if (isTag(name, TAG_TYPE_VERSIONABLE)) {
-                        ((DocumentTypeDefinitionImpl) target).setIsVersionable(readBoolean(parser));
+                        docTarget.setIsVersionable(readBoolean(parser));
                         return true;
                     }
 
                     if (isTag(name, TAG_TYPE_CONTENTSTREAM_ALLOWED)) {
-                        ((DocumentTypeDefinitionImpl) target).setContentStreamAllowed(readEnum(parser,
+                        docTarget.setContentStreamAllowed(readEnum(parser,
                                 ContentStreamAllowed.class));
                         return true;
                     }
                 }
 
-                if (target instanceof RelationshipTypeDefinitionImpl) {
+                if (target instanceof RelationshipTypeDefinitionImpl relTarget) {
                     if (isTag(name, TAG_TYPE_ALLOWED_SOURCE_TYPES)) {
-                        RelationshipTypeDefinitionImpl relTarget = (RelationshipTypeDefinitionImpl) target;
                         relTarget
                                 .setAllowedSourceTypes(addToList(relTarget.getAllowedSourceTypeIds(), readText(parser)));
                         return true;
                     }
 
                     if (isTag(name, TAG_TYPE_ALLOWED_TARGET_TYPES)) {
-                        RelationshipTypeDefinitionImpl relTarget = (RelationshipTypeDefinitionImpl) target;
                         relTarget
                                 .setAllowedTargetTypes(addToList(relTarget.getAllowedTargetTypeIds(), readText(parser)));
                         return true;
@@ -1905,135 +1921,147 @@ public final class XMLConverter {
                     return true;
                 }
 
-                if (target instanceof PropertyStringDefinitionImpl) {
+                switch (target) {
+                case PropertyStringDefinitionImpl stringDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyString prop = PROPERTY_STRING_PARSER.walk(parser);
-                        ((PropertyStringDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        stringDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_STRING_PARSER.addToChoiceList(parser, (PropertyStringDefinitionImpl) target);
+                        CHOICE_STRING_PARSER.addToChoiceList(parser, stringDef);
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_MAX_LENGTH)) {
-                        ((PropertyStringDefinitionImpl) target).setMaxLength(readInteger(parser));
+                        stringDef.setMaxLength(readInteger(parser));
                         return true;
                     }
-                } else if (target instanceof PropertyIdDefinitionImpl) {
+                }
+                case PropertyIdDefinitionImpl idDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyId prop = PROPERTY_ID_PARSER.walk(parser);
-                        ((PropertyIdDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        idDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_STRING_PARSER.addToChoiceList(parser, (PropertyIdDefinitionImpl) target);
+                        CHOICE_STRING_PARSER.addToChoiceList(parser, idDef);
                         return true;
                     }
-                } else if (target instanceof PropertyBooleanDefinitionImpl) {
+                }
+                case PropertyBooleanDefinitionImpl boolDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyBoolean prop = PROPERTY_BOOLEAN_PARSER.walk(parser);
-                        ((PropertyBooleanDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        boolDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_BOOLEAN_PARSER.addToChoiceList(parser, (PropertyBooleanDefinitionImpl) target);
+                        CHOICE_BOOLEAN_PARSER.addToChoiceList(parser, boolDef);
                         return true;
                     }
-                } else if (target instanceof PropertyIntegerDefinitionImpl) {
+                }
+                case PropertyIntegerDefinitionImpl intDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyInteger prop = PROPERTY_INTEGER_PARSER.walk(parser);
-                        ((PropertyIntegerDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        intDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_INTEGER_PARSER.addToChoiceList(parser, (PropertyIntegerDefinitionImpl) target);
+                        CHOICE_INTEGER_PARSER.addToChoiceList(parser, intDef);
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_MAX_VALUE)) {
-                        ((PropertyIntegerDefinitionImpl) target).setMaxValue(readInteger(parser));
+                        intDef.setMaxValue(readInteger(parser));
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_MIN_VALUE)) {
-                        ((PropertyIntegerDefinitionImpl) target).setMinValue(readInteger(parser));
+                        intDef.setMinValue(readInteger(parser));
                         return true;
                     }
-                } else if (target instanceof PropertyDateTimeDefinitionImpl) {
+                }
+                case PropertyDateTimeDefinitionImpl dtDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyDateTime prop = PROPERTY_DATETIME_PARSER.walk(parser);
-                        ((PropertyDateTimeDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        dtDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_DATETIME_PARSER.addToChoiceList(parser, (PropertyDateTimeDefinitionImpl) target);
+                        CHOICE_DATETIME_PARSER.addToChoiceList(parser, dtDef);
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_RESOLUTION)) {
-                        ((PropertyDateTimeDefinitionImpl) target).setDateTimeResolution(readEnum(parser,
+                        dtDef.setDateTimeResolution(readEnum(parser,
                                 DateTimeResolution.class));
                         return true;
                     }
-                } else if (target instanceof PropertyDecimalDefinitionImpl) {
+                }
+                case PropertyDecimalDefinitionImpl decDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyDecimal prop = PROPERTY_DECIMAL_PARSER.walk(parser);
-                        ((PropertyDecimalDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        decDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_DECIMAL_PARSER.addToChoiceList(parser, (PropertyDecimalDefinitionImpl) target);
+                        CHOICE_DECIMAL_PARSER.addToChoiceList(parser, decDef);
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_MAX_VALUE)) {
-                        ((PropertyDecimalDefinitionImpl) target).setMaxValue(readDecimal(parser));
+                        decDef.setMaxValue(readDecimal(parser));
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_MIN_VALUE)) {
-                        ((PropertyDecimalDefinitionImpl) target).setMinValue(readDecimal(parser));
+                        decDef.setMinValue(readDecimal(parser));
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_PRECISION)) {
                         try {
-                            ((PropertyDecimalDefinitionImpl) target).setPrecision(DecimalPrecision
+                            decDef.setPrecision(DecimalPrecision
                                     .fromValue(readInteger(parser)));
                         } catch (IllegalArgumentException e) {
                             // invalid enum value - ignore
                         }
                         return true;
                     }
-                } else if (target instanceof PropertyHtmlDefinitionImpl) {
+                }
+                case PropertyHtmlDefinitionImpl htmlDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyHtml prop = PROPERTY_HTML_PARSER.walk(parser);
-                        ((PropertyHtmlDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        htmlDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_STRING_PARSER.addToChoiceList(parser, (PropertyHtmlDefinitionImpl) target);
+                        CHOICE_STRING_PARSER.addToChoiceList(parser, htmlDef);
                         return true;
                     }
-                } else if (target instanceof PropertyUriDefinitionImpl) {
+                }
+                case PropertyUriDefinitionImpl uriDef -> {
                     if (isTag(name, TAG_PROPERTY_TYPE_DEAULT_VALUE)) {
                         PropertyUri prop = PROPERTY_URI_PARSER.walk(parser);
-                        ((PropertyUriDefinitionImpl) target).setDefaultValue(prop.getValues());
+                        uriDef.setDefaultValue(prop.getValues());
                         return true;
                     }
 
                     if (isTag(name, TAG_PROPERTY_TYPE_CHOICE)) {
-                        CHOICE_STRING_PARSER.addToChoiceList(parser, (PropertyUriDefinitionImpl) target);
+                        CHOICE_STRING_PARSER.addToChoiceList(parser, uriDef);
                         return true;
                     }
+                }
+                default -> {
+                    // No specific handling for other types
+                }
                 }
             }
 

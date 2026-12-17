@@ -26,6 +26,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +36,18 @@ public class Workbench {
     private static final Logger LOG = LoggerFactory.getLogger(Workbench.class);
 
     public Workbench() {
+        // Debug logging configuration
+        try {
+            LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
+            System.out.println("[LOGGING] Config location: " + ctx.getConfiguration().getName());
+            System.out.println("[LOGGING] Root level: " + ctx.getConfiguration().getLoggerConfig(LogManager.ROOT_LOGGER_NAME).getLevel());
+            System.out.println("[LOGGING] Appenders: " + ctx.getConfiguration().getAppenders().keySet());
+            System.out.println("[LOGGING] log4j2 initialized successfully");
+        } catch (Exception e) {
+            System.err.println("[LOGGING] Error checking log4j2 config: " + e);
+            e.printStackTrace();
+        }
+
         // set Mac OS X name
         System.setProperty("com.apple.mrj.application.apple.menu.about.name", "CMIS Workbench");
 
@@ -75,6 +89,14 @@ public class Workbench {
         JFrame.setDefaultLookAndFeelDecorated(true);
         JDialog.setDefaultLookAndFeelDecorated(true);
         ClientHelper.installKeyBindings();
+
+        // Test logging at different levels
+        System.out.println("[TEST] About to log test messages...");
+        LOG.error("TEST ERROR message");
+        LOG.warn("TEST WARN message");
+        LOG.info("TEST INFO message");
+        LOG.debug("TEST DEBUG message");
+        System.out.println("[TEST] Finished logging test messages");
 
         // show client frame
         javax.swing.SwingUtilities.invokeLater(new Runnable() {

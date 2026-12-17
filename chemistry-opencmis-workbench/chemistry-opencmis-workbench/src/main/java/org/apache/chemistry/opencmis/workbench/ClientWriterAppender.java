@@ -45,15 +45,19 @@ public class ClientWriterAppender extends AbstractAppender {
 
     public static void setTextArea(JTextArea textArea) {
         logTextArea = textArea;
+        System.out.println("[APPENDER] Text area set: " + (textArea != null));
     }
 
     @Override
     public void append(LogEvent event) {
+        System.out.println("[APPENDER] append() called, logTextArea is null: " + (logTextArea == null));
         if (logTextArea == null) {
+            System.out.println("[APPENDER] Dropping message, text area not set yet");
             return;
         }
 
         final String message = ((StringLayout) getLayout()).toSerializable(event);
+        System.out.println("[APPENDER] Message: " + message.trim());
 
         if (message.length() > 0) {
             SwingUtilities.invokeLater(new Runnable() {

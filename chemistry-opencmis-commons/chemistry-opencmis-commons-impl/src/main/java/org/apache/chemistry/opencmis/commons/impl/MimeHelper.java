@@ -94,8 +94,8 @@ public final class MimeHelper {
         byte[] bytes = IOUtils.toUTF8Bytes(value);
 
         boolean encoded = false;
-        for (int i = 0; i < bytes.length; i++) {
-            int ch = bytes[i] & 0xff;
+        for (byte b : bytes) {
+            int ch = b & 0xff;
             if (ch <= 32 || ch >= 127 || RFC2231_SPECIALS.indexOf(ch) != -1) {
                 buf.append('%');
                 buf.append(HEX_DIGITS[ch >> 4]);

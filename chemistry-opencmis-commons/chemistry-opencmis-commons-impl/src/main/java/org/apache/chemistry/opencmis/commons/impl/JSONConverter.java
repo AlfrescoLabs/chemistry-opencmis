@@ -1628,38 +1628,46 @@ public final class JSONConverter {
         JSONObject result = new JSONObject();
 
         // type specific
-        if (propertyDefinition instanceof PropertyStringDefinition propDef) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_LENGTH, propDef.getMaxLength(),
-                    result);
-        } else if (propertyDefinition instanceof PropertyIdDefinition) {
-            // nothing to do
-        } else if (propertyDefinition instanceof PropertyIntegerDefinition propDef) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
-                    result);
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
-                    result);
-        } else if (propertyDefinition instanceof PropertyDecimalDefinition propDef) {
-            setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
-                    result);
-            setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
-                    result);
-            DecimalPrecision precision = propDef.getPrecision();
-            if (precision != null) {
-                result.put(JSON_PROPERTY_TYPE_PRECISION, String.valueOf(precision.value().intValue()));
+        switch (propertyDefinition) {
+            case PropertyStringDefinition propDef -> {
+                setIfNotNull(JSON_PROPERTY_TYPE_MAX_LENGTH, propDef.getMaxLength(),
+                        result);
             }
-        } else if (propertyDefinition instanceof PropertyBooleanDefinition) {
-            // nothing to do
-        } else if (propertyDefinition instanceof PropertyDateTimeDefinition propDef) {
-            DateTimeResolution resolution = propDef.getDateTimeResolution();
-            if (resolution != null) {
-                result.put(JSON_PROPERTY_TYPE_RESOLUTION, resolution.value());
+            case PropertyIdDefinition ignored -> {
+                // nothing to do
             }
-        } else if (propertyDefinition instanceof PropertyHtmlDefinition) {
-            // nothing to do
-        } else if (propertyDefinition instanceof PropertyUriDefinition) {
-            // nothing to do
-        } else {
-            assert false;
+            case PropertyIntegerDefinition propDef -> {
+                setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
+                        result);
+                setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
+                        result);
+            }
+            case PropertyDecimalDefinition propDef -> {
+                setIfNotNull(JSON_PROPERTY_TYPE_MIN_VALUE, propDef.getMinValue(),
+                        result);
+                setIfNotNull(JSON_PROPERTY_TYPE_MAX_VALUE, propDef.getMaxValue(),
+                        result);
+                DecimalPrecision precision = propDef.getPrecision();
+                if (precision != null) {
+                    result.put(JSON_PROPERTY_TYPE_PRECISION, String.valueOf(precision.value().intValue()));
+                }
+            }
+            case PropertyBooleanDefinition ignored -> {
+                // nothing to do
+            }
+            case PropertyDateTimeDefinition propDef -> {
+                DateTimeResolution resolution = propDef.getDateTimeResolution();
+                if (resolution != null) {
+                    result.put(JSON_PROPERTY_TYPE_RESOLUTION, resolution.value());
+                }
+            }
+            case PropertyHtmlDefinition ignored -> {
+                // nothing to do
+            }
+            case PropertyUriDefinition ignored -> {
+                // nothing to do
+            }
+            default -> assert false;
         }
 
         // default value
@@ -2279,19 +2287,28 @@ public final class JSONConverter {
                     ((PropertyStringImpl) property).setValues(null);
                 } else {
                     Object firstValue = values.get(0);
-                    if (firstValue instanceof Boolean) {
-                        property = new PropertyBooleanImpl();
-                        ((PropertyBooleanImpl) property).setValues(copyBooleanValues(values));
-                    } else if (firstValue instanceof BigInteger) {
-                        property = new PropertyIntegerImpl();
-                        ((PropertyIntegerImpl) property).setValues(copyIntegerValues(values));
-                    } else if (firstValue instanceof BigDecimal) {
-                        property = new PropertyDecimalImpl();
-                        ((PropertyDecimalImpl) property).setValues(copyDecimalValues(values));
-                    } else {
-                        property = new PropertyStringImpl();
-                        ((PropertyStringImpl) property).setValues(copyStringValues(values));
-                    }
+                    property = switch (firstValue) {
+                        case Boolean ignored -> {
+                            PropertyBooleanImpl prop = new PropertyBooleanImpl();
+                            prop.setValues(copyBooleanValues(values));
+                            yield prop;
+                        }
+                        case BigInteger ignored -> {
+                            PropertyIntegerImpl prop = new PropertyIntegerImpl();
+                            prop.setValues(copyIntegerValues(values));
+                            yield prop;
+                        }
+                        case BigDecimal ignored -> {
+                            PropertyDecimalImpl prop = new PropertyDecimalImpl();
+                            prop.setValues(copyDecimalValues(values));
+                            yield prop;
+                        }
+                        default -> {
+                            PropertyStringImpl prop = new PropertyStringImpl();
+                            prop.setValues(copyStringValues(values));
+                            yield prop;
+                        }
+                    };
                 }
 
                 property.setId(id);
@@ -2363,13 +2380,11 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<BigDecimal>(source.size());
             for (Object obj : source) {
-                if (obj instanceof BigDecimal bigDec) {
-                    result.add(bigDec);
-                } else if (obj instanceof BigInteger bigInt) {
-                    result.add(new BigDecimal(bigInt));
-                } else {
-                    throw new CmisRuntimeException("Invalid property value: " + obj);
-                }
+                result.add(switch (obj) {
+                    case BigDecimal bigDec -> bigDec;
+                    case BigInteger bigInt -> new BigDecimal(bigInt);
+                    default -> throw new CmisRuntimeException("Invalid property value: " + obj);
+                });
             }
         }
 
@@ -2381,19 +2396,21 @@ public final class JSONConverter {
         if (source != null) {
             result = new ArrayList<GregorianCalendar>(source.size());
             for (Object obj : source) {
-                if (obj instanceof Number num) {
-                    GregorianCalendar cal = new GregorianCalendar(DateTimeHelper.GMT);
-                    cal.setTimeInMillis(num.longValue());
-                    result.add(cal);
-                } else if (obj instanceof String str) {
-                    GregorianCalendar cal = DateTimeHelper.parseXmlDateTime(str);
-                    if (cal == null) {
-                        throw new CmisRuntimeException("Invalid property value: " + obj);
+                result.add(switch (obj) {
+                    case Number num -> {
+                        GregorianCalendar cal = new GregorianCalendar(DateTimeHelper.GMT);
+                        cal.setTimeInMillis(num.longValue());
+                        yield cal;
                     }
-                    result.add(cal);
-                } else {
-                    throw new CmisRuntimeException("Invalid property value: " + obj);
-                }
+                    case String str -> {
+                        GregorianCalendar cal = DateTimeHelper.parseXmlDateTime(str);
+                        if (cal == null) {
+                            throw new CmisRuntimeException("Invalid property value: " + obj);
+                        }
+                        yield cal;
+                    }
+                    default -> throw new CmisRuntimeException("Invalid property value: " + obj);
+                });
             }
         }
 
@@ -2959,25 +2976,17 @@ public final class JSONConverter {
     }
 
     public static String getJSONPropertyDataType(final PropertyData<?> property) {
-        if (property instanceof PropertyBoolean) {
-            return PropertyType.BOOLEAN.value();
-        } else if (property instanceof PropertyId) {
-            return PropertyType.ID.value();
-        } else if (property instanceof PropertyInteger) {
-            return PropertyType.INTEGER.value();
-        } else if (property instanceof PropertyDateTime) {
-            return PropertyType.DATETIME.value();
-        } else if (property instanceof PropertyDecimal) {
-            return PropertyType.DECIMAL.value();
-        } else if (property instanceof PropertyHtml) {
-            return PropertyType.HTML.value();
-        } else if (property instanceof PropertyString) {
-            return PropertyType.STRING.value();
-        } else if (property instanceof PropertyUri) {
-            return PropertyType.URI.value();
-        }
-
-        return null;
+        return switch (property) {
+            case PropertyBoolean ignored -> PropertyType.BOOLEAN.value();
+            case PropertyId ignored -> PropertyType.ID.value();
+            case PropertyInteger ignored -> PropertyType.INTEGER.value();
+            case PropertyDateTime ignored -> PropertyType.DATETIME.value();
+            case PropertyDecimal ignored -> PropertyType.DECIMAL.value();
+            case PropertyHtml ignored -> PropertyType.HTML.value();
+            case PropertyString ignored -> PropertyType.STRING.value();
+            case PropertyUri ignored -> PropertyType.URI.value();
+            default -> null;
+        };
     }
 
     public static void setIfNotNull(String name, Object obj, JSONObject json) {

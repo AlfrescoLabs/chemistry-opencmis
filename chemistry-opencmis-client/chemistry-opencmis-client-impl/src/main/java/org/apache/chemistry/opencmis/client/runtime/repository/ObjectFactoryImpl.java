@@ -242,23 +242,16 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
 
     @Override
     public ObjectType convertTypeDefinition(TypeDefinition typeDefinition) {
-        if (typeDefinition instanceof DocumentTypeDefinition docTypeDef) {
-            return new DocumentTypeImpl(this.session, docTypeDef);
-        } else if (typeDefinition instanceof FolderTypeDefinition folderTypeDef) {
-            return new FolderTypeImpl(this.session, folderTypeDef);
-        } else if (typeDefinition instanceof RelationshipTypeDefinition relTypeDef) {
-            return new RelationshipTypeImpl(this.session, relTypeDef);
-        } else if (typeDefinition instanceof PolicyTypeDefinition policyTypeDef) {
-            return new PolicyTypeImpl(this.session, policyTypeDef);
-        } else if (typeDefinition instanceof ItemTypeDefinition itemTypeDef) {
-            return new ItemTypeImpl(this.session, itemTypeDef);
-        } else if (typeDefinition instanceof SecondaryTypeDefinition secondaryTypeDef) {
-            return new SecondaryTypeImpl(this.session, secondaryTypeDef);
-        } else if (typeDefinition == null) {
-            throw new CmisRuntimeException("No base type supplied!");
-        } else {
-            throw new CmisRuntimeException("Unknown base type! Received " + typeDefinition.getClass().getName());
-        }
+        return switch (typeDefinition) {
+            case DocumentTypeDefinition docTypeDef -> new DocumentTypeImpl(this.session, docTypeDef);
+            case FolderTypeDefinition folderTypeDef -> new FolderTypeImpl(this.session, folderTypeDef);
+            case RelationshipTypeDefinition relTypeDef -> new RelationshipTypeImpl(this.session, relTypeDef);
+            case PolicyTypeDefinition policyTypeDef -> new PolicyTypeImpl(this.session, policyTypeDef);
+            case ItemTypeDefinition itemTypeDef -> new ItemTypeImpl(this.session, itemTypeDef);
+            case SecondaryTypeDefinition secondaryTypeDef -> new SecondaryTypeImpl(this.session, secondaryTypeDef);
+            case null -> throw new CmisRuntimeException("No base type supplied!");
+            default -> throw new CmisRuntimeException("Unknown base type! Received " + typeDefinition.getClass().getName());
+        };
     }
 
     @Override

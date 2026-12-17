@@ -237,7 +237,7 @@ public final class XMLConverter {
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_CAP_JOIN, source.getJoinCapability());
         if (cmisVersion != CmisVersion.CMIS_1_0) {
             if (source.getCreatablePropertyTypes() != null) {
-                CreatablePropertyTypes creatablePropertyTypes = source.getCreatablePropertyTypes();
+                var creatablePropertyTypes = source.getCreatablePropertyTypes();
 
                 writer.writeStartElement(PREFIX_CMIS, TAG_CAP_CREATABLE_PROPERTY_TYPES, NAMESPACE_CMIS);
 
@@ -252,7 +252,7 @@ public final class XMLConverter {
                 writer.writeEndElement();
             }
             if (source.getNewTypeSettableAttributes() != null) {
-                NewTypeSettableAttributes newTypeSettableAttributes = source.getNewTypeSettableAttributes();
+                var newTypeSettableAttributes = source.getNewTypeSettableAttributes();
 
                 writer.writeStartElement(PREFIX_CMIS, TAG_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES, NAMESPACE_CMIS);
 
@@ -388,7 +388,7 @@ public final class XMLConverter {
 
         writer.writeStartElement(namespace, TAG_TYPE);
         writer.writeNamespace(PREFIX_XSI, NAMESPACE_XSI);
-        String prefix = writer.getPrefix(namespace);
+        var prefix = writer.getPrefix(namespace);
         if (prefix != null) {
             writer.writeNamespace(prefix, namespace);
         }
@@ -426,7 +426,7 @@ public final class XMLConverter {
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_TYPE_CONTROLABLE_POLICY, source.isControllablePolicy());
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_TYPE_CONTROLABLE_ACL, source.isControllableAcl());
         if (cmisVersion != CmisVersion.CMIS_1_0 && source.getTypeMutability() != null) {
-            TypeMutability tm = source.getTypeMutability();
+            var tm = source.getTypeMutability();
 
             writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_TYPE_MUTABILITY, NAMESPACE_CMIS);
 
@@ -682,7 +682,7 @@ public final class XMLConverter {
         }
 
         if (source.getProperties() != null) {
-            Properties properties = source.getProperties();
+            var properties = source.getProperties();
 
             writer.writeStartElement(PREFIX_CMIS, TAG_OBJECT_PROPERTIES, NAMESPACE_CMIS);
 
@@ -706,7 +706,7 @@ public final class XMLConverter {
             }
         }
         if (source.getChangeEventInfo() != null) {
-            ChangeEventInfo info = source.getChangeEventInfo();
+            var info = source.getChangeEventInfo();
 
             writer.writeStartElement(PREFIX_CMIS, TAG_OBJECT_CHANGE_EVENT_INFO, NAMESPACE_CMIS);
 
@@ -721,7 +721,7 @@ public final class XMLConverter {
         }
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_OBJECT_EXACT_ACL, source.isExactAcl());
         if (source.getPolicyIds() != null) {
-            PolicyIdList pids = source.getPolicyIds();
+            var pids = source.getPolicyIds();
 
             writer.writeStartElement(PREFIX_CMIS, TAG_OBJECT_POLICY_IDS, NAMESPACE_CMIS);
 
@@ -799,7 +799,7 @@ public final class XMLConverter {
 
         switch (source) {
         case PropertyString stringProp -> {
-            List<String> values = stringProp.getValues();
+            var values = stringProp.getValues();
             if (values != null) {
                 for (String value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -807,7 +807,7 @@ public final class XMLConverter {
             }
         }
         case PropertyId idProp -> {
-            List<String> values = idProp.getValues();
+            var values = idProp.getValues();
             if (values != null) {
                 for (String value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -815,7 +815,7 @@ public final class XMLConverter {
             }
         }
         case PropertyHtml htmlProp -> {
-            List<String> values = htmlProp.getValues();
+            var values = htmlProp.getValues();
             if (values != null) {
                 for (String value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -823,7 +823,7 @@ public final class XMLConverter {
             }
         }
         case PropertyUri uriProp -> {
-            List<String> values = uriProp.getValues();
+            var values = uriProp.getValues();
             if (values != null) {
                 for (String value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -831,7 +831,7 @@ public final class XMLConverter {
             }
         }
         case PropertyInteger intProp -> {
-            List<BigInteger> values = intProp.getValues();
+            var values = intProp.getValues();
             if (values != null) {
                 for (BigInteger value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -839,7 +839,7 @@ public final class XMLConverter {
             }
         }
         case PropertyBoolean boolProp -> {
-            List<Boolean> values = boolProp.getValues();
+            var values = boolProp.getValues();
             if (values != null) {
                 for (Boolean value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -847,7 +847,7 @@ public final class XMLConverter {
             }
         }
         case PropertyDateTime dtProp -> {
-            List<GregorianCalendar> values = dtProp.getValues();
+            var values = dtProp.getValues();
             if (values != null) {
                 for (GregorianCalendar value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -855,7 +855,7 @@ public final class XMLConverter {
             }
         }
         case PropertyDecimal decProp -> {
-            List<BigDecimal> values = decProp.getValues();
+            var values = decProp.getValues();
             if (values != null) {
                 for (BigDecimal value : values) {
                     XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_VALUE, value);
@@ -920,7 +920,7 @@ public final class XMLConverter {
                     writer.writeStartElement(PREFIX_CMIS, TAG_ACL_PERMISSISONS, NAMESPACE_CMIS);
 
                     if (ace.getPrincipal() != null) {
-                        Principal principal = ace.getPrincipal();
+                        var principal = ace.getPrincipal();
 
                         writer.writeStartElement(PREFIX_CMIS, TAG_ACE_PRINCIPAL, NAMESPACE_CMIS);
 

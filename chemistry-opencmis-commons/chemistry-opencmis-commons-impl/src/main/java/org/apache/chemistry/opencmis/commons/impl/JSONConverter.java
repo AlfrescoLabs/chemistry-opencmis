@@ -455,7 +455,7 @@ public final class JSONConverter {
         result.setThinClientUri(getString(json, JSON_REPINFO_THIN_CLIENT_URI));
         result.setChangesIncomplete(getBoolean(json, JSON_REPINFO_CHANGES_INCOMPLETE));
 
-        List<Object> changesOnType = getList(json.get(JSON_REPINFO_CHANGES_ON_TYPE));
+        var changesOnType = getList(json.get(JSON_REPINFO_CHANGES_ON_TYPE));
         if (changesOnType != null) {
             var types = new ArrayList<BaseTypeId>();
             for (Object type : changesOnType) {
@@ -469,21 +469,21 @@ public final class JSONConverter {
         result.setPrincipalAnonymous(getString(json, JSON_REPINFO_PRINCIPAL_ID_ANONYMOUS));
         result.setPrincipalAnyone(getString(json, JSON_REPINFO_PRINCIPAL_ID_ANYONE));
 
-        List<Object> extendedFeatures = getList(json.get(JSON_REPINFO_EXTENDED_FEATURES));
+        var extendedFeatures = getList(json.get(JSON_REPINFO_EXTENDED_FEATURES));
         if (extendedFeatures != null) {
             var features = new ArrayList<ExtensionFeature>();
 
             for (Object extendedFeature : extendedFeatures) {
-                Map<String, Object> jsonFeature = getMap(extendedFeature);
+                var jsonFeature = getMap(extendedFeature);
 
-                ExtensionFeatureImpl feature = new ExtensionFeatureImpl();
+                var feature = new ExtensionFeatureImpl();
                 feature.setId(getString(jsonFeature, JSON_FEATURE_ID));
                 feature.setUrl(getString(jsonFeature, JSON_FEATURE_URL));
                 feature.setCommonName(getString(jsonFeature, JSON_FEATURE_COMMON_NAME));
                 feature.setVersionLabel(getString(jsonFeature, JSON_FEATURE_VERSION_LABEL));
                 feature.setDescription(getString(jsonFeature, JSON_FEATURE_DESCRIPTION));
 
-                Map<String, Object> data = getMap(jsonFeature.get(JSON_FEATURE_DATA));
+                var data = getMap(jsonFeature.get(JSON_FEATURE_DATA));
                 if (data != null) {
                     var dataMap = new LinkedHashMap<String, String>();
                     for (Map.Entry<String, Object> e : data.entrySet()) {
@@ -516,7 +516,7 @@ public final class JSONConverter {
             return null;
         }
 
-        RepositoryCapabilitiesImpl result = new RepositoryCapabilitiesImpl();
+        var result = new RepositoryCapabilitiesImpl();
 
         result.setCapabilityContentStreamUpdates(
                 getEnum(json, JSON_CAP_CONTENT_STREAM_UPDATABILITY, CapabilityContentStreamUpdates.class));
@@ -535,14 +535,14 @@ public final class JSONConverter {
         result.setCapabilityJoin(getEnum(json, JSON_CAP_JOIN, CapabilityJoin.class));
         result.setCapabilityAcl(getEnum(json, JSON_CAP_ACL, CapabilityAcl.class));
 
-        Map<String, Object> creatablePropertyTypesJson = getMap(json.get(JSON_CAP_CREATABLE_PROPERTY_TYPES));
+        var creatablePropertyTypesJson = getMap(json.get(JSON_CAP_CREATABLE_PROPERTY_TYPES));
         if (creatablePropertyTypesJson != null) {
-            CreatablePropertyTypesImpl creatablePropertyTypes = new CreatablePropertyTypesImpl();
+            var creatablePropertyTypes = new CreatablePropertyTypesImpl();
 
-            List<Object> canCreateJson = getList(
+            var canCreateJson = getList(
                     creatablePropertyTypesJson.get(JSON_CAP_CREATABLE_PROPERTY_TYPES_CANCREATE));
             if (canCreateJson != null) {
-                Set<PropertyType> canCreate = EnumSet.noneOf(PropertyType.class);
+                var canCreate = EnumSet.noneOf(PropertyType.class);
 
                 for (Object o : canCreateJson) {
                     try {
@@ -562,9 +562,9 @@ public final class JSONConverter {
             result.setCreatablePropertyTypes(creatablePropertyTypes);
         }
 
-        Map<String, Object> newTypeSettableAttributesJson = getMap(json.get(JSON_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES));
+        var newTypeSettableAttributesJson = getMap(json.get(JSON_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES));
         if (newTypeSettableAttributesJson != null) {
-            NewTypeSettableAttributesImpl newTypeSettableAttributes = new NewTypeSettableAttributesImpl();
+            var newTypeSettableAttributes = new NewTypeSettableAttributesImpl();
 
             newTypeSettableAttributes
                     .setCanSetId(getBoolean(newTypeSettableAttributesJson, JSON_CAP_NEW_TYPE_SETTABLE_ATTRIBUTES_ID));
@@ -611,19 +611,19 @@ public final class JSONConverter {
             return null;
         }
 
-        AclCapabilitiesDataImpl result = new AclCapabilitiesDataImpl();
+        var result = new AclCapabilitiesDataImpl();
 
         result.setSupportedPermissions(getEnum(json, JSON_ACLCAP_SUPPORTED_PERMISSIONS, SupportedPermissions.class));
         result.setAclPropagation(getEnum(json, JSON_ACLCAP_ACL_PROPAGATION, AclPropagation.class));
 
-        List<Object> permissions = getList(json.get(JSON_ACLCAP_PERMISSIONS));
+        var permissions = getList(json.get(JSON_ACLCAP_PERMISSIONS));
         if (permissions != null) {
             var permissionDefinitionList = new ArrayList<PermissionDefinition>();
 
             for (Object permission : permissions) {
-                Map<String, Object> permissionMap = getMap(permission);
+                var permissionMap = getMap(permission);
                 if (permissionMap != null) {
-                    PermissionDefinitionDataImpl permDef = new PermissionDefinitionDataImpl();
+                    var permDef = new PermissionDefinitionDataImpl();
 
                     permDef.setId(getString(permissionMap, JSON_ACLCAP_PERMISSION_PERMISSION));
                     permDef.setDescription(getString(permissionMap, JSON_ACLCAP_PERMISSION_DESCRIPTION));
@@ -637,14 +637,14 @@ public final class JSONConverter {
             result.setPermissionDefinitionData(permissionDefinitionList);
         }
 
-        List<Object> permissionMapping = getList(json.get(JSON_ACLCAP_PERMISSION_MAPPING));
+        var permissionMapping = getList(json.get(JSON_ACLCAP_PERMISSION_MAPPING));
         if (permissionMapping != null) {
             var permMap = new HashMap<String, PermissionMapping>();
 
             for (Object permission : permissionMapping) {
-                Map<String, Object> permissionMap = getMap(permission);
+                var permissionMap = getMap(permission);
                 if (permissionMap != null) {
-                    PermissionMappingDataImpl mapping = new PermissionMappingDataImpl();
+                    var mapping = new PermissionMappingDataImpl();
 
                     String key = getString(permissionMap, JSON_ACLCAP_MAPPING_KEY);
                     mapping.setKey(key);
@@ -683,12 +683,12 @@ public final class JSONConverter {
             return null;
         }
 
-        AbstractTypeDefinition result = null;
+        var result = (AbstractTypeDefinition) null;
 
-        String id = getString(json, JSON_TYPE_ID);
+        var id = getString(json, JSON_TYPE_ID);
 
         // find base type
-        BaseTypeId baseType = getEnum(json, JSON_TYPE_BASE_ID, BaseTypeId.class);
+        var baseType = getEnum(json, JSON_TYPE_BASE_ID, BaseTypeId.class);
         if (baseType == null) {
             throw new CmisInvalidArgumentException("Invalid base type: " + id);
         }
@@ -873,7 +873,7 @@ public final class JSONConverter {
         Object defaultValue = json.get(JSON_PROPERTY_TYPE_DEAULT_VALUE);
         if (defaultValue != null) {
             if (defaultValue instanceof List defaultList) {
-                List values = new ArrayList();
+                var values = new ArrayList();
                 for (Object value : defaultList) {
                     values.add(getCMISValue(value, propertyType));
                 }
@@ -914,7 +914,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<Choice<String>> result = new ArrayList<Choice<String>>();
+        var result = new ArrayList<Choice<String>>();
 
         for (Object obj : (List) choices) {
             Map<String, Object> choiceMap = getMap(obj);
@@ -923,7 +923,7 @@ public final class JSONConverter {
                 choice.setDisplayName(getString(choiceMap, JSON_PROPERTY_TYPE_CHOICE_DISPLAYNAME));
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
-                List<String> values = new ArrayList<String>();
+                var values = new ArrayList<String>();
                 if (choiceValue instanceof List valueList) {
                     for (Object value : valueList) {
                         values.add((String) getCMISValue(value, PropertyType.STRING));
@@ -951,7 +951,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<Choice<Boolean>> result = new ArrayList<Choice<Boolean>>();
+        var result = new ArrayList<Choice<Boolean>>();
 
         for (Object obj : (List) choices) {
             Map<String, Object> choiceMap = getMap(obj);
@@ -960,7 +960,7 @@ public final class JSONConverter {
                 choice.setDisplayName(getString(choiceMap, JSON_PROPERTY_TYPE_CHOICE_DISPLAYNAME));
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
-                List<Boolean> values = new ArrayList<Boolean>();
+                var values = new ArrayList<Boolean>();
                 if (choiceValue instanceof List valueList) {
                     for (Object value : valueList) {
                         values.add((Boolean) getCMISValue(value, PropertyType.BOOLEAN));
@@ -988,7 +988,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<Choice<BigInteger>> result = new ArrayList<Choice<BigInteger>>();
+        var result = new ArrayList<Choice<BigInteger>>();
 
         for (Object obj : (List) choices) {
             Map<String, Object> choiceMap = getMap(obj);
@@ -997,7 +997,7 @@ public final class JSONConverter {
                 choice.setDisplayName(getString(choiceMap, JSON_PROPERTY_TYPE_CHOICE_DISPLAYNAME));
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
-                List<BigInteger> values = new ArrayList<BigInteger>();
+                var values = new ArrayList<BigInteger>();
                 if (choiceValue instanceof List valueList) {
                     for (Object value : valueList) {
                         values.add((BigInteger) getCMISValue(value, PropertyType.INTEGER));
@@ -1025,7 +1025,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<Choice<BigDecimal>> result = new ArrayList<Choice<BigDecimal>>();
+        var result = new ArrayList<Choice<BigDecimal>>();
 
         for (Object obj : (List) choices) {
             Map<String, Object> choiceMap = getMap(obj);
@@ -1034,7 +1034,7 @@ public final class JSONConverter {
                 choice.setDisplayName(getString(choiceMap, JSON_PROPERTY_TYPE_CHOICE_DISPLAYNAME));
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
-                List<BigDecimal> values = new ArrayList<BigDecimal>();
+                var values = new ArrayList<BigDecimal>();
                 if (choiceValue instanceof List valueList) {
                     for (Object value : valueList) {
                         values.add((BigDecimal) getCMISValue(value, PropertyType.DECIMAL));
@@ -1062,7 +1062,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<Choice<GregorianCalendar>> result = new ArrayList<Choice<GregorianCalendar>>();
+        var result = new ArrayList<Choice<GregorianCalendar>>();
 
         for (Object obj : (List) choices) {
             Map<String, Object> choiceMap = getMap(obj);
@@ -1071,7 +1071,7 @@ public final class JSONConverter {
                 choice.setDisplayName(getString(choiceMap, JSON_PROPERTY_TYPE_CHOICE_DISPLAYNAME));
 
                 Object choiceValue = choiceMap.get(JSON_PROPERTY_TYPE_CHOICE_VALUE);
-                List<GregorianCalendar> values = new ArrayList<GregorianCalendar>();
+                var values = new ArrayList<GregorianCalendar>();
                 if (choiceValue instanceof List valueList) {
                     for (Object value : valueList) {
                         values.add((GregorianCalendar) getCMISValue(value, PropertyType.DATETIME));
@@ -1795,7 +1795,7 @@ public final class JSONConverter {
         TypeDefinitionListImpl result = new TypeDefinitionListImpl();
 
         Object typesList = json.get(JSON_TYPESLIST_TYPES);
-        List<TypeDefinition> types = new ArrayList<TypeDefinition>();
+        var types = new ArrayList<TypeDefinition>();
 
         if (typesList instanceof List list) {
             for (Object type : list) {
@@ -1852,7 +1852,7 @@ public final class JSONConverter {
             return Collections.emptyList();
         }
 
-        List<TypeDefinitionContainer> result = new ArrayList<TypeDefinitionContainer>();
+        var result = new ArrayList<TypeDefinitionContainer>();
 
         for (Object obj : json) {
             if (obj instanceof Map jsonContainer) {
@@ -1935,7 +1935,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<ObjectData> result = new ArrayList<ObjectData>();
+        var result = new ArrayList<ObjectData>();
         for (Object obj : json) {
             ObjectData relationship = convertObject(getMap(obj), typeCache);
             if (relationship != null) {
@@ -1956,7 +1956,7 @@ public final class JSONConverter {
 
         AccessControlListImpl result = new AccessControlListImpl();
 
-        List<Ace> aces = new ArrayList<Ace>();
+        var aces = new ArrayList<Ace>();
 
         List<Object> jsonAces = getList(json.get(JSON_ACL_ACES));
         if (jsonAces != null) {
@@ -2040,7 +2040,7 @@ public final class JSONConverter {
         }
 
         PolicyIdListImpl result = new PolicyIdListImpl();
-        List<String> policyIds = new ArrayList<String>();
+        var policyIds = new ArrayList<String>();
 
         List<Object> ids = getList(json.get(JSON_OBJECT_POLICY_IDS_IDS));
 
@@ -2449,7 +2449,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<RenditionData> result = new ArrayList<RenditionData>();
+        var result = new ArrayList<RenditionData>();
 
         for (Object obj : json) {
             RenditionData rendition = convertRendition(getMap(obj));
@@ -2473,7 +2473,7 @@ public final class JSONConverter {
         ObjectInFolderListImpl result = new ObjectInFolderListImpl();
 
         List<Object> jsonChildren = getList(json.get(JSON_OBJECTINFOLDERLIST_OBJECTS));
-        List<ObjectInFolderData> objects = new ArrayList<ObjectInFolderData>();
+        var objects = new ArrayList<ObjectInFolderData>();
 
         if (jsonChildren != null) {
             for (Object obj : jsonChildren) {
@@ -2519,7 +2519,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<ObjectInFolderContainer> result = new ArrayList<ObjectInFolderContainer>();
+        var result = new ArrayList<ObjectInFolderContainer>();
 
         for (Object obj : json) {
             Map<String, Object> desc = getMap(obj);
@@ -2543,7 +2543,7 @@ public final class JSONConverter {
 
         result.setObject(convertObjectInFolder(getMap(json.get(JSON_OBJECTINFOLDERCONTAINER_OBJECT)), typeCache));
 
-        List<ObjectInFolderContainer> containerList = new ArrayList<ObjectInFolderContainer>();
+        var containerList = new ArrayList<ObjectInFolderContainer>();
         List<Object> jsonContainerList = getList(json.get(JSON_OBJECTINFOLDERCONTAINER_CHILDREN));
         if (jsonContainerList != null) {
             for (Object obj : jsonContainerList) {
@@ -2569,7 +2569,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<ObjectParentData> result = new ArrayList<ObjectParentData>();
+        var result = new ArrayList<ObjectParentData>();
 
         for (Object obj : json) {
             Map<String, Object> jsonParent = getMap(obj);
@@ -2601,7 +2601,7 @@ public final class JSONConverter {
 
         List<Object> jsonChildren = getList(
                 json.get(isQueryResult ? JSON_QUERYRESULTLIST_RESULTS : JSON_OBJECTLIST_OBJECTS));
-        List<ObjectData> objects = new ArrayList<ObjectData>();
+        var objects = new ArrayList<ObjectData>();
 
         if (jsonChildren != null) {
             for (Object obj : jsonChildren) {
@@ -2663,7 +2663,7 @@ public final class JSONConverter {
 
         FailedToDeleteDataImpl result = new FailedToDeleteDataImpl();
 
-        List<String> ids = new ArrayList<String>();
+        var ids = new ArrayList<String>();
         List<Object> jsonIds = getList(json.get(JSON_FAILEDTODELETE_ID));
 
         if (jsonIds != null) {
@@ -2710,7 +2710,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<BulkUpdateObjectIdAndChangeToken> result = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
+        var result = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
 
         for (Object ocJson : json) {
             BulkUpdateObjectIdAndChangeToken oc = convertBulkUpdate(getMap(ocJson));
@@ -2814,7 +2814,7 @@ public final class JSONConverter {
             }
 
             if (extensions == null) {
-                extensions = new ArrayList<CmisExtensionElement>();
+                var extensions = new ArrayList<CmisExtensionElement>();
             }
 
             if (element.getValue() instanceof Map map) {
@@ -2837,7 +2837,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
+        var extensions = new ArrayList<CmisExtensionElement>();
 
         for (Map.Entry<String, Object> element : map.entrySet()) {
             if (element.getValue() instanceof Map mapVal) {
@@ -2860,7 +2860,7 @@ public final class JSONConverter {
             return null;
         }
 
-        List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
+        var extensions = new ArrayList<CmisExtensionElement>();
 
         for (Object element : list) {
             if (element instanceof Map mapVal) {

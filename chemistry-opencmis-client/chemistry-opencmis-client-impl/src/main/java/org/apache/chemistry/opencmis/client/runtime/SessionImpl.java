@@ -321,7 +321,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(this.maxNumItems), BigInteger.valueOf(skipCount), null);
 
                 // convert objects
-                List<Document> page = new ArrayList<Document>();
+                var page = new ArrayList<Document>();
                 if (checkedOutDocs.getObjects() != null) {
                     for (ObjectData objectData : checkedOutDocs.getObjects()) {
                         CmisObject doc = of.convertObject(objectData, ctxt);
@@ -400,7 +400,7 @@ public class SessionImpl implements Session {
                         ctxt.isIncludeAcls(), BigInteger.valueOf(this.maxNumItems), null);
 
                 // convert type definitions
-                List<ChangeEvent> page = new ArrayList<ChangeEvent>();
+                var page = new ArrayList<ChangeEvent>();
                 for (ObjectData objectData : objectList.getObjects()) {
                     page.add(of.convertChangeEvent(objectData));
                 }
@@ -816,7 +816,7 @@ public class SessionImpl implements Session {
                                 BigInteger.valueOf(skipCount), null);
 
                         // convert type definitions
-                        List<ObjectType> page = new ArrayList<ObjectType>(tdl.getList().size());
+                        var page = new ArrayList<ObjectType>(tdl.getList().size());
                         for (TypeDefinition typeDefinition : tdl.getList()) {
                             page.add(convertTypeDefinition(typeDefinition));
                         }
@@ -862,7 +862,7 @@ public class SessionImpl implements Session {
      * <code>Container</code>.
      */
     private List<Tree<ObjectType>> convertTypeDescendants(List<TypeDefinitionContainer> descendantsList) {
-        List<Tree<ObjectType>> result = new ArrayList<Tree<ObjectType>>();
+        var result = new ArrayList<Tree<ObjectType>>();
 
         for (TypeDefinitionContainer container : descendantsList) {
             ObjectType objectType = convertTypeDefinition(container.getTypeDefinition());
@@ -905,7 +905,7 @@ public class SessionImpl implements Session {
 
                 final int maxEntries = cacheSize;
 
-                objectTypeCache = new LinkedHashMap<String, ObjectType>(maxEntries + 1, 0.70f, true) {
+                objectTypeCache = new LinkedHashMap<>(maxEntries + 1, 0.70f, true) {
                     private static final long serialVersionUID = 1L;
 
                     @Override
@@ -999,7 +999,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert query results
-                List<QueryResult> page = new ArrayList<QueryResult>();
+                var page = new ArrayList<QueryResult>();
                 if (resultList.getObjects() != null) {
                     for (ObjectData objectData : resultList.getObjects()) {
                         if (objectData == null) {
@@ -1066,7 +1066,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert query results
-                List<CmisObject> page = new ArrayList<CmisObject>();
+                var page = new ArrayList<CmisObject>();
                 if (resultList.getObjects() != null) {
                     for (ObjectData objectData : resultList.getObjects()) {
                         if (objectData == null) {
@@ -1224,7 +1224,7 @@ public class SessionImpl implements Session {
 
     @Override
     public ObjectId createPath(ObjectId startFolderId, String newPath, String typeId) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.OBJECT_TYPE_ID, typeId);
 
         return createPath(startFolderId, newPath, properties, null, null, null);
@@ -1343,7 +1343,7 @@ public class SessionImpl implements Session {
     }
 
     private Map<String, ?> buildCreatePathProperties(Map<String, ?> properties, String name) {
-        Map<String, Object> newProperties = new HashMap<String, Object>(properties);
+        var newProperties = new HashMap<String, Object>(properties);
         newProperties.put(PropertyIds.NAME, name);
 
         return newProperties;
@@ -1456,7 +1456,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert relationship objects
-                List<Relationship> page = new ArrayList<Relationship>();
+                var page = new ArrayList<Relationship>();
                 if (relList.getObjects() != null) {
                     for (ObjectData rod : relList.getObjects()) {
                         CmisObject relationship = getObject(rod.getId(), ctxt);
@@ -1481,7 +1481,7 @@ public class SessionImpl implements Session {
         checkProperties(properties);
 
         ObjectType objectType = null;
-        Map<String, SecondaryType> secondaryTypes = new HashMap<String, SecondaryType>();
+        Map<String, SecondaryType> secondaryTypes = new HashMap<>();
 
         // gather secondary types
         if (addSecondaryTypeIds != null) {
@@ -1498,7 +1498,7 @@ public class SessionImpl implements Session {
         }
 
         // gather IDs and change tokens
-        List<BulkUpdateObjectIdAndChangeToken> objectIdsAndChangeTokens = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
+        var objectIdsAndChangeTokens = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
         for (CmisObject object : objects) {
             if (object == null) {
                 continue;

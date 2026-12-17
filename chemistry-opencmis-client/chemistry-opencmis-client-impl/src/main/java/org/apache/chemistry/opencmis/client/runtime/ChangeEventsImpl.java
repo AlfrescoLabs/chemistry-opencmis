@@ -54,7 +54,7 @@ public class ChangeEventsImpl implements ChangeEvents {
     @Override
     public List<ChangeEvent> getChangeEvents() {
         if (events == null) {
-            events = new ArrayList<ChangeEvent>();
+            var events = new ArrayList<ChangeEvent>();
         }
 
         return events;

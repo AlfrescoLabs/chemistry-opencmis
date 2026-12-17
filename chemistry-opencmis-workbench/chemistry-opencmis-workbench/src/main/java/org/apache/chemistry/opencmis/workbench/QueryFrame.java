@@ -399,10 +399,10 @@ public class QueryFrame extends JFrame {
 
         private int columnCount = 0;
         private int rowCount = 0;
-        private final Map<String, Integer> columnMapping = new HashMap<String, Integer>();
-        private final Map<Integer, Map<Integer, Object>> data = new HashMap<Integer, Map<Integer, Object>>();
-        private final Map<Integer, Map<Integer, List<?>>> multivalue = new HashMap<Integer, Map<Integer, List<?>>>();
-        private final Map<Integer, Class<?>> columnClass = new HashMap<Integer, Class<?>>();
+        private final Map<String, Integer> columnMapping = new HashMap<>();
+        private final Map<Integer, Map<Integer, Object>> data = new HashMap<>();
+        private final Map<Integer, Map<Integer, List<?>>> multivalue = new HashMap<>();
+        private final Map<Integer, Class<?>> columnClass = new HashMap<>();
 
         public ResultTableModel() {
         }
@@ -446,7 +446,7 @@ public class QueryFrame extends JFrame {
                 if (values.size() > 1) {
                     Map<Integer, List<?>> mvrow = multivalue.get(rowIndex);
                     if (mvrow == null) {
-                        mvrow = new HashMap<Integer, List<?>>();
+                        var mvrow = new HashMap<Integer, List<?>>();
                         multivalue.put(rowIndex, mvrow);
                     }
                     mvrow.put(col, values);
@@ -461,7 +461,7 @@ public class QueryFrame extends JFrame {
 
             Map<Integer, Object> row = data.get(rowIndex);
             if (row == null) {
-                row = new HashMap<Integer, Object>();
+                var row = new HashMap<Integer, Object>();
                 data.put(rowIndex, row);
             }
 

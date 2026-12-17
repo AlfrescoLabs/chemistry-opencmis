@@ -93,7 +93,7 @@ public final class ClientHelper {
     private static final Logger LOG = LoggerFactory.getLogger(ClientHelper.class);
 
     private static final ImageIcon CMIS_ICON = getIcon("icon256.png");
-    private static final List<BufferedImage> CMIS_ICON_LIST = new ArrayList<BufferedImage>();
+    private static final List<BufferedImage> CMIS_ICON_LIST = new ArrayList<>();
 
     static {
         try {
@@ -564,7 +564,7 @@ public final class ClientHelper {
             properties.load(stream);
             stream.close();
 
-            final List<FileEntry> result = new ArrayList<FileEntry>();
+            var result = new ArrayList<FileEntry>();
             for (String file : properties.stringPropertyNames()) {
 
                 try {

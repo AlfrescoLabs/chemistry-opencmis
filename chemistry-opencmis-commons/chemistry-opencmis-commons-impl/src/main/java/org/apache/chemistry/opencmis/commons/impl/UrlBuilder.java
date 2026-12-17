@@ -126,7 +126,7 @@ public class UrlBuilder {
             return this;
         }
 
-        String valueStr = normalizeParameter(value);
+        var valueStr = normalizeParameter(value);
 
         if (queryPart.length() > 0) {
             queryPart.append('&');
@@ -199,14 +199,13 @@ public class UrlBuilder {
             return s;
         }
         // reuse the URI class which knows a lot about escaping
-        URI uri;
         try {
             // fake scheme so that a colon is not mistaken as a scheme
-            uri = new URI("x", s, null);
+            var uri = new URI("x", s, null);
         } catch (Exception e) {
             throw new IllegalArgumentException("Illegal characters in: " + s, e);
         }
-        String r = uri.toASCIIString().substring(2); // remove x:
+        var r = uri.toASCIIString().substring(2); // remove x:
         // quote some additional reserved characters to be safe
         for (char c : RFC7232_RESERVED) {
             if (r.indexOf(c) >= 0) {

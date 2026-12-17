@@ -193,7 +193,7 @@ public class DocumentImpl extends AbstractFilableCmisObject implements Document 
             return null;
         }
 
-        List<ContentStreamHash> result = new ArrayList<ContentStreamHash>(hashes.size());
+        var result = new ArrayList<ContentStreamHash>(hashes.size());
         for (String hash : hashes) {
             result.add(new ContentStreamHashImpl(hash));
         }
@@ -244,7 +244,7 @@ public class DocumentImpl extends AbstractFilableCmisObject implements Document 
      */
     protected ObjectId copyViaClient(ObjectId targetFolderId, Map<String, ?> properties,
             VersioningState versioningState, List<Policy> policies, List<Ace> addAces, List<Ace> removeAces) {
-        Map<String, Object> newProperties = new HashMap<String, Object>();
+        var newProperties = new HashMap<String, Object>();
 
         OperationContext allPropsContext = getSession().createOperationContext();
         allPropsContext.setFilterString("*");
@@ -389,7 +389,7 @@ public class DocumentImpl extends AbstractFilableCmisObject implements Document 
 
         ObjectFactory objectFactory = getSession().getObjectFactory();
 
-        List<Document> result = new ArrayList<Document>();
+        var result = new ArrayList<Document>();
         if (versions != null) {
             for (ObjectData objectData : versions) {
                 CmisObject doc = objectFactory.convertObject(objectData, context);

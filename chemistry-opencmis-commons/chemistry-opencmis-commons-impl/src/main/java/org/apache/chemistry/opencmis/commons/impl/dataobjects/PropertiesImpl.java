@@ -37,8 +37,8 @@ public class PropertiesImpl extends AbstractExtensionData implements MutableProp
 
     private static final long serialVersionUID = 1L;
 
-    private final List<PropertyData<?>> propertyList = new ArrayList<PropertyData<?>>();
-    private final Map<String, PropertyData<?>> properties = new LinkedHashMap<String, PropertyData<?>>();
+    private final List<PropertyData<?>> propertyList = new ArrayList<>();
+    private final Map<String, PropertyData<?>> properties = new LinkedHashMap<>();
 
     /**
      * Constructor.
@@ -121,7 +121,7 @@ public class PropertiesImpl extends AbstractExtensionData implements MutableProp
             return;
         }
 
-        Iterator<PropertyData<?>> iterator = propertyList.iterator();
+        var iterator = propertyList.iterator();
         while (iterator.hasNext()) {
             PropertyData<?> property = iterator.next();
             if (id.equals(property.getId())) {

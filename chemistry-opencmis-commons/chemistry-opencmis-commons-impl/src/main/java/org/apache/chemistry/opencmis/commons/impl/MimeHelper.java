@@ -187,7 +187,7 @@ public final class MimeHelper {
         try {
             var tokenizer = new HeaderTokenizer(value);
             // get the first token, which must be an ATOM
-            Token token = tokenizer.next();
+            var token = tokenizer.next();
             if (token.getType() != Token.ATOM) {
                 return null;
             }
@@ -195,7 +195,7 @@ public final class MimeHelper {
             // value ignored in this method
 
             // the remainder is the parameters
-            String remainder = tokenizer.getRemainder();
+            var remainder = tokenizer.getRemainder();
             if (remainder != null) {
                 getParameters(remainder, params);
             }
@@ -217,13 +217,13 @@ public final class MimeHelper {
             var tokenizer = new HeaderTokenizer(value, ";", true);
 
             // get the first token, which must be an ATOM
-            Token token = tokenizer.next();
+            var token = tokenizer.next();
             if (token.getType() != Token.ATOM) {
                 return null;
             }
 
             // the remainder is the parameters
-            String remainder = tokenizer.getRemainder();
+            var remainder = tokenizer.getRemainder();
             var params = new HashMap<String, String>();
             if (remainder != null) {
                 getParameters(remainder, params);
@@ -359,10 +359,10 @@ public final class MimeHelper {
      */
     public static byte[] getBoundaryFromMultiPart(String value) {
         try {
-            HeaderTokenizer tokenizer = new HeaderTokenizer(value, ";", true);
+            var tokenizer = new HeaderTokenizer(value, ";", true);
 
             // get the first token, which must be an ATOM
-            Token token = tokenizer.next();
+            var token = tokenizer.next();
             if (token.getType() != Token.ATOM) {
                 return null;
             }
@@ -376,7 +376,7 @@ public final class MimeHelper {
             }
 
             // the remainder is the parameters
-            String remainder = tokenizer.getRemainder();
+            var remainder = tokenizer.getRemainder();
             if (remainder != null) {
                 var params = new HashMap<String, String>();
                 getParameters(remainder, params);
@@ -505,7 +505,7 @@ public final class MimeHelper {
                 char c = header.charAt(pos);
                 // comment token...read and skip over this
                 if (c == '(') {
-                    Token comment = readComment();
+                    var comment = readComment();
                     if (skipComments) {
                         return readToken();
                     } else {
@@ -735,7 +735,7 @@ public final class MimeHelper {
     }
 
     protected static byte[] fromHex(String data) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream(data.length());
+        var out = new ByteArrayOutputStream(data.length());
         for (int i = 0; i < data.length();) {
             char c = data.charAt(i++);
             if (c == '%') {

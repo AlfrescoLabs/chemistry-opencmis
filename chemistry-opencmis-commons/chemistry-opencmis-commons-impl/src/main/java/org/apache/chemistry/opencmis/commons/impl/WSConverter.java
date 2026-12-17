@@ -327,7 +327,7 @@ public final class WSConverter {
 
         result.setAclCapabilities(convert(repositoryInfo.getAclCapability()));
         result.setChangesIncomplete(repositoryInfo.isChangesIncomplete());
-        List<BaseTypeId> baseObjectTypeIds = new ArrayList<BaseTypeId>();
+        var baseObjectTypeIds = new ArrayList<BaseTypeId>();
         for (EnumBaseObjectTypeIds bot : repositoryInfo.getChangesOnType()) {
             baseObjectTypeIds.add(convert(BaseTypeId.class, bot));
         }
@@ -346,7 +346,7 @@ public final class WSConverter {
         result.setThinClientUri(repositoryInfo.getThinClientURI());
         result.setVendorName(repositoryInfo.getVendorName());
         if (isNotEmpty(repositoryInfo.getExtendedFeatures())) {
-            List<ExtensionFeature> extensionFeatures = new ArrayList<ExtensionFeature>();
+            var extensionFeatures = new ArrayList<ExtensionFeature>();
             result.setExtensionFeature(extensionFeatures);
 
             for (CmisExtensionFeatureType feature : repositoryInfo.getExtendedFeatures()) {
@@ -359,7 +359,7 @@ public final class WSConverter {
                 target.setDescription(feature.getDescription());
 
                 if (isNotEmpty(feature.getFeatureData())) {
-                    Map<String, String> featureData = new HashMap<String, String>();
+                    var featureData = new HashMap<String, String>();
 
                     for (CmisExtensionFeatureKeyValuePair keyValue : feature.getFeatureData()) {
                         featureData.put(keyValue.getKey(), keyValue.getValue());
@@ -413,7 +413,7 @@ public final class WSConverter {
             result.setCreatablePropertyTypes(target);
 
             if (isNotEmpty(creatablePropertyTypes.getCanCreate())) {
-                Set<PropertyType> propertyTypeSet = EnumSet.noneOf(PropertyType.class);
+                var propertyTypeSet = EnumSet.noneOf(PropertyType.class);
                 target.setCanCreate(propertyTypeSet);
                 for (EnumPropertyType propType : creatablePropertyTypes.getCanCreate()) {
                     PropertyType propertyType = convert(PropertyType.class, propType);
@@ -469,7 +469,7 @@ public final class WSConverter {
 
         result.setAclPropagation(convert(AclPropagation.class, aclCapabilities.getPropagation()));
 
-        List<PermissionDefinition> permissionDefinitionList = new ArrayList<PermissionDefinition>();
+        var permissionDefinitionList = new ArrayList<PermissionDefinition>();
         for (CmisPermissionDefinition permDef : aclCapabilities.getPermissions()) {
             PermissionDefinitionDataImpl permDefData = new PermissionDefinitionDataImpl();
             permDefData.setId(permDef.getPermission());
@@ -480,7 +480,7 @@ public final class WSConverter {
         }
         result.setPermissionDefinitionData(permissionDefinitionList);
 
-        Map<String, PermissionMapping> permissionMapping = new LinkedHashMap<String, PermissionMapping>();
+        var permissionMapping = new LinkedHashMap<String, PermissionMapping>();
         for (CmisPermissionMapping permMapping : aclCapabilities.getMapping()) {
             if (permMapping.getKey() != null) {
                 PermissionMappingDataImpl permMappingData = new PermissionMappingDataImpl();
@@ -754,7 +754,7 @@ public final class WSConverter {
 
         if (typeDefinition.getTypeMutability() != null) {
             CmisTypeMutabilityCapabilitiesType typeMutability = typeDefinition.getTypeMutability();
-            TypeMutabilityImpl target = new TypeMutabilityImpl();
+            var target = new TypeMutabilityImpl();
 
             target.setCanCreate(typeMutability.isCreate());
             target.setCanUpdate(typeMutability.isUpdate());
@@ -1141,7 +1141,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<String>> result = new ArrayList<Choice<String>>();
+        var result = new ArrayList<Choice<String>>();
 
         for (CmisChoiceString choice : choices) {
             ChoiceImpl<String> newChoice = new ChoiceImpl<String>();
@@ -1165,7 +1165,7 @@ public final class WSConverter {
         }
 
         for (Choice<String> choice : choices) {
-            CmisChoiceString newChoice = new CmisChoiceString();
+            var newChoice = new CmisChoiceString();
 
             convertChoiceStringList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1188,7 +1188,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<String>> result = new ArrayList<Choice<String>>();
+        var result = new ArrayList<Choice<String>>();
 
         for (CmisChoiceId choice : choices) {
             ChoiceImpl<String> newChoice = new ChoiceImpl<String>();
@@ -1212,7 +1212,7 @@ public final class WSConverter {
         }
 
         for (Choice<String> choice : choices) {
-            CmisChoiceId newChoice = new CmisChoiceId();
+            var newChoice = new CmisChoiceId();
 
             convertChoiceIdList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1235,7 +1235,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<BigInteger>> result = new ArrayList<Choice<BigInteger>>();
+        var result = new ArrayList<Choice<BigInteger>>();
 
         for (CmisChoiceInteger choice : choices) {
             ChoiceImpl<BigInteger> newChoice = new ChoiceImpl<BigInteger>();
@@ -1259,7 +1259,7 @@ public final class WSConverter {
         }
 
         for (Choice<BigInteger> choice : choices) {
-            CmisChoiceInteger newChoice = new CmisChoiceInteger();
+            var newChoice = new CmisChoiceInteger();
 
             convertChoiceIntegerList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1282,7 +1282,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<BigDecimal>> result = new ArrayList<Choice<BigDecimal>>();
+        var result = new ArrayList<Choice<BigDecimal>>();
 
         for (CmisChoiceDecimal choice : choices) {
             ChoiceImpl<BigDecimal> newChoice = new ChoiceImpl<BigDecimal>();
@@ -1308,7 +1308,7 @@ public final class WSConverter {
         }
 
         for (Choice<BigDecimal> choice : choices) {
-            CmisChoiceDecimal newChoice = new CmisChoiceDecimal();
+            var newChoice = new CmisChoiceDecimal();
 
             convertChoiceDecimalList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1331,7 +1331,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<Boolean>> result = new ArrayList<Choice<Boolean>>();
+        var result = new ArrayList<Choice<Boolean>>();
 
         for (CmisChoiceBoolean choice : choices) {
             ChoiceImpl<Boolean> newChoice = new ChoiceImpl<Boolean>();
@@ -1357,7 +1357,7 @@ public final class WSConverter {
         }
 
         for (Choice<Boolean> choice : choices) {
-            CmisChoiceBoolean newChoice = new CmisChoiceBoolean();
+            var newChoice = new CmisChoiceBoolean();
 
             convertChoiceBooleanList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1380,7 +1380,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<GregorianCalendar>> result = new ArrayList<Choice<GregorianCalendar>>();
+        var result = new ArrayList<Choice<GregorianCalendar>>();
 
         for (CmisChoiceDateTime choice : choices) {
             ChoiceImpl<GregorianCalendar> newChoice = new ChoiceImpl<GregorianCalendar>();
@@ -1407,7 +1407,7 @@ public final class WSConverter {
         }
 
         for (Choice<GregorianCalendar> choice : choices) {
-            CmisChoiceDateTime newChoice = new CmisChoiceDateTime();
+            var newChoice = new CmisChoiceDateTime();
 
             convertChoiceDateTimeList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1430,7 +1430,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<String>> result = new ArrayList<Choice<String>>();
+        var result = new ArrayList<Choice<String>>();
 
         for (CmisChoiceHtml choice : choices) {
             ChoiceImpl<String> newChoice = new ChoiceImpl<String>();
@@ -1456,7 +1456,7 @@ public final class WSConverter {
         }
 
         for (Choice<String> choice : choices) {
-            CmisChoiceHtml newChoice = new CmisChoiceHtml();
+            var newChoice = new CmisChoiceHtml();
 
             convertChoiceHtmlList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1479,7 +1479,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<Choice<String>> result = new ArrayList<Choice<String>>();
+        var result = new ArrayList<Choice<String>>();
 
         for (CmisChoiceUri choice : choices) {
             ChoiceImpl<String> newChoice = new ChoiceImpl<String>();
@@ -1505,7 +1505,7 @@ public final class WSConverter {
         }
 
         for (Choice<String> choice : choices) {
-            CmisChoiceUri newChoice = new CmisChoiceUri();
+            var newChoice = new CmisChoiceUri();
 
             convertChoiceUriList(choice.getChoice(), newChoice.getChoice());
             newChoice.setDisplayName(choice.getDisplayName());
@@ -1549,12 +1549,12 @@ public final class WSConverter {
         result.setIsExactAcl(object.isExactACL());
         result.setPolicyIds(convert(object.getPolicyIds()));
         result.setProperties(convert(object.getProperties()));
-        List<ObjectData> relationships = new ArrayList<ObjectData>();
+        var relationships = new ArrayList<ObjectData>();
         for (CmisObjectType cmisObject : object.getRelationship()) {
             relationships.add(convert(cmisObject));
         }
         result.setRelationships(relationships);
-        List<RenditionData> renditions = new ArrayList<RenditionData>();
+        var renditions = new ArrayList<RenditionData>();
         for (CmisRenditionType rendition : object.getRendition()) {
             renditions.add(convert(rendition));
         }
@@ -1813,7 +1813,7 @@ public final class WSConverter {
 
         AccessControlListImpl result = new AccessControlListImpl();
 
-        List<Ace> aces = new ArrayList<Ace>();
+        var aces = new ArrayList<Ace>();
         for (CmisAccessControlEntryType entry : acl.getPermission()) {
             if (entry == null) {
                 continue;
@@ -1895,7 +1895,7 @@ public final class WSConverter {
 
         AllowableActionsImpl result = new AllowableActionsImpl();
 
-        Set<Action> set = EnumSet.noneOf(Action.class);
+        var set = EnumSet.noneOf(Action.class);
 
         if (Boolean.TRUE.equals(allowableActions.isCanAddObjectToFolder())) {
             set.add(Action.CAN_ADD_OBJECT_TO_FOLDER);
@@ -2119,7 +2119,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<GregorianCalendar> result = new ArrayList<GregorianCalendar>();
+        var result = new ArrayList<GregorianCalendar>();
         for (XMLGregorianCalendar cal : calendar) {
             if (cal != null) {
                 result.add(cal.toGregorianCalendar());
@@ -2137,7 +2137,7 @@ public final class WSConverter {
             return null;
         }
 
-        List<XMLGregorianCalendar> result = new ArrayList<XMLGregorianCalendar>();
+        var result = new ArrayList<XMLGregorianCalendar>();
         for (GregorianCalendar cal : calendar) {
             result.add(datatypeFactory.newXMLGregorianCalendar(cal));
         }
@@ -2165,7 +2165,7 @@ public final class WSConverter {
         }
 
         TypeDefinitionListImpl result = new TypeDefinitionListImpl();
-        List<TypeDefinition> types = new ArrayList<TypeDefinition>();
+        var types = new ArrayList<TypeDefinition>();
         for (CmisTypeDefinitionType typeDefinition : typeList.getTypes()) {
             types.add(convert(typeDefinition));
         }
@@ -2213,9 +2213,9 @@ public final class WSConverter {
             return null;
         }
 
-        List<TypeDefinitionContainer> result = new ArrayList<TypeDefinitionContainer>();
+        var result = new ArrayList<TypeDefinitionContainer>();
         for (CmisTypeContainer container : typeContainers) {
-            TypeDefinitionContainerImpl newConatiner = new TypeDefinitionContainerImpl();
+            var newConatiner = new TypeDefinitionContainerImpl();
             newConatiner.setTypeDefinition(convert(container.getType()));
             newConatiner.setChildren(convertTypeContainerList(container.getChildren()));
             convertExtension(container, newConatiner);
@@ -2236,7 +2236,7 @@ public final class WSConverter {
         }
 
         for (TypeDefinitionContainer container : typeContainers) {
-            CmisTypeContainer newConatiner = new CmisTypeContainer();
+            var newConatiner = new CmisTypeContainer();
             newConatiner.setType(convert(container.getTypeDefinition()));
             convertTypeContainerList(container.getChildren(), newConatiner.getChildren());
             convertExtension(container, newConatiner);
@@ -2330,7 +2330,7 @@ public final class WSConverter {
         }
 
         ObjectInFolderListImpl result = new ObjectInFolderListImpl();
-        List<ObjectInFolderData> objects = new ArrayList<ObjectInFolderData>();
+        var objects = new ArrayList<ObjectInFolderData>();
         for (CmisObjectInFolderType object : objectInFolderList.getObjects()) {
             objects.add(convert(object));
         }
@@ -2381,7 +2381,7 @@ public final class WSConverter {
 
         ObjectListImpl result = new ObjectListImpl();
 
-        List<ObjectData> objects = new ArrayList<ObjectData>();
+        var objects = new ArrayList<ObjectData>();
         for (CmisObjectType object : objectList.getObjects()) {
             objects.add(convert(object));
         }
@@ -2433,7 +2433,7 @@ public final class WSConverter {
 
         result.setObject(convert(container.getObjectInFolder()));
 
-        List<ObjectInFolderContainer> containerList = new ArrayList<ObjectInFolderContainer>();
+        var containerList = new ArrayList<ObjectInFolderContainer>();
         for (CmisObjectInFolderContainerType containerChild : container.getChildren()) {
             containerList.add(convert(containerChild));
         }
@@ -2608,7 +2608,7 @@ public final class WSConverter {
         InputStream in = contentStream.getStream();
 
         // avoid double buffering
-        final InputStream stream = switch (in) {
+        final var stream = switch (in) {
             case BufferedInputStream ignored -> in;
             case ByteArrayInputStream ignored -> in;
             default -> new BufferedInputStream(in, BUFFER_SIZE);
@@ -2768,7 +2768,7 @@ public final class WSConverter {
             return;
         }
 
-        List<CmisExtensionElement> list = new ArrayList<CmisExtensionElement>();
+        var list = new ArrayList<CmisExtensionElement>();
         target.setExtensions(list);
 
         if (!source.value.getAny().isEmpty()) {
@@ -2870,7 +2870,7 @@ public final class WSConverter {
             List<Object> list = (List<Object>) m.invoke(source, new Object[0]);
 
             if (!list.isEmpty()) {
-                List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
+                var extensions = new ArrayList<CmisExtensionElement>();
                 for (Object obj : list) {
                     extensions.add(convertDomToCmisExtensionElement(obj));
                 }
@@ -2918,7 +2918,7 @@ public final class WSConverter {
         }
 
         ExtensionDataImpl result = new ExtensionDataImpl();
-        List<CmisExtensionElement> extensions = new ArrayList<CmisExtensionElement>();
+        var extensions = new ArrayList<CmisExtensionElement>();
         result.setExtensions(extensions);
 
         for (Object obj : extension.getAny()) {
@@ -2945,8 +2945,8 @@ public final class WSConverter {
         String namespace = node.getNamespaceURI();
 
         CmisExtensionElement result = null;
-        List<CmisExtensionElement> cmisChildren = new ArrayList<CmisExtensionElement>();
-        StringBuilder value = new StringBuilder(128);
+        var cmisChildren = new ArrayList<CmisExtensionElement>();
+        var value = new StringBuilder(128);
 
         NodeList children = node.getChildNodes();
 
@@ -2965,7 +2965,7 @@ public final class WSConverter {
 
         Map<String, String> attributes = null;
         if (node.getAttributes() != null) {
-            attributes = new HashMap<String, String>();
+            var attributes = new HashMap<String, String>();
             for (int i = 0; i < node.getAttributes().getLength(); i++) {
                 Node attrNode = node.getAttributes().item(i);
 

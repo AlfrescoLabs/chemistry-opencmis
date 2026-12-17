@@ -468,8 +468,8 @@ public final class Base64 {
      * @since 2.3
      */
     public static void encode(java.nio.ByteBuffer raw, java.nio.ByteBuffer encoded) {
-        byte[] raw3 = new byte[3];
-        byte[] enc4 = new byte[4];
+        var raw3 = new byte[3];
+        var enc4 = new byte[4];
 
         while (raw.hasRemaining()) {
             int rem = Math.min(3, raw.remaining());
@@ -492,8 +492,8 @@ public final class Base64 {
      * @since 2.3
      */
     public static void encode(java.nio.ByteBuffer raw, java.nio.CharBuffer encoded) {
-        byte[] raw3 = new byte[3];
-        byte[] enc4 = new byte[4];
+        var raw3 = new byte[3];
+        var enc4 = new byte[4];
 
         while (raw.hasRemaining()) {
             int rem = Math.min(3, raw.remaining());
@@ -891,7 +891,7 @@ public final class Base64 {
                 encLen += encLen / MAX_LINE_LENGTH; // Plus extra newline
                                                     // characters
             }
-            byte[] outBuff = new byte[encLen];
+            var outBuff = new byte[encLen];
 
             int d = 0;
             int e = 0;
@@ -919,7 +919,7 @@ public final class Base64 {
                 // the line length (76 bytes per line), there will be
                 // one extra byte, and the array will need to be resized.
                 // Not too bad of an estimate on array size, I'd say.
-                byte[] finalOut = new byte[e];
+                var finalOut = new byte[e];
                 System.arraycopy(outBuff, 0, finalOut, 0, e);
                 // System.err.println("Having to resize array from " +
                 // outBuff.length + " to " + e );
@@ -1109,10 +1109,10 @@ public final class Base64 {
         byte[] DECODABET = getDecodabet(options);
 
         int len34 = len * 3 / 4; // Estimate on array size
-        byte[] outBuff = new byte[len34]; // Upper limit on size of output
+        var outBuff = new byte[len34]; // Upper limit on size of output
         int outBuffPosn = 0; // Keep track of where we're writing
 
-        byte[] b4 = new byte[4]; // Four byte buffer from source, eliminating
+        var b4 = new byte[4]; // Four byte buffer from source, eliminating
                                  // white space
         int b4Posn = 0; // Keep track of four byte input buffer
         int i = 0; // Source array counter
@@ -1146,7 +1146,7 @@ public final class Base64 {
             } // end else:
         } // each input character
 
-        byte[] out = new byte[outBuffPosn];
+        var out = new byte[outBuffPosn];
         System.arraycopy(outBuff, 0, out, 0, outBuffPosn);
         return out;
     } // end decode

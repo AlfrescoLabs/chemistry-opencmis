@@ -651,15 +651,15 @@ public final class JSONConverter {
 
                     Object perms = permissionMap.get(JSON_ACLCAP_MAPPING_PERMISSION);
                     if (perms instanceof List permList) {
-                        var permissions = new ArrayList<String>(3);
+                        var permissionsList = new ArrayList<String>(3);
 
                         for (Object perm : permList) {
                             if (perm != null) {
-                                permissions.add(perm.toString());
+                                permissionsList.add(perm.toString());
                             }
                         }
 
-                        mapping.setPermissions(permissions);
+                        mapping.setPermissions(permissionsList);
                     }
 
                     convertExtension(permissionMap, mapping, ACLCAP_MAPPING_KEYS);

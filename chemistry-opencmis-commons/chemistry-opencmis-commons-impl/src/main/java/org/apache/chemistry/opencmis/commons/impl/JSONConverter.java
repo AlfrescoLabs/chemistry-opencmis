@@ -1243,8 +1243,20 @@ public final class JSONConverter {
             Object result = null;
 
             if (propDef != null) {
-                result = switch (propDef.getCardinality()) {
+                Cardinality cardinality = propDef.getCardinality();
+                result = switch (cardinality) {
                     case SINGLE -> isNullOrEmpty(property.getValues()) ? null : getJSONValue(property.getValues().get(0), dateTimeFormat);
+                    case null -> {
+                        if (isNullOrEmpty(property.getValues())) {
+                            yield null;
+                        } else {
+                            JSONArray values = new JSONArray();
+                            for (Object value : property.getValues()) {
+                                values.add(getJSONValue(value, dateTimeFormat));
+                            }
+                            yield values;
+                        }
+                    }
                     default -> {
                         if (isNullOrEmpty(property.getValues())) {
                             yield null;

@@ -3119,6 +3119,9 @@ public final class JSONConverter {
 
     public static BigDecimal getDecimal(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
+        if (obj == null) {
+            return null;
+        }
 
         return switch (obj) {
             case BigDecimal bigDec -> bigDec;
@@ -3129,6 +3132,9 @@ public final class JSONConverter {
 
     public static GregorianCalendar getDateTime(final Map<String, Object> json, final String key) {
         Object obj = json.get(key);
+        if (obj == null) {
+            return null;
+        }
 
         return switch (obj) {
             case Number num -> {

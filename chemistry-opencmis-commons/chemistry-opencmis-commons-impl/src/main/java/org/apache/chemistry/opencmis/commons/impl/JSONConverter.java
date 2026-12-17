@@ -2832,7 +2832,13 @@ public final class JSONConverter {
                 extensions = new ArrayList<CmisExtensionElement>();
             }
 
-            switch (element.getValue()) {
+            Object value = element.getValue();
+            if (value == null) {
+                extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, (String) null));
+                continue;
+            }
+
+            switch (value) {
                 case Map map -> {
                     List<CmisExtensionElement> mapExtensions = convertExtension((Map<String, Object>) map);
                     if (mapExtensions != null) {
@@ -2846,8 +2852,8 @@ public final class JSONConverter {
                     }
                 }
                 default -> {
-                    String value = element.getValue() == null ? null : element.getValue().toString();
-                    extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, value));
+                    String stringValue = value.toString();
+                    extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, stringValue));
                 }
             }
         }
@@ -2864,7 +2870,13 @@ public final class JSONConverter {
         var extensions = new ArrayList<CmisExtensionElement>();
 
         for (Map.Entry<String, Object> element : map.entrySet()) {
-            switch (element.getValue()) {
+            Object value = element.getValue();
+            if (value == null) {
+                extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, (String) null));
+                continue;
+            }
+
+            switch (value) {
                 case Map mapVal -> {
                     List<CmisExtensionElement> mapExtensions = convertExtension((Map<String, Object>) mapVal);
                     if (mapExtensions != null) {
@@ -2878,8 +2890,8 @@ public final class JSONConverter {
                     }
                 }
                 default -> {
-                    String value = element.getValue() == null ? null : element.getValue().toString();
-                    extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, value));
+                    String stringValue = value.toString();
+                    extensions.add(new CmisExtensionElementImpl(null, element.getKey(), null, stringValue));
                 }
             }
         }
@@ -2896,6 +2908,11 @@ public final class JSONConverter {
         var extensions = new ArrayList<CmisExtensionElement>();
 
         for (Object element : list) {
+            if (element == null) {
+                extensions.add(new CmisExtensionElementImpl(null, name, null, (String) null));
+                continue;
+            }
+
             switch (element) {
                 case Map mapVal -> {
                     List<CmisExtensionElement> mapExtensions = convertExtension((Map<String, Object>) mapVal);
@@ -2910,7 +2927,7 @@ public final class JSONConverter {
                     }
                 }
                 default -> {
-                    String value = element == null ? null : element.toString();
+                    String value = element.toString();
                     extensions.add(new CmisExtensionElementImpl(null, name, null, value));
                 }
             }

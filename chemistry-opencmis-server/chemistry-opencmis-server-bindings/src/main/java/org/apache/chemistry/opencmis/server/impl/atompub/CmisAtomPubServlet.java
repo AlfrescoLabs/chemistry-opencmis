@@ -205,24 +205,28 @@ public class CmisAtomPubServlet extends AbstractCmisHttpServlet {
             context = createContext(getServletContext(), request, response, streamFactoy);
             dispatch(context, request, response, pathFragments);
         } catch (Exception e) {
-            if (e instanceof CmisUnauthorizedException) {
-                response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
-            } else if (e instanceof CmisPermissionDeniedException) {
-                if (context == null || (context.getUsername() == null)) {
+            switch (e) {
+                case CmisUnauthorizedException cue -> {
                     response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
-                } else {
+                }
+                case CmisPermissionDeniedException cpde -> {
+                    if (context == null || (context.getUsername() == null)) {
+                        response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
+                    } else {
+                        printError(e, request, response);
+                    }
+                }
+                default -> {
+                    // an IOException usually indicates that reading the request or
+                    // sending the response failed
+                    // flushing will probably fail and raise a new exception ->
+                    // avoid flushing
+                    flush = !(e instanceof IOException);
+
                     printError(e, request, response);
                 }
-            } else {
-                // an IOException usually indicates that reading the request or
-                // sending the response failed
-                // flushing will probably fail and raise a new exception ->
-                // avoid flushing
-                flush = !(e instanceof IOException);
-
-                printError(e, request, response);
             }
 
         } catch (Error err) {
@@ -311,37 +315,23 @@ public class CmisAtomPubServlet extends AbstractCmisHttpServlet {
      * Translates an exception in an appropriate HTTP error code.
      */
     protected int getErrorCode(CmisBaseException ex) {
-        if (ex instanceof CmisConstraintException) {
-            return 409;
-        } else if (ex instanceof CmisContentAlreadyExistsException) {
-            return 409;
-        } else if (ex instanceof CmisFilterNotValidException) {
-            return 400;
-        } else if (ex instanceof CmisInvalidArgumentException) {
-            return 400;
-        } else if (ex instanceof CmisNameConstraintViolationException) {
-            return 409;
-        } else if (ex instanceof CmisNotSupportedException) {
-            return 405;
-        } else if (ex instanceof CmisObjectNotFoundException) {
-            return 404;
-        } else if (ex instanceof CmisPermissionDeniedException) {
-            return 403;
-        } else if (ex instanceof CmisStorageException) {
-            return 500;
-        } else if (ex instanceof CmisStreamNotSupportedException) {
-            return 403;
-        } else if (ex instanceof CmisUpdateConflictException) {
-            return 409;
-        } else if (ex instanceof CmisVersioningException) {
-            return 409;
-        } else if (ex instanceof CmisTooManyRequestsException) {
-            return 429;
-        } else if (ex instanceof CmisServiceUnavailableException) {
-            return 503;
-        }
-
-        return 500;
+        return switch (ex) {
+            case CmisConstraintException cce -> 409;
+            case CmisContentAlreadyExistsException ccaee -> 409;
+            case CmisFilterNotValidException cfnve -> 400;
+            case CmisInvalidArgumentException ciaae -> 400;
+            case CmisNameConstraintViolationException cncve -> 409;
+            case CmisNotSupportedException cnse -> 405;
+            case CmisObjectNotFoundException confe -> 404;
+            case CmisPermissionDeniedException cpde -> 403;
+            case CmisStorageException cse -> 500;
+            case CmisStreamNotSupportedException cssnse -> 403;
+            case CmisUpdateConflictException cuce -> 409;
+            case CmisVersioningException cve -> 409;
+            case CmisTooManyRequestsException ctmre -> 429;
+            case CmisServiceUnavailableException csue -> 503;
+            default -> 500;
+        };
     }
 
     /**
@@ -349,26 +339,27 @@ public class CmisAtomPubServlet extends AbstractCmisHttpServlet {
      */
     protected void printError(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         int statusCode = HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
-        String exceptionName = "runtime";
+        var exceptionName = "runtime";
 
-        if (ex instanceof CmisRuntimeException) {
-            LOG.error(createLogMessage(ex, request), ex);
-            statusCode = getErrorCode((CmisRuntimeException) ex);
-        } else if (ex instanceof CmisStorageException) {
-            LOG.error(createLogMessage(ex, request), ex);
-            statusCode = getErrorCode((CmisStorageException) ex);
-            exceptionName = ((CmisStorageException) ex).getExceptionName();
-        } else if (ex instanceof CmisBaseException) {
-            statusCode = getErrorCode((CmisBaseException) ex);
-            exceptionName = ((CmisBaseException) ex).getExceptionName();
-
-            if (statusCode == HttpServletResponse.SC_INTERNAL_SERVER_ERROR) {
+        switch (ex) {
+            case CmisRuntimeException cre -> {
                 LOG.error(createLogMessage(ex, request), ex);
+                statusCode = getErrorCode(cre);
             }
-        } else if (ex instanceof IOException) {
-            LOG.warn(createLogMessage(ex, request), ex);
-        } else {
-            LOG.error(createLogMessage(ex, request), ex);
+            case CmisStorageException cse -> {
+                LOG.error(createLogMessage(ex, request), ex);
+                statusCode = getErrorCode(cse);
+                exceptionName = cse.getExceptionName();
+            }
+            case CmisBaseException cbe -> {
+                statusCode = getErrorCode(cbe);
+                exceptionName = cbe.getExceptionName();
+                if (statusCode == HttpServletResponse.SC_INTERNAL_SERVER_ERROR) {
+                    LOG.error(createLogMessage(ex, request), ex);
+                }
+            }
+            case IOException ioe -> LOG.warn(createLogMessage(ex, request), ex);
+            default -> LOG.error(createLogMessage(ex, request), ex);
         }
 
         if (response.isCommitted()) {

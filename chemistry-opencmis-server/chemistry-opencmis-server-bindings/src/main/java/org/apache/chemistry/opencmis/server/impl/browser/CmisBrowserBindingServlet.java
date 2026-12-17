@@ -241,15 +241,14 @@ public class CmisBrowserBindingServlet extends AbstractCmisHttpServlet {
                     pathFragments.length > 0 ? pathFragments[0] : null, request);
 
             // check HTTP method
-            if (METHOD_GET.equals(method)) {
-                request = new QueryStringHttpServletRequestWrapper(request);
-            } else if (METHOD_POST.equals(method)) {
-                request = new POSTHttpServletRequestWrapper(request, streamFactoy);
-            } else if (METHOD_HEAD.equals(method)) {
-                request = new HEADHttpServletRequestWrapper(request);
-                response = new NoBodyHttpServletResponseWrapper(response);
-            } else {
-                throw new CmisNotSupportedException("Unsupported method");
+            switch (method) {
+                case METHOD_GET -> request = new QueryStringHttpServletRequestWrapper(request);
+                case METHOD_POST -> request = new POSTHttpServletRequestWrapper(request, streamFactoy);
+                case METHOD_HEAD -> {
+                    request = new HEADHttpServletRequestWrapper(request);
+                    response = new NoBodyHttpServletResponseWrapper(response);
+                }
+                default -> throw new CmisNotSupportedException("Unsupported method");
             }
 
             // invoke token handler, if necessary
@@ -261,24 +260,28 @@ public class CmisBrowserBindingServlet extends AbstractCmisHttpServlet {
             context = createContext(getServletContext(), request, response, streamFactoy);
             dispatch(context, request, response, pathFragments);
         } catch (Exception e) {
-            if (e instanceof CmisUnauthorizedException) {
-                response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
-            } else if (e instanceof CmisPermissionDeniedException) {
-                if (context == null || context.getUsername() == null) {
+            switch (e) {
+                case CmisUnauthorizedException cue -> {
                     response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
-                } else {
+                }
+                case CmisPermissionDeniedException cpde -> {
+                    if (context == null || context.getUsername() == null) {
+                        response.setHeader("WWW-Authenticate", "Basic realm=\"CMIS\", charset=\"UTF-8\"");
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authorization Required");
+                    } else {
+                        printError(context, e, request, response);
+                    }
+                }
+                default -> {
+                    // an IOException usually indicates that reading the request or
+                    // sending the response failed
+                    // flushing will probably fail and raise a new exception ->
+                    // avoid flushing
+                    flush = !(e instanceof IOException);
+
                     printError(context, e, request, response);
                 }
-            } else {
-                // an IOException usually indicates that reading the request or
-                // sending the response failed
-                // flushing will probably fail and raise a new exception ->
-                // avoid flushing
-                flush = !(e instanceof IOException);
-
-                printError(context, e, request, response);
             }
         } catch (Error err) {
             LOG.error(createLogMessage(err, request), err);
@@ -397,17 +400,11 @@ public class CmisBrowserBindingServlet extends AbstractCmisHttpServlet {
                     if (selector == null) {
                         try {
                             BaseTypeId basetype = browserContext.getBaseTypeId();
-                            switch (basetype) {
-                            case CMIS_DOCUMENT:
-                                selector = SELECTOR_CONTENT;
-                                break;
-                            case CMIS_FOLDER:
-                                selector = SELECTOR_CHILDREN;
-                                break;
-                            default:
-                                selector = SELECTOR_OBJECT;
-                                break;
-                            }
+                            selector = switch (basetype) {
+                                case CMIS_DOCUMENT -> SELECTOR_CONTENT;
+                                case CMIS_FOLDER -> SELECTOR_CHILDREN;
+                                default -> SELECTOR_OBJECT;
+                            };
                         } catch (Exception e) {
                             selector = SELECTOR_OBJECT;
                         }
@@ -477,37 +474,23 @@ public class CmisBrowserBindingServlet extends AbstractCmisHttpServlet {
         }
 
         public int getErrorCode(CmisBaseException ex) {
-            if (ex instanceof CmisConstraintException) {
-                return 409;
-            } else if (ex instanceof CmisContentAlreadyExistsException) {
-                return 409;
-            } else if (ex instanceof CmisFilterNotValidException) {
-                return 400;
-            } else if (ex instanceof CmisInvalidArgumentException) {
-                return 400;
-            } else if (ex instanceof CmisNameConstraintViolationException) {
-                return 409;
-            } else if (ex instanceof CmisNotSupportedException) {
-                return 405;
-            } else if (ex instanceof CmisObjectNotFoundException) {
-                return 404;
-            } else if (ex instanceof CmisPermissionDeniedException) {
-                return 403;
-            } else if (ex instanceof CmisStorageException) {
-                return 500;
-            } else if (ex instanceof CmisStreamNotSupportedException) {
-                return 403;
-            } else if (ex instanceof CmisUpdateConflictException) {
-                return 409;
-            } else if (ex instanceof CmisVersioningException) {
-                return 409;
-            } else if (ex instanceof CmisTooManyRequestsException) {
-                return 429;
-            } else if (ex instanceof CmisServiceUnavailableException) {
-                return 503;
-            }
-
-            return 500;
+            return switch (ex) {
+                case CmisConstraintException cce -> 409;
+                case CmisContentAlreadyExistsException ccaee -> 409;
+                case CmisFilterNotValidException cfnve -> 400;
+                case CmisInvalidArgumentException ciaae -> 400;
+                case CmisNameConstraintViolationException cncve -> 409;
+                case CmisNotSupportedException cnse -> 405;
+                case CmisObjectNotFoundException confe -> 404;
+                case CmisPermissionDeniedException cpde -> 403;
+                case CmisStorageException cse -> 500;
+                case CmisStreamNotSupportedException cssnse -> 403;
+                case CmisUpdateConflictException cuce -> 409;
+                case CmisVersioningException cve -> 409;
+                case CmisTooManyRequestsException ctmre -> 429;
+                case CmisServiceUnavailableException csue -> 503;
+                default -> 500;
+            };
         }
 
         public void printError(CallContext context, Exception ex, HttpServletRequest request,
@@ -515,24 +498,26 @@ public class CmisBrowserBindingServlet extends AbstractCmisHttpServlet {
             int statusCode = HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
             String exceptionName = CmisRuntimeException.EXCEPTION_NAME;
 
-            if (ex instanceof CmisRuntimeException) {
-                LOG.error(createLogMessage(ex, request), ex);
-                statusCode = getErrorCode((CmisRuntimeException) ex);
-            } else if (ex instanceof CmisStorageException) {
-                LOG.error(createLogMessage(ex, request), ex);
-                statusCode = getErrorCode((CmisStorageException) ex);
-                exceptionName = ((CmisStorageException) ex).getExceptionName();
-            } else if (ex instanceof CmisBaseException) {
-                statusCode = getErrorCode((CmisBaseException) ex);
-                exceptionName = ((CmisBaseException) ex).getExceptionName();
-
-                if (statusCode == HttpServletResponse.SC_INTERNAL_SERVER_ERROR) {
+            switch (ex) {
+                case CmisRuntimeException cre -> {
                     LOG.error(createLogMessage(ex, request), ex);
+                    statusCode = getErrorCode(cre);
                 }
-            } else if (ex instanceof IOException) {
-                LOG.warn(createLogMessage(ex, request), ex);
-            } else {
-                LOG.error(createLogMessage(ex, request), ex);
+                case CmisStorageException cse -> {
+                    LOG.error(createLogMessage(ex, request), ex);
+                    statusCode = getErrorCode(cse);
+                    exceptionName = cse.getExceptionName();
+                }
+                case CmisBaseException cbe -> {
+                    statusCode = getErrorCode(cbe);
+                    exceptionName = cbe.getExceptionName();
+
+                    if (statusCode == HttpServletResponse.SC_INTERNAL_SERVER_ERROR) {
+                        LOG.error(createLogMessage(ex, request), ex);
+                    }
+                }
+                case IOException ioe -> LOG.warn(createLogMessage(ex, request), ex);
+                default -> LOG.error(createLogMessage(ex, request), ex);
             }
 
             if (response.isCommitted()) {

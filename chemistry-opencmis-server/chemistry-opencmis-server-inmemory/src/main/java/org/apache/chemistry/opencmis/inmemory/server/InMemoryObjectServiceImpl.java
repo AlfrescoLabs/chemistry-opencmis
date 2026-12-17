@@ -214,23 +214,20 @@ public class InMemoryObjectServiceImpl extends InMemoryAbstractServiceImpl {
 
         // check if the given type is a document type
         BaseTypeId typeBaseId = typeDefC.getTypeDefinition().getBaseTypeId();
-        StoredObject so = null;
-        ObjectStore objStore = fStoreManager.getObjectStore(repositoryId);
+        StoredObject objStore = fStoreManager.getObjectStore(repositoryId);
 
-        if (typeBaseId.equals(DocumentTypeCreationHelper.getCmisDocumentType().getBaseTypeId())) {
-            so = createDocumentIntern(context, repositoryId, properties, folderId, contentStream, versioningState,
-                    null, null, null, null);
-        } else if (typeBaseId.equals(DocumentTypeCreationHelper.getCmisFolderType().getBaseTypeId())) {
-            so = createFolderIntern(context, repositoryId, properties, folderId, null, null, null, null);
-        } else if (typeBaseId.equals(DocumentTypeCreationHelper.getCmisPolicyType().getBaseTypeId())) {
-            so = createPolicyIntern(context, repositoryId, properties, folderId, null, null, null, null);
-        } else if (typeBaseId.equals(DocumentTypeCreationHelper.getCmisRelationshipType().getBaseTypeId())) {
-            so = createRelationshipIntern(context, repositoryId, properties, null, null, null, null);
-        } else if (typeBaseId.equals(DocumentTypeCreationHelper.getCmisItemType().getBaseTypeId())) {
-            so = createItemIntern(context, repositoryId, properties, folderId, null, null, null, null);
-        } else {
-            LOG.error("The type contains an unknown base object id, object can't be created");
-        }
+        StoredObject so = switch (typeBaseId) {
+            case CMIS_DOCUMENT -> createDocumentIntern(context, repositoryId, properties, folderId, contentStream,
+                    versioningState, null, null, null, null);
+            case CMIS_FOLDER -> createFolderIntern(context, repositoryId, properties, folderId, null, null, null, null);
+            case CMIS_POLICY -> createPolicyIntern(context, repositoryId, properties, folderId, null, null, null, null);
+            case CMIS_RELATIONSHIP -> createRelationshipIntern(context, repositoryId, properties, null, null, null, null);
+            case CMIS_ITEM -> createItemIntern(context, repositoryId, properties, folderId, null, null, null, null);
+            default -> {
+                LOG.error("The type contains an unknown base object id, object can't be created");
+                yield null;
+            }
+        };
 
         // Make a call to getObject to convert the resulting id into an
         // ObjectData
@@ -588,12 +585,12 @@ public class InMemoryObjectServiceImpl extends InMemoryAbstractServiceImpl {
 
         if (so instanceof Document) {
             content = ((Document) so);
-        } else if (so instanceof DocumentVersion) {
+        } else if (so instanceof DocumentVersion dv) {
             // something that is versionable check the proper status of the
             // object
             String user = context.getUsername();
             testHasProperCheckedOutStatus(so, user);
-            content = (DocumentVersion) so;
+            content = dv;
         } else {
             throw new IllegalArgumentException("Content cannot be set on this object (must be document or version)");
         }

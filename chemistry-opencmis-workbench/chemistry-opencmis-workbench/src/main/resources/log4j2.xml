@@ -24,7 +24,7 @@
 		</ClientWriterAppender>
 	</Appenders>
 	<Loggers>
-		<Root level="error">
+		<Root level="info">
 			<AppenderRef ref="logframe" />
 		</Root>
 	</Loggers>

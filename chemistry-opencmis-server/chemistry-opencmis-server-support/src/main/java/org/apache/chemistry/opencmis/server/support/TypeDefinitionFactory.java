@@ -667,36 +667,17 @@ public final class TypeDefinitionFactory {
             throw new IllegalArgumentException("Updateability must be set!");
         }
 
-        MutablePropertyDefinition<?> result = null;
-
-        switch (datatype) {
-        case BOOLEAN:
-            result = new PropertyBooleanDefinitionImpl();
-            break;
-        case DATETIME:
-            result = new PropertyDateTimeDefinitionImpl();
-            break;
-        case DECIMAL:
-            result = new PropertyDecimalDefinitionImpl();
-            break;
-        case HTML:
-            result = new PropertyHtmlDefinitionImpl();
-            break;
-        case ID:
-            result = new PropertyIdDefinitionImpl();
-            break;
-        case INTEGER:
-            result = new PropertyIntegerDefinitionImpl();
-            break;
-        case STRING:
-            result = new PropertyStringDefinitionImpl();
-            break;
-        case URI:
-            result = new PropertyUriDefinitionImpl();
-            break;
-        default:
-            throw new IllegalArgumentException("Unknown datatype! Spec change?");
-        }
+        MutablePropertyDefinition<?> result = switch (datatype) {
+            case BOOLEAN -> new PropertyBooleanDefinitionImpl();
+            case DATETIME -> new PropertyDateTimeDefinitionImpl();
+            case DECIMAL -> new PropertyDecimalDefinitionImpl();
+            case HTML -> new PropertyHtmlDefinitionImpl();
+            case ID -> new PropertyIdDefinitionImpl();
+            case INTEGER -> new PropertyIntegerDefinitionImpl();
+            case STRING -> new PropertyStringDefinitionImpl();
+            case URI -> new PropertyUriDefinitionImpl();
+            default -> throw new IllegalArgumentException("Unknown datatype! Spec change?");
+        };
 
         result.setId(id);
         result.setLocalName(id);
@@ -1020,50 +1001,45 @@ public final class TypeDefinitionFactory {
             throw new IllegalArgumentException("Source type has no base type!");
         }
 
-        MutableTypeDefinition result = null;
-
-        switch (sourceTypeDefintion.getBaseTypeId()) {
-        case CMIS_DOCUMENT:
-            result = createDocumentTypeDefinitionObject();
-            ((MutableDocumentTypeDefinition) result)
-                    .setIsVersionable(((DocumentTypeDefinition) sourceTypeDefintion).isVersionable());
-            ((MutableDocumentTypeDefinition) result)
-                    .setContentStreamAllowed(((DocumentTypeDefinition) sourceTypeDefintion).getContentStreamAllowed());
-            break;
-        case CMIS_FOLDER:
-            result = createFolderTypeDefinitionObject();
-            break;
-        case CMIS_POLICY:
-            result = createPolicyTypeDefinitionObject();
-            break;
-        case CMIS_RELATIONSHIP:
-            result = createRelationshipTypeDefinitionObject();
-            List<String> sourceTypeIds = ((RelationshipTypeDefinition) sourceTypeDefintion).getAllowedSourceTypeIds();
-            if (sourceTypeIds != null) {
-                ((MutableRelationshipTypeDefinition) result)
-                        .setAllowedSourceTypes(new ArrayList<String>(sourceTypeIds));
+        var result = switch (sourceTypeDefintion.getBaseTypeId()) {
+            case CMIS_DOCUMENT -> {
+                var doc = createDocumentTypeDefinitionObject();
+                ((MutableDocumentTypeDefinition) doc)
+                        .setIsVersionable(((DocumentTypeDefinition) sourceTypeDefintion).isVersionable());
+                ((MutableDocumentTypeDefinition) doc)
+                        .setContentStreamAllowed(((DocumentTypeDefinition) sourceTypeDefintion).getContentStreamAllowed());
+                yield doc;
             }
-            List<String> targetTypeIds = ((RelationshipTypeDefinition) sourceTypeDefintion).getAllowedTargetTypeIds();
-            if (targetTypeIds != null) {
-                ((MutableRelationshipTypeDefinition) result)
-                        .setAllowedTargetTypes(new ArrayList<String>(targetTypeIds));
+            case CMIS_FOLDER -> createFolderTypeDefinitionObject();
+            case CMIS_POLICY -> createPolicyTypeDefinitionObject();
+            case CMIS_RELATIONSHIP -> {
+                var rel = createRelationshipTypeDefinitionObject();
+                List<String> sourceTypeIds = ((RelationshipTypeDefinition) sourceTypeDefintion).getAllowedSourceTypeIds();
+                if (sourceTypeIds != null) {
+                    ((MutableRelationshipTypeDefinition) rel)
+                            .setAllowedSourceTypes(new ArrayList<String>(sourceTypeIds));
+                }
+                List<String> targetTypeIds = ((RelationshipTypeDefinition) sourceTypeDefintion).getAllowedTargetTypeIds();
+                if (targetTypeIds != null) {
+                    ((MutableRelationshipTypeDefinition) rel)
+                            .setAllowedTargetTypes(new ArrayList<String>(targetTypeIds));
+                }
+                yield rel;
             }
-            break;
-        case CMIS_ITEM:
-            if (cmisVersion == CmisVersion.CMIS_1_0) {
-                throw new IllegalArgumentException("CMIS 1.0 doesn't support item types!");
+            case CMIS_ITEM -> {
+                if (cmisVersion == CmisVersion.CMIS_1_0) {
+                    throw new IllegalArgumentException("CMIS 1.0 doesn't support item types!");
+                }
+                yield createItemTypeDefinitionObject();
             }
-            result = createItemTypeDefinitionObject();
-            break;
-        case CMIS_SECONDARY:
-            if (cmisVersion == CmisVersion.CMIS_1_0) {
-                throw new IllegalArgumentException("CMIS 1.0 doesn't support secondary types!");
+            case CMIS_SECONDARY -> {
+                if (cmisVersion == CmisVersion.CMIS_1_0) {
+                    throw new IllegalArgumentException("CMIS 1.0 doesn't support secondary types!");
+                }
+                yield createSecondaryTypeDefinitionObject();
             }
-            result = createSecondaryTypeDefinitionObject();
-            break;
-        default:
-            throw new RuntimeException("Unknown base type!");
-        }
+            default -> throw new RuntimeException("Unknown base type!");
+        };
 
         result.setId(sourceTypeDefintion.getId());
         result.setLocalName(sourceTypeDefintion.getLocalName());
@@ -1110,80 +1086,64 @@ public final class TypeDefinitionFactory {
             throw new IllegalArgumentException("Source definition property type must be set!");
         }
 
-        MutablePropertyDefinition<?> result = null;
-
-        switch (sourcePropertyDefinition.getPropertyType()) {
-        case BOOLEAN:
-            result = new PropertyBooleanDefinitionImpl();
-            ((PropertyBooleanDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyBooleanDefinition) sourcePropertyDefinition));
-            ((PropertyBooleanDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyBooleanDefinition) sourcePropertyDefinition));
-            break;
-        case DATETIME:
-            result = new PropertyDateTimeDefinitionImpl();
-            ((PropertyDateTimeDefinitionImpl) result).setDateTimeResolution(
-                    ((PropertyDateTimeDefinition) sourcePropertyDefinition).getDateTimeResolution());
-            ((PropertyDateTimeDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyDateTimeDefinition) sourcePropertyDefinition));
-            ((PropertyDateTimeDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyDateTimeDefinition) sourcePropertyDefinition));
-            break;
-        case DECIMAL:
-            result = new PropertyDecimalDefinitionImpl();
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setMinValue(((PropertyDecimalDefinition) sourcePropertyDefinition).getMinValue());
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setMaxValue(((PropertyDecimalDefinition) sourcePropertyDefinition).getMaxValue());
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setPrecision(((PropertyDecimalDefinition) sourcePropertyDefinition).getPrecision());
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyDecimalDefinition) sourcePropertyDefinition));
-            ((PropertyDecimalDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyDecimalDefinition) sourcePropertyDefinition));
-            break;
-        case HTML:
-            result = new PropertyHtmlDefinitionImpl();
-            ((PropertyHtmlDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyHtmlDefinition) sourcePropertyDefinition));
-            break;
-        case ID:
-            result = new PropertyIdDefinitionImpl();
-            ((PropertyIdDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyIdDefinition) sourcePropertyDefinition));
-            ((PropertyIdDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyIdDefinition) sourcePropertyDefinition));
-            break;
-        case INTEGER:
-            result = new PropertyIntegerDefinitionImpl();
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setMinValue(((PropertyIntegerDefinition) sourcePropertyDefinition).getMinValue());
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setMaxValue(((PropertyIntegerDefinition) sourcePropertyDefinition).getMaxValue());
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyIntegerDefinition) sourcePropertyDefinition));
-            ((PropertyIntegerDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyIntegerDefinition) sourcePropertyDefinition));
-            break;
-        case STRING:
-            result = new PropertyStringDefinitionImpl();
-            ((PropertyStringDefinitionImpl) result)
-                    .setMaxLength((((PropertyStringDefinition) sourcePropertyDefinition).getMaxLength()));
-            ((PropertyStringDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyStringDefinition) sourcePropertyDefinition));
-            ((PropertyStringDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyStringDefinition) sourcePropertyDefinition));
-            break;
-        case URI:
-            result = new PropertyUriDefinitionImpl();
-            ((PropertyUriDefinitionImpl) result)
-                    .setDefaultValue(copyDefaultValue((PropertyUriDefinition) sourcePropertyDefinition));
-            ((PropertyUriDefinitionImpl) result)
-                    .setChoices(copyChoices((PropertyUriDefinition) sourcePropertyDefinition));
-            break;
-        default:
-            throw new RuntimeException("Unknown datatype!");
-        }
+        var result = switch (sourcePropertyDefinition.getPropertyType()) {
+            case BOOLEAN -> {
+                var pd = new PropertyBooleanDefinitionImpl();
+                pd.setDefaultValue(copyDefaultValue((PropertyBooleanDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyBooleanDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case DATETIME -> {
+                var pd = new PropertyDateTimeDefinitionImpl();
+                pd.setDateTimeResolution(
+                        ((PropertyDateTimeDefinition) sourcePropertyDefinition).getDateTimeResolution());
+                pd.setDefaultValue(copyDefaultValue((PropertyDateTimeDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyDateTimeDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case DECIMAL -> {
+                var pd = new PropertyDecimalDefinitionImpl();
+                pd.setMinValue(((PropertyDecimalDefinition) sourcePropertyDefinition).getMinValue());
+                pd.setMaxValue(((PropertyDecimalDefinition) sourcePropertyDefinition).getMaxValue());
+                pd.setPrecision(((PropertyDecimalDefinition) sourcePropertyDefinition).getPrecision());
+                pd.setDefaultValue(copyDefaultValue((PropertyDecimalDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyDecimalDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case HTML -> {
+                var pd = new PropertyHtmlDefinitionImpl();
+                pd.setDefaultValue(copyDefaultValue((PropertyHtmlDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case ID -> {
+                var pd = new PropertyIdDefinitionImpl();
+                pd.setDefaultValue(copyDefaultValue((PropertyIdDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyIdDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case INTEGER -> {
+                var pd = new PropertyIntegerDefinitionImpl();
+                pd.setMinValue(((PropertyIntegerDefinition) sourcePropertyDefinition).getMinValue());
+                pd.setMaxValue(((PropertyIntegerDefinition) sourcePropertyDefinition).getMaxValue());
+                pd.setDefaultValue(copyDefaultValue((PropertyIntegerDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyIntegerDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case STRING -> {
+                var pd = new PropertyStringDefinitionImpl();
+                pd.setMaxLength((((PropertyStringDefinition) sourcePropertyDefinition).getMaxLength()));
+                pd.setDefaultValue(copyDefaultValue((PropertyStringDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyStringDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            case URI -> {
+                var pd = new PropertyUriDefinitionImpl();
+                pd.setDefaultValue(copyDefaultValue((PropertyUriDefinition) sourcePropertyDefinition));
+                pd.setChoices(copyChoices((PropertyUriDefinition) sourcePropertyDefinition));
+                yield pd;
+            }
+            default -> throw new RuntimeException("Unknown datatype!");
+        };
 
         result.setId(sourcePropertyDefinition.getId());
         result.setLocalName(sourcePropertyDefinition.getLocalName());

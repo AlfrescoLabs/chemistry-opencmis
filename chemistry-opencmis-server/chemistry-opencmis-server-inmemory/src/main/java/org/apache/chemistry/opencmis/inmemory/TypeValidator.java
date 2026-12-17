@@ -94,21 +94,15 @@ public final class TypeValidator {
     }
 
     public static AbstractTypeDefinition completeType(TypeDefinition type) {
-        if (type instanceof DocumentTypeDefinition) {
-            return completeTypeDoc((DocumentTypeDefinition) type);
-        } else if (type instanceof FolderTypeDefinition) {
-            return completeTypeFolder((FolderTypeDefinition) type);
-        } else if (type instanceof PolicyTypeDefinition) {
-            return completeTypePolicy((PolicyTypeDefinition) type);
-        } else if (type instanceof ItemTypeDefinition) {
-            return completeTypeItem((ItemTypeDefinition) type);
-        } else if (type instanceof RelationshipTypeDefinition) {
-            return completeTypeRelationship((RelationshipTypeDefinition) type);
-        } else if (type instanceof SecondaryTypeDefinition) {
-            return completeTypeSecondary((SecondaryTypeDefinition) type);
-        } else {
-            return null;
-        }
+        return switch (type) {
+            case DocumentTypeDefinition dt -> completeTypeDoc(dt);
+            case FolderTypeDefinition ft -> completeTypeFolder(ft);
+            case PolicyTypeDefinition pt -> completeTypePolicy(pt);
+            case ItemTypeDefinition it -> completeTypeItem(it);
+            case RelationshipTypeDefinition rt -> completeTypeRelationship(rt);
+            case SecondaryTypeDefinition st -> completeTypeSecondary(st);
+            default -> null;
+        };
     }
 
     public static void adjustTypeNamesAndId(AbstractTypeDefinition typeDef) {

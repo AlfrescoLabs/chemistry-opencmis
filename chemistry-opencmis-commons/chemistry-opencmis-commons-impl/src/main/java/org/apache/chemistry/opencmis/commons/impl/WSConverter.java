@@ -825,11 +825,11 @@ public final class WSConverter {
                 impl.setMaxValue(decimalDef.getMaxValue());
                 BigInteger precision = decimalDef.getPrecision();
                 if (precision != null) {
-                    if (BIG_INT_32.equals(precision)) {
-                        impl.setPrecision(DecimalPrecision.BITS32);
-                    } else if (BIG_INT_64.equals(precision)) {
-                        impl.setPrecision(DecimalPrecision.BITS64);
-                    }
+                    impl.setPrecision(switch (precision) {
+                        case BigInteger b when b.equals(BIG_INT_32) -> DecimalPrecision.BITS32;
+                        case BigInteger b when b.equals(BIG_INT_64) -> DecimalPrecision.BITS64;
+                        default -> null;
+                    });
                 }
                 yield impl;
             }
@@ -2578,10 +2578,13 @@ public final class WSConverter {
 
         if (streamDataHandler != null) {
             try {
-                if (streamDataHandler instanceof Closeable closeableHandler) {
-                    closeableHandler.close();
-                } else if (streamDataHandlerClass != null && streamDataHandlerClass.isInstance(streamDataHandler)) {
-                    streamDataHandlerCloseMethod.invoke(streamDataHandler, (Object[]) null);
+                switch (streamDataHandler) {
+                    case Closeable closeableHandler -> closeableHandler.close();
+                    default -> {
+                        if (streamDataHandlerClass != null && streamDataHandlerClass.isInstance(streamDataHandler)) {
+                            streamDataHandlerCloseMethod.invoke(streamDataHandler, (Object[]) null);
+                        }
+                    }
                 }
             } catch (Exception e) {
                 if (LOG.isDebugEnabled()) {
@@ -2953,19 +2956,20 @@ public final class WSConverter {
         for (int i = 0; i < children.getLength(); i++) {
             Node child = children.item(i);
 
-            if (child.getNodeType() == Node.ELEMENT_NODE) {
-                CmisExtensionElement cmisChild = convertDomToCmisExtensionElement(child);
-                if (cmisChild != null) {
-                    cmisChildren.add(cmisChild);
+            switch (child.getNodeType()) {
+                case Node.ELEMENT_NODE -> {
+                    CmisExtensionElement cmisChild = convertDomToCmisExtensionElement(child);
+                    if (cmisChild != null) {
+                        cmisChildren.add(cmisChild);
+                    }
                 }
-            } else if (child.getNodeType() == Node.TEXT_NODE) {
-                value.append(child.getNodeValue());
+                case Node.TEXT_NODE -> value.append(child.getNodeValue());
             }
         }
 
         Map<String, String> attributes = null;
         if (node.getAttributes() != null) {
-            var attributes = new HashMap<String, String>();
+            attributes = new HashMap<String, String>();
             for (int i = 0; i < node.getAttributes().getLength(); i++) {
                 Node attrNode = node.getAttributes().item(i);
 

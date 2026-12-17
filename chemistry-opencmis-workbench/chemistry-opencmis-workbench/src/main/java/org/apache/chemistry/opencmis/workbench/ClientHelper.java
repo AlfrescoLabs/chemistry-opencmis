@@ -136,15 +136,14 @@ public final class ClientHelper {
 
         if (parent == null) {
             new ExceptionDialog((Frame) null, t);
-        } else {
-            Window window = (Window) SwingUtilities.getRoot(parent);
-            if (window instanceof Frame frame) {
-                new ExceptionDialog(frame, t);
-            } else if (window instanceof Dialog dialog) {
-                new ExceptionDialog(dialog, t);
-            } else {
-                new ExceptionDialog((Frame) null, t);
-            }
+            return;
+        }
+
+        Window window = (Window) SwingUtilities.getRoot(parent);
+        switch (window) {
+            case Frame frame -> new ExceptionDialog(frame, t);
+            case Dialog dialog -> new ExceptionDialog(dialog, t);
+            default -> new ExceptionDialog((Frame) null, t);
         }
     }
 

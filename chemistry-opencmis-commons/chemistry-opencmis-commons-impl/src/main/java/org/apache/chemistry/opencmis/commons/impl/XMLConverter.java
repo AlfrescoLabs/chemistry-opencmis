@@ -379,10 +379,10 @@ public final class XMLConverter {
         }
 
         if (cmisVersion == CmisVersion.CMIS_1_0) {
-            if (source.getBaseTypeId() == BaseTypeId.CMIS_ITEM) {
-                LOG.warn("Receiver only understands CMIS 1.0. It may not able to handle an Item type definition.");
-            } else if (source.getBaseTypeId() == BaseTypeId.CMIS_SECONDARY) {
-                LOG.warn("Receiver only understands CMIS 1.0. It may not able to handle a Secondary type definition.");
+            switch (source.getBaseTypeId()) {
+                case CMIS_ITEM -> LOG.warn("Receiver only understands CMIS 1.0. It may not able to handle an Item type definition.");
+                case CMIS_SECONDARY -> LOG.warn("Receiver only understands CMIS 1.0. It may not able to handle a Secondary type definition.");
+                default -> {}
             }
         }
 
@@ -481,32 +481,15 @@ public final class XMLConverter {
         }
 
         switch (source.getPropertyType()) {
-        case STRING:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_STRING, NAMESPACE_CMIS);
-            break;
-        case ID:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_ID, NAMESPACE_CMIS);
-            break;
-        case INTEGER:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_INTEGER, NAMESPACE_CMIS);
-            break;
-        case BOOLEAN:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_BOOLEAN, NAMESPACE_CMIS);
-            break;
-        case DATETIME:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_DATETIME, NAMESPACE_CMIS);
-            break;
-        case DECIMAL:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_DECIMAL, NAMESPACE_CMIS);
-            break;
-        case HTML:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_HTML, NAMESPACE_CMIS);
-            break;
-        case URI:
-            writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_URI, NAMESPACE_CMIS);
-            break;
-        default:
-            throw new CmisRuntimeException("Property defintion has no property type!");
+            case STRING -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_STRING, NAMESPACE_CMIS);
+            case ID -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_ID, NAMESPACE_CMIS);
+            case INTEGER -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_INTEGER, NAMESPACE_CMIS);
+            case BOOLEAN -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_BOOLEAN, NAMESPACE_CMIS);
+            case DATETIME -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_DATETIME, NAMESPACE_CMIS);
+            case DECIMAL -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_DECIMAL, NAMESPACE_CMIS);
+            case HTML -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_HTML, NAMESPACE_CMIS);
+            case URI -> writer.writeStartElement(PREFIX_CMIS, TAG_TYPE_PROP_DEF_URI, NAMESPACE_CMIS);
+            default -> throw new CmisRuntimeException("Property defintion has no property type!");
         }
 
         XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_ID, source.getId());
@@ -610,35 +593,32 @@ public final class XMLConverter {
 
         if (source.getValue() != null) {
             switch (propType) {
-            case STRING:
-            case ID:
-            case HTML:
-            case URI:
-                for (String value : (List<String>) source.getValue()) {
-                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                case STRING, ID, HTML, URI -> {
+                    for (String value : (List<String>) source.getValue()) {
+                        XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                    }
                 }
-                break;
-            case INTEGER:
-                for (BigInteger value : (List<BigInteger>) source.getValue()) {
-                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                case INTEGER -> {
+                    for (BigInteger value : (List<BigInteger>) source.getValue()) {
+                        XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                    }
                 }
-                break;
-            case BOOLEAN:
-                for (Boolean value : (List<Boolean>) source.getValue()) {
-                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                case BOOLEAN -> {
+                    for (Boolean value : (List<Boolean>) source.getValue()) {
+                        XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                    }
                 }
-                break;
-            case DATETIME:
-                for (GregorianCalendar value : (List<GregorianCalendar>) source.getValue()) {
-                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                case DATETIME -> {
+                    for (GregorianCalendar value : (List<GregorianCalendar>) source.getValue()) {
+                        XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                    }
                 }
-                break;
-            case DECIMAL:
-                for (BigDecimal value : (List<BigDecimal>) source.getValue()) {
-                    XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                case DECIMAL -> {
+                    for (BigDecimal value : (List<BigDecimal>) source.getValue()) {
+                        XMLUtils.write(writer, PREFIX_CMIS, NAMESPACE_CMIS, TAG_PROPERTY_TYPE_CHOICE_VALUE, value);
+                    }
                 }
-                break;
-            default:
+                default -> {}
             }
         }
 
@@ -1615,27 +1595,12 @@ public final class XMLConverter {
         @Override
         protected AbstractTypeDefinition prepareTarget(XMLStreamReader parser, QName name) throws XMLStreamException {
 
-            AbstractTypeDefinition result = null;
-
-            String typeAttr = parser.getAttributeValue(NAMESPACE_XSI, "type");
-            if (typeAttr != null) {
-                if (typeAttr.endsWith(ATTR_DOCUMENT_TYPE)) {
-                    result = new DocumentTypeDefinitionImpl();
-                } else if (typeAttr.endsWith(ATTR_FOLDER_TYPE)) {
-                    result = new FolderTypeDefinitionImpl();
-                } else if (typeAttr.endsWith(ATTR_RELATIONSHIP_TYPE)) {
-                    result = new RelationshipTypeDefinitionImpl();
-                    ((RelationshipTypeDefinitionImpl) result).setAllowedSourceTypes(new ArrayList<String>());
-                    ((RelationshipTypeDefinitionImpl) result).setAllowedTargetTypes(new ArrayList<String>());
-                } else if (typeAttr.endsWith(ATTR_POLICY_TYPE)) {
-                    result = new PolicyTypeDefinitionImpl();
-                } else if (typeAttr.endsWith(ATTR_ITEM_TYPE)) {
-                    result = new ItemTypeDefinitionImpl();
-                } else if (typeAttr.endsWith(ATTR_SECONDARY_TYPE)) {
-                    result = new SecondaryTypeDefinitionImpl();
-                }
+            var typeAttr = parser.getAttributeValue(NAMESPACE_XSI, "type");
+            if (typeAttr == null) {
+                throw new CmisInvalidArgumentException("Cannot read type definition!");
             }
 
+            var result = resolveTypeDefinition(typeAttr);
             if (result == null) {
                 throw new CmisInvalidArgumentException("Cannot read type definition!");
             }
@@ -1805,25 +1770,7 @@ public final class XMLConverter {
         @Override
         protected AbstractPropertyDefinition<?> prepareTarget(XMLStreamReader parser, QName name)
                 throws XMLStreamException {
-            AbstractPropertyDefinition<?> result = null;
-
-            if (isTag(name, TAG_TYPE_PROP_DEF_STRING)) {
-                result = new PropertyStringDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_ID)) {
-                result = new PropertyIdDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_BOOLEAN)) {
-                result = new PropertyBooleanDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_INTEGER)) {
-                result = new PropertyIntegerDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_DATETIME)) {
-                result = new PropertyDateTimeDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_DECIMAL)) {
-                result = new PropertyDecimalDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_HTML)) {
-                result = new PropertyHtmlDefinitionImpl();
-            } else if (isTag(name, TAG_TYPE_PROP_DEF_URI)) {
-                result = new PropertyUriDefinitionImpl();
-            }
+            var result = resolvePropertyDefinitionType(name);
 
             if (result == null) {
                 throw new CmisInvalidArgumentException("Cannot read property type definition!");
@@ -2609,15 +2556,15 @@ public final class XMLConverter {
 
             if (parser.getAttributeCount() > 0) {
                 for (int i = 0; i < parser.getAttributeCount(); i++) {
-                    String attr = parser.getAttributeLocalName(i);
-                    if (ATTR_PROPERTY_ID.equals(attr)) {
-                        result.setId(parser.getAttributeValue(i));
-                    } else if (ATTR_PROPERTY_LOCALNAME.equals(attr)) {
-                        result.setLocalName(parser.getAttributeValue(i));
-                    } else if (ATTR_PROPERTY_DISPLAYNAME.equals(attr)) {
-                        result.setDisplayName(parser.getAttributeValue(i));
-                    } else if (ATTR_PROPERTY_QUERYNAME.equals(attr)) {
-                        result.setQueryName(parser.getAttributeValue(i));
+                    var attr = parser.getAttributeLocalName(i);
+                    switch (attr) {
+                        case ATTR_PROPERTY_ID -> result.setId(parser.getAttributeValue(i));
+                        case ATTR_PROPERTY_LOCALNAME -> result.setLocalName(parser.getAttributeValue(i));
+                        case ATTR_PROPERTY_DISPLAYNAME -> result.setDisplayName(parser.getAttributeValue(i));
+                        case ATTR_PROPERTY_QUERYNAME -> result.setQueryName(parser.getAttributeValue(i));
+                        default -> {
+                            // Other attributes are ignored
+                        }
                     }
                 }
             }
@@ -2783,4 +2730,45 @@ public final class XMLConverter {
             return false;
         }
     };
+
+    /**
+     * Helper method to resolve property definition type from XML element name.
+     */
+    private static AbstractPropertyDefinition<?> resolvePropertyDefinitionType(QName name) {
+        if (name == null || name.getLocalPart() == null) {
+            return null;
+        }
+
+        return switch (name.getLocalPart()) {
+            case TAG_TYPE_PROP_DEF_STRING -> new PropertyStringDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_ID -> new PropertyIdDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_BOOLEAN -> new PropertyBooleanDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_INTEGER -> new PropertyIntegerDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_DATETIME -> new PropertyDateTimeDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_DECIMAL -> new PropertyDecimalDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_HTML -> new PropertyHtmlDefinitionImpl();
+            case TAG_TYPE_PROP_DEF_URI -> new PropertyUriDefinitionImpl();
+            default -> null;
+        };
+    }
+
+    /**
+     * Helper method to resolve type definition based on xsi:type attribute value.
+     */
+    private static AbstractTypeDefinition resolveTypeDefinition(String typeAttr) {
+        return switch (typeAttr) {
+            case String s when s.endsWith(ATTR_DOCUMENT_TYPE) -> new DocumentTypeDefinitionImpl();
+            case String s when s.endsWith(ATTR_FOLDER_TYPE) -> new FolderTypeDefinitionImpl();
+            case String s when s.endsWith(ATTR_RELATIONSHIP_TYPE) -> {
+                var r = new RelationshipTypeDefinitionImpl();
+                r.setAllowedSourceTypes(new ArrayList<String>());
+                r.setAllowedTargetTypes(new ArrayList<String>());
+                yield r;
+            }
+            case String s when s.endsWith(ATTR_POLICY_TYPE) -> new PolicyTypeDefinitionImpl();
+            case String s when s.endsWith(ATTR_ITEM_TYPE) -> new ItemTypeDefinitionImpl();
+            case String s when s.endsWith(ATTR_SECONDARY_TYPE) -> new SecondaryTypeDefinitionImpl();
+            case null, default -> null;
+        };
+    }
 }

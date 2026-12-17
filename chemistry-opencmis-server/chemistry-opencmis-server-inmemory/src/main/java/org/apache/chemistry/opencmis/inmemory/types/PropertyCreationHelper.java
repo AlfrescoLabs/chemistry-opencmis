@@ -570,26 +570,17 @@ public final class PropertyCreationHelper {
     }
 
     private static AbstractPropertyData<?> getEmptyValue(PropertyDefinition<?> propDef) {
-        AbstractPropertyData<?> emptyValue;
-        if (propDef.getPropertyType().equals(PropertyType.BOOLEAN)) {
-            emptyValue = new PropertyBooleanImpl(propDef.getId(), (Boolean) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.DATETIME)) {
-            emptyValue = new PropertyDateTimeImpl(propDef.getId(), (GregorianCalendar) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.DECIMAL)) {
-            emptyValue = new PropertyDecimalImpl(propDef.getId(), (BigDecimal) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.HTML)) {
-            emptyValue = new PropertyHtmlImpl(propDef.getId(), (String) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.ID)) {
-            emptyValue = new PropertyIdImpl(propDef.getId(), (String) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.INTEGER)) {
-            emptyValue = new PropertyIntegerImpl(propDef.getId(), (BigInteger) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.STRING)) {
-            emptyValue = new PropertyStringImpl(propDef.getId(), (String) null);
-        } else if (propDef.getPropertyType().equals(PropertyType.URI)) {
-            emptyValue = new PropertyUriImpl(propDef.getId(), (String) null);
-        } else {
-            throw new CmisRuntimeException("Unknown property type " + propDef.getPropertyType());
-        }
+        var emptyValue = switch (propDef.getPropertyType()) {
+            case BOOLEAN -> new PropertyBooleanImpl(propDef.getId(), (Boolean) null);
+            case DATETIME -> new PropertyDateTimeImpl(propDef.getId(), (GregorianCalendar) null);
+            case DECIMAL -> new PropertyDecimalImpl(propDef.getId(), (BigDecimal) null);
+            case HTML -> new PropertyHtmlImpl(propDef.getId(), (String) null);
+            case ID -> new PropertyIdImpl(propDef.getId(), (String) null);
+            case INTEGER -> new PropertyIntegerImpl(propDef.getId(), (BigInteger) null);
+            case STRING -> new PropertyStringImpl(propDef.getId(), (String) null);
+            case URI -> new PropertyUriImpl(propDef.getId(), (String) null);
+            default -> throw new CmisRuntimeException("Unknown property type " + propDef.getPropertyType());
+        };
         emptyValue.setDisplayName(propDef.getDisplayName());
         emptyValue.setQueryName(propDef.getQueryName());
         emptyValue.setLocalName(propDef.getLocalName());
@@ -597,43 +588,49 @@ public final class PropertyCreationHelper {
     }
 
     private static AbstractPropertyData<?> clonePropertyData(PropertyData<?> prop) {
-        AbstractPropertyData<?> ad = null;
-
-        if (prop instanceof PropertyBooleanImpl) {
-            PropertyBooleanImpl clone = new PropertyBooleanImpl();
-            clone.setValues(((PropertyBooleanImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyDateTimeImpl) {
-            PropertyDateTimeImpl clone = new PropertyDateTimeImpl();
-            clone.setValues(((PropertyDateTimeImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyDecimalImpl) {
-            PropertyDecimalImpl clone = new PropertyDecimalImpl();
-            clone.setValues(((PropertyDecimalImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyHtmlImpl) {
-            PropertyHtmlImpl clone = new PropertyHtmlImpl();
-            clone.setValues(((PropertyHtmlImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyIdImpl) {
-            PropertyIdImpl clone = new PropertyIdImpl();
-            clone.setValues(((PropertyIdImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyIntegerImpl) {
-            PropertyIntegerImpl clone = new PropertyIntegerImpl();
-            clone.setValues(((PropertyIntegerImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyStringImpl) {
-            PropertyStringImpl clone = new PropertyStringImpl();
-            clone.setValues(((PropertyStringImpl) prop).getValues());
-            ad = clone;
-        } else if (prop instanceof PropertyUriImpl) {
-            PropertyUriImpl clone = new PropertyUriImpl();
-            clone.setValues(((PropertyUriImpl) prop).getValues());
-            ad = clone;
-        } else {
-            throw new CmisRuntimeException("Unknown property type: " + prop.getClass());
-        }
+        AbstractPropertyData<?> ad = switch (prop) {
+            case PropertyBooleanImpl p -> {
+                PropertyBooleanImpl clone = new PropertyBooleanImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyDateTimeImpl p -> {
+                PropertyDateTimeImpl clone = new PropertyDateTimeImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyDecimalImpl p -> {
+                PropertyDecimalImpl clone = new PropertyDecimalImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyHtmlImpl p -> {
+                PropertyHtmlImpl clone = new PropertyHtmlImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyIdImpl p -> {
+                PropertyIdImpl clone = new PropertyIdImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyIntegerImpl p -> {
+                PropertyIntegerImpl clone = new PropertyIntegerImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyStringImpl p -> {
+                PropertyStringImpl clone = new PropertyStringImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            case PropertyUriImpl p -> {
+                PropertyUriImpl clone = new PropertyUriImpl();
+                clone.setValues(p.getValues());
+                yield clone;
+            }
+            default -> throw new CmisRuntimeException("Unknown property type: " + prop.getClass());
+        };
 
         ad.setDisplayName(prop.getDisplayName());
         ad.setId(prop.getId());

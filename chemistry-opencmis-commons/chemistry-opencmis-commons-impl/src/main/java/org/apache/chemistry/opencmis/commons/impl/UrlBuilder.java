@@ -199,9 +199,10 @@ public class UrlBuilder {
             return s;
         }
         // reuse the URI class which knows a lot about escaping
+        URI uri;
         try {
             // fake scheme so that a colon is not mistaken as a scheme
-            var uri = new URI("x", s, null);
+            uri = new URI("x", s, null);
         } catch (Exception e) {
             throw new IllegalArgumentException("Illegal characters in: " + s, e);
         }

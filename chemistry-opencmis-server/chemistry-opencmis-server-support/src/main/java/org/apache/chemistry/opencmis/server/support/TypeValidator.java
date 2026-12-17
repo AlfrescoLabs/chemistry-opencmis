@@ -68,16 +68,12 @@ public final class TypeValidator {
 
     @SuppressWarnings("unchecked")
     static <T> PropertyValidator<T> createPropertyValidator(PropertyDefinition<?> propDef) {
-        PropertyValidator<T> result = null;
-        if (propDef instanceof PropertyIntegerDefinition) {
-            result = (PropertyValidator<T>) new PropertyValidatorInteger();
-        } else if (propDef instanceof PropertyDecimalDefinition) {
-            result = (PropertyValidator<T>) new PropertyValidatorDecimal();
-        } else if (propDef instanceof PropertyStringDefinition) {
-            result = (PropertyValidator<T>) new PropertyValidatorString();
-        } else {
-            result = new PropertyValidator<T>();
-        }
+        PropertyValidator<T> result = switch (propDef) {
+            case PropertyIntegerDefinition p -> (PropertyValidator<T>) new PropertyValidatorInteger();
+            case PropertyDecimalDefinition p -> (PropertyValidator<T>) new PropertyValidatorDecimal();
+            case PropertyStringDefinition p -> (PropertyValidator<T>) new PropertyValidatorString();
+            default -> new PropertyValidator<T>();
+        };
         return result;
     }
 
@@ -468,85 +464,61 @@ public final class TypeValidator {
 
     private static boolean isSystemProperty(BaseTypeId baseTypeId, String propertyId, boolean cmis11) {
 
-        if (propertyId.equals(PropertyIds.NAME)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.OBJECT_ID)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.OBJECT_TYPE_ID)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.BASE_TYPE_ID)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.CREATED_BY)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.CREATION_DATE)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.LAST_MODIFIED_BY)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.LAST_MODIFICATION_DATE)) {
-            return true;
-        } else if (propertyId.equals(PropertyIds.CHANGE_TOKEN)) {
-            return true;
-        } else if (cmis11 && propertyId.equals(PropertyIds.DESCRIPTION)) {
-            return true;
-        } else if (cmis11 && propertyId.equals(PropertyIds.SECONDARY_OBJECT_TYPE_IDS)) {
+        // Check common properties for all base types
+        var isCommonProperty = switch (propertyId) {
+            case PropertyIds.NAME,
+                 PropertyIds.OBJECT_ID,
+                 PropertyIds.OBJECT_TYPE_ID,
+                 PropertyIds.BASE_TYPE_ID,
+                 PropertyIds.CREATED_BY,
+                 PropertyIds.CREATION_DATE,
+                 PropertyIds.LAST_MODIFIED_BY,
+                 PropertyIds.LAST_MODIFICATION_DATE,
+                 PropertyIds.CHANGE_TOKEN -> true;
+            case PropertyIds.DESCRIPTION,
+                 PropertyIds.SECONDARY_OBJECT_TYPE_IDS when cmis11 -> true;
+            default -> false;
+        };
+
+        if (isCommonProperty) {
             return true;
         }
 
         if (baseTypeId.equals(BaseTypeId.CMIS_DOCUMENT)) {
-            if (propertyId.equals(PropertyIds.IS_IMMUTABLE)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.IS_LATEST_VERSION)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.IS_MAJOR_VERSION)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.VERSION_SERIES_ID)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.IS_LATEST_MAJOR_VERSION)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.VERSION_LABEL)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.IS_VERSION_SERIES_CHECKED_OUT)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.VERSION_SERIES_CHECKED_OUT_BY)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.VERSION_SERIES_CHECKED_OUT_ID)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.CHECKIN_COMMENT)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.CONTENT_STREAM_LENGTH)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.CONTENT_STREAM_MIME_TYPE)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.CONTENT_STREAM_FILE_NAME)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.CONTENT_STREAM_ID)) {
-                return true;
-            }
-
-            return false;
-        } else if (baseTypeId.equals(BaseTypeId.CMIS_FOLDER)) {
-            if (propertyId.equals(PropertyIds.PARENT_ID)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.ALLOWED_CHILD_OBJECT_TYPE_IDS)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.PATH)) {
-                return true;
-            }
-
-            return false;
-        } else if (baseTypeId.equals(BaseTypeId.CMIS_POLICY)) {
-            if (propertyId.equals(PropertyIds.SOURCE_ID)) {
-                return true;
-            } else if (propertyId.equals(PropertyIds.TARGET_ID)) {
-                return true;
-            }
-            return false;
-        } else { // relationship
-            if (propertyId.equals(PropertyIds.POLICY_TEXT)) {
-                return true;
-            }
-
-            return false;
+            return switch (propertyId) {
+                case PropertyIds.IS_IMMUTABLE,
+                     PropertyIds.IS_LATEST_VERSION,
+                     PropertyIds.IS_MAJOR_VERSION,
+                     PropertyIds.VERSION_SERIES_ID,
+                     PropertyIds.IS_LATEST_MAJOR_VERSION,
+                     PropertyIds.VERSION_LABEL,
+                     PropertyIds.IS_VERSION_SERIES_CHECKED_OUT,
+                     PropertyIds.VERSION_SERIES_CHECKED_OUT_BY,
+                     PropertyIds.VERSION_SERIES_CHECKED_OUT_ID,
+                     PropertyIds.CHECKIN_COMMENT,
+                     PropertyIds.CONTENT_STREAM_LENGTH,
+                     PropertyIds.CONTENT_STREAM_MIME_TYPE,
+                     PropertyIds.CONTENT_STREAM_FILE_NAME,
+                     PropertyIds.CONTENT_STREAM_ID -> true;
+                default -> false;
+            };
         }
+
+        return switch (baseTypeId) {
+            case CMIS_FOLDER -> switch (propertyId) {
+                case PropertyIds.PARENT_ID,
+                     PropertyIds.ALLOWED_CHILD_OBJECT_TYPE_IDS,
+                     PropertyIds.PATH -> true;
+                default -> false;
+            }
+            case CMIS_POLICY -> switch (propertyId) {
+                case PropertyIds.SOURCE_ID,
+                     PropertyIds.TARGET_ID -> true;
+                default -> false;
+            };
+            default -> { // relationship
+                yield propertyId.equals(PropertyIds.POLICY_TEXT);
+            }
+        };
     }
 }

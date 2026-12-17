@@ -71,11 +71,10 @@ public class DocumentImpl extends AbstractFilableCmisObject implements Document 
     @Override
     public DocumentType getDocumentType() {
         ObjectType objectType = super.getType();
-        if (objectType instanceof DocumentType) {
-            return (DocumentType) objectType;
-        } else {
-            throw new ClassCastException("Object type is not a document type.");
-        }
+        return switch (objectType) {
+            case DocumentType dt -> dt;
+            default -> throw new ClassCastException("Object type is not a document type.");
+        };
     }
 
     @Override

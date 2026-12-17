@@ -446,7 +446,7 @@ public class QueryFrame extends JFrame {
                 if (values.size() > 1) {
                     Map<Integer, List<?>> mvrow = multivalue.get(rowIndex);
                     if (mvrow == null) {
-                        var mvrow = new HashMap<Integer, List<?>>();
+                        mvrow = new HashMap<Integer, List<?>>();
                         multivalue.put(rowIndex, mvrow);
                     }
                     mvrow.put(col, values);
@@ -461,7 +461,7 @@ public class QueryFrame extends JFrame {
 
             Map<Integer, Object> row = data.get(rowIndex);
             if (row == null) {
-                var row = new HashMap<Integer, Object>();
+                row = new HashMap<Integer, Object>();
                 data.put(rowIndex, row);
             }
 

@@ -123,7 +123,7 @@ public class CacheImpl implements Cache {
 
             final int cs = cacheSize;
 
-            objectMap = new LinkedHashMap<String, CacheItem<Map<String, CmisObject>>>(cacheHashTableCapacity,
+            this.objectMap = new LinkedHashMap<String, CacheItem<Map<String, CmisObject>>>(cacheHashTableCapacity,
                     HASHTABLE_LOAD_FACTOR) {
 
                 private static final long serialVersionUID = 1L;
@@ -139,7 +139,7 @@ public class CacheImpl implements Cache {
 
             final int ptis = pathToIdSize;
 
-            pathToIdMap = new LinkedHashMap<String, CacheItem<String>>(pathtoidHashTableCapacity, HASHTABLE_LOAD_FACTOR) {
+            this.pathToIdMap = new LinkedHashMap<String, CacheItem<String>>(pathtoidHashTableCapacity, HASHTABLE_LOAD_FACTOR) {
 
                 private static final long serialVersionUID = 1L;
 

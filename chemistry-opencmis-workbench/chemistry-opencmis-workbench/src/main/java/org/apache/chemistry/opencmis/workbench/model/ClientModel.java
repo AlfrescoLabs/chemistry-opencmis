@@ -216,7 +216,7 @@ public class ClientModel {
                 return selectedObject;
             }
 
-            List<CmisObject> children = new ArrayList<CmisObject>();
+            var children = new ArrayList<CmisObject>();
 
             int maxChildren = myClientSession.getMaxChildren();
             if (maxChildren != 0) {
@@ -305,7 +305,7 @@ public class ClientModel {
 
     public ObjectId createDocument(String name, String type, String filename, Map<String, Object> additionalProperties,
             VersioningState versioningState, boolean unfiled) throws FileNotFoundException {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
 
@@ -333,7 +333,7 @@ public class ClientModel {
 
     public synchronized ObjectId createDocument(String name, String type, Map<String, Object> additionalProperties,
             long length, long seed, VersioningState versioningState, boolean unfiled) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
 
@@ -352,7 +352,7 @@ public class ClientModel {
 
     public synchronized ObjectId createItem(String name, String type, Map<String, Object> additionalProperties,
             boolean unfiled) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
 
@@ -365,7 +365,7 @@ public class ClientModel {
     }
 
     public synchronized ObjectId createFolder(String name, String type, Map<String, Object> additionalProperties) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
 
@@ -378,7 +378,7 @@ public class ClientModel {
 
     public synchronized ObjectId createRelationship(String name, String type, String sourceId, String targetId,
             Map<String, Object> additionalProperties) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
         properties.put(PropertyIds.SOURCE_ID, sourceId);
@@ -393,7 +393,7 @@ public class ClientModel {
 
     public synchronized ObjectId createPolicy(String name, String type, String policyText,
             Map<String, Object> additionalProperties, boolean unfiled) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.NAME, name);
         properties.put(PropertyIds.OBJECT_TYPE_ID, type);
         if (policyText != null && policyText.length() > 0) {
@@ -411,7 +411,7 @@ public class ClientModel {
     public synchronized List<ObjectType> getTypesAsList(String rootTypeId, boolean creatableOnly) {
         Session session = getClientSession().getSession();
 
-        List<ObjectType> result = new ArrayList<ObjectType>();
+        var result = new ArrayList<ObjectType>();
 
         ObjectType rootType = null;
         try {

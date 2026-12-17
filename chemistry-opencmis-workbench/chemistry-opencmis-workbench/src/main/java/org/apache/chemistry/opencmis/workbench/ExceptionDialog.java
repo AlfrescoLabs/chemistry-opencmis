@@ -77,8 +77,17 @@ public class ExceptionDialog extends JDialog {
         exceptionText.append("<h2><font color=\"red\">" + exceptionName + "</font><br>");
         ClientHelper.encodeHtml(exceptionText, throwable.getMessage());
         exceptionText.append("</h2>");
+
+        // Add stack trace
+        exceptionText.append("<hr><br><b>Stack Trace:</b><br><pre>");
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        throwable.printStackTrace(pw);
+        ClientHelper.encodeHtml(exceptionText, sw.toString());
+        exceptionText.append("</pre>");
+
         if (throwable.getCause() != null) {
-            exceptionText.append("<h3><font color=\"red\">Cause: <em>" + throwable.getCause().getClass().getSimpleName()
+            exceptionText.append("<hr><br><h3><font color=\"red\">Cause: <em>" + throwable.getCause().getClass().getSimpleName()
                     + "</em></font><br>");
             ClientHelper.encodeHtml(exceptionText, throwable.getCause().getMessage());
             exceptionText.append("</h3>");

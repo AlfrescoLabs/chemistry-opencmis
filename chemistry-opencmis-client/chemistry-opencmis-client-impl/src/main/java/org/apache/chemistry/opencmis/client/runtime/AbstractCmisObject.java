@@ -131,12 +131,12 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             List<String> stids = (List<String>) objectData.getProperties().getProperties()
                     .get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS).getValues();
             if (isNotEmpty(stids)) {
-                var secondaryTypes = new ArrayList<SecondaryType>(stids.size());
+                this.secondaryTypes = new ArrayList<SecondaryType>(stids.size());
                 for (String stid : stids) {
                     if (stid != null) {
                         ObjectType type = session.getTypeDefinition(stid);
                         if (type instanceof SecondaryType) {
-                            secondaryTypes.add((SecondaryType) type);
+                            this.secondaryTypes.add((SecondaryType) type);
                         }
                     }
                 }
@@ -159,9 +159,9 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
 
         // handle renditions
         if (objectData.getRenditions() != null && !objectData.getRenditions().isEmpty()) {
-            var renditions = new ArrayList<Rendition>(objectData.getRenditions().size());
+            this.renditions = new ArrayList<Rendition>(objectData.getRenditions().size());
             for (RenditionData rd : objectData.getRenditions()) {
-                renditions.add(of.convertRendition(getId(), rd));
+                this.renditions.add(of.convertRendition(getId(), rd));
             }
         } else {
             renditions = null;
@@ -217,11 +217,11 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
 
         // handle relationships
         if (objectData.getRelationships() != null && !objectData.getRelationships().isEmpty()) {
-            var relationships = new ArrayList<Relationship>(objectData.getRelationships().size());
+            this.relationships = new ArrayList<Relationship>(objectData.getRelationships().size());
             for (ObjectData rod : objectData.getRelationships()) {
                 CmisObject relationship = of.convertObject(rod, this.creationContext);
                 if (relationship instanceof Relationship) {
-                    relationships.add((Relationship) relationship);
+                    this.relationships.add((Relationship) relationship);
                 }
             }
         } else {
@@ -631,7 +631,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
         readLock();
         try {
             if (objectType.getPropertyDefinitions().containsKey(id)) {
-                var result = new ArrayList<ObjectType>();
+                result = new ArrayList<ObjectType>();
                 result.add(objectType);
             }
 
@@ -640,7 +640,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
                     if (secondaryType.getPropertyDefinitions() != null
                             && secondaryType.getPropertyDefinitions().containsKey(id)) {
                         if (result == null) {
-                            var result = new ArrayList<ObjectType>();
+                            result = new ArrayList<ObjectType>();
                         }
                         result.add(secondaryType);
                     }
@@ -831,12 +831,12 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
         writeLock();
         try {
             if (policies == null) {
-                var policies = new ArrayList<Policy>(policyIds.size());
+                this.policies = new ArrayList<Policy>(policyIds.size());
                 for (String pid : policyIds) {
                     try {
                         CmisObject policy = session.getObject(pid);
                         if (policy instanceof Policy) {
-                            policies.add((Policy) policy);
+                            this.policies.add((Policy) policy);
                         }
                     } catch (CmisObjectNotFoundException nfe) {
                         // ignore

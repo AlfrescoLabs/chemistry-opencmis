@@ -236,11 +236,11 @@ public abstract class AbstractTypeDefinition extends AbstractExtensionData imple
 
     public void setPropertyDefinitions(Map<String, PropertyDefinition<?>> newPropertyDefinitions) {
         if (newPropertyDefinitions == null) {
-            var propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>();
+            this.propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>();
         } else if (newPropertyDefinitions instanceof LinkedHashMap) {
             propertyDefinitions = (LinkedHashMap<String, PropertyDefinition<?>>) newPropertyDefinitions;
         } else {
-            var propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>(newPropertyDefinitions);
+            this.propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>(newPropertyDefinitions);
         }
     }
 
@@ -264,7 +264,7 @@ public abstract class AbstractTypeDefinition extends AbstractExtensionData imple
 
     @Override
     public void removeAllPropertyDefinitions() {
-        var propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>();
+        this.propertyDefinitions = new LinkedHashMap<String, PropertyDefinition<?>>();
     }
 
     @Override

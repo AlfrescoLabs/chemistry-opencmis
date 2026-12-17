@@ -1667,7 +1667,7 @@ public final class JSONConverter {
             case PropertyUriDefinition ignored -> {
                 // nothing to do
             }
-            default -> assert false;
+            default -> throw new AssertionError("Unsupported property definition type");
         }
 
         // default value

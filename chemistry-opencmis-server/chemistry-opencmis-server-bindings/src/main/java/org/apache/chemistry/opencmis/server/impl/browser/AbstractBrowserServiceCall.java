@@ -215,6 +215,7 @@ public abstract class AbstractBrowserServiceCall extends AbstractServiceCall {
             transactionCookie.setMaxAge(expiry);
             transactionCookie.setPath(request.getContextPath() + request.getServletPath() + "/" + repositoryId);
             transactionCookie.setSecure(request.isSecure());
+            transactionCookie.setHttpOnly(true);
 
             response.addCookie(transactionCookie);
         }

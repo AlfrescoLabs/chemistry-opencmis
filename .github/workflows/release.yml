@@ -30,12 +30,14 @@ jobs:
 
       - name: Extract version from tag or input
         id: version
+        env:
+          MANUAL_VERSION: ${{ github.event.inputs.version }}
+          GIT_REF: ${{ github.ref }}
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            TAG="${{ github.ref }}"
-            VERSION="${TAG#refs/tags/release/workbench-}"
+          if [[ "$GIT_REF" == refs/tags/* ]]; then
+            VERSION="${GIT_REF#refs/tags/release/workbench-}"
           else
-            VERSION="${{ github.event.inputs.version }}"
+            VERSION="$MANUAL_VERSION"
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Release version: $VERSION"

@@ -92,10 +92,12 @@ jobs:
 
             ## Artifacts
             - **JAR**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}.jar
+            - **Sources JAR**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-sources.jar
             - **ZIP Bundle**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-full.zip
             - **Mac App**: CMIS Workbench ${{ steps.version.outputs.version }}.app.zip
           files: |
             chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}.jar
+            chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-sources.jar
             chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-full.zip
             chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/CMIS Workbench ${{ steps.version.outputs.version }}.app.zip
           draft: false

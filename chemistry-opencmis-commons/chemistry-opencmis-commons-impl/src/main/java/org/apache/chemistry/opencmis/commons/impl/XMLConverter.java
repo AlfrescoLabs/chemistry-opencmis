@@ -2136,7 +2136,7 @@ public final class XMLConverter {
                     } catch (CmisInvalidArgumentException e) {
                         // a few repositories send invalid values here
                         if (LOG.isWarnEnabled()) {
-                            LOG.warn("Found invalid choice value for choice entry \"{}\"!", target.getDisplayName(), e);
+                            LOG.warn("Found invalid choice value for choice entry \"{}\"!", StringEscapeUtils.escapeJava(target.getDisplayName()), e);
                         }
                     }
                     return true;

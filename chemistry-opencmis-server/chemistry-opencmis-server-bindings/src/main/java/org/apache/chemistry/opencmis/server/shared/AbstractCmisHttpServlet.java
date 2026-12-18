@@ -36,6 +36,7 @@ import org.apache.chemistry.opencmis.commons.server.CmisServiceFactory;
 import org.apache.chemistry.opencmis.server.impl.CallContextImpl;
 import org.apache.chemistry.opencmis.server.impl.CmisRepositoryContextListener;
 import org.apache.chemistry.opencmis.server.impl.browser.BrowserCallContextImpl;
+import org.apache.commons.text.StringEscapeUtils;
 
 public abstract class AbstractCmisHttpServlet extends HttpServlet {
 
@@ -189,6 +190,6 @@ public abstract class AbstractCmisHttpServlet extends HttpServlet {
         }
         sb.append(')');
 
-        return sb.toString();
+        return StringEscapeUtils.escapeJava(sb.toString());
     }
 }

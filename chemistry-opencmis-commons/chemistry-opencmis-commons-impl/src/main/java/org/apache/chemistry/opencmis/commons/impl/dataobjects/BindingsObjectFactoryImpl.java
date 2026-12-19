@@ -87,58 +87,36 @@ public class BindingsObjectFactoryImpl implements BindingsObjectFactory, Seriali
     @Override
     @SuppressWarnings("unchecked")
     public <T> MutablePropertyData<T> createPropertyData(PropertyDefinition<T> pd, Object value) {
-        String id = pd.getId();
-        boolean single = pd.getCardinality() == Cardinality.SINGLE;
-        if (pd instanceof PropertyBooleanDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyBooleanData(id, (Boolean) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyBooleanData(id, (List<Boolean>) value);
-            }
-        } else if (pd instanceof PropertyDateTimeDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyDateTimeData(id, (GregorianCalendar) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyDateTimeData(id, (List<GregorianCalendar>) value);
-            }
-        } else if (pd instanceof PropertyDecimalDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyDecimalData(id, (BigDecimal) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyDecimalData(id, (List<BigDecimal>) value);
-            }
-        } else if (pd instanceof PropertyHtmlDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyHtmlData(id, (String) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyHtmlData(id, (List<String>) value);
-            }
-        } else if (pd instanceof PropertyIdDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyIdData(id, (String) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyIdData(id, (List<String>) value);
-            }
-        } else if (pd instanceof PropertyIntegerDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyIntegerData(id, (BigInteger) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyIntegerData(id, (List<BigInteger>) value);
-            }
-        } else if (pd instanceof PropertyStringDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyStringData(id, (String) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyStringData(id, (List<String>) value);
-            }
-        } else if (pd instanceof PropertyUriDefinition) {
-            if (single) {
-                return (MutablePropertyData<T>) createPropertyUriData(id, (String) value);
-            } else {
-                return (MutablePropertyData<T>) createPropertyUriData(id, (List<String>) value);
-            }
-        }
-        throw new CmisRuntimeException("Unknown property definition: " + pd);
+        var id = pd.getId();
+        var single = pd.getCardinality() == Cardinality.SINGLE;
+
+        return switch (pd) {
+            case PropertyBooleanDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyBooleanData(id, (Boolean) value)
+                    : (MutablePropertyData<T>) createPropertyBooleanData(id, (List<Boolean>) value);
+            case PropertyDateTimeDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyDateTimeData(id, (GregorianCalendar) value)
+                    : (MutablePropertyData<T>) createPropertyDateTimeData(id, (List<GregorianCalendar>) value);
+            case PropertyDecimalDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyDecimalData(id, (BigDecimal) value)
+                    : (MutablePropertyData<T>) createPropertyDecimalData(id, (List<BigDecimal>) value);
+            case PropertyHtmlDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyHtmlData(id, (String) value)
+                    : (MutablePropertyData<T>) createPropertyHtmlData(id, (List<String>) value);
+            case PropertyIdDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyIdData(id, (String) value)
+                    : (MutablePropertyData<T>) createPropertyIdData(id, (List<String>) value);
+            case PropertyIntegerDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyIntegerData(id, (BigInteger) value)
+                    : (MutablePropertyData<T>) createPropertyIntegerData(id, (List<BigInteger>) value);
+            case PropertyStringDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyStringData(id, (String) value)
+                    : (MutablePropertyData<T>) createPropertyStringData(id, (List<String>) value);
+            case PropertyUriDefinition ignored -> single
+                    ? (MutablePropertyData<T>) createPropertyUriData(id, (String) value)
+                    : (MutablePropertyData<T>) createPropertyUriData(id, (List<String>) value);
+            default -> throw new CmisRuntimeException("Unknown property definition: " + pd);
+        };
     }
 
     @Override

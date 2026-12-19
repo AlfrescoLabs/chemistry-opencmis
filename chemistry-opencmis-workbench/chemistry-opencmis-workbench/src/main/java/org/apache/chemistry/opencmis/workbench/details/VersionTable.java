@@ -62,38 +62,41 @@ public class VersionTable extends AbstractDetailsTable {
             lock.writeLock().unlock();
         }
 
-        if (getObject() instanceof Document) {
-            final Document doc = (Document) getObject();
+        switch (getObject()) {
+            case Document doc -> {
+                boolean fetchVersions = (getObject().getAllowableActions() == null)
+                        || (getObject().getAllowableActions().getAllowableActions() == null)
+                        || doc.hasAllowableAction(Action.CAN_GET_ALL_VERSIONS);
 
-            boolean fetchVersions = (getObject().getAllowableActions() == null)
-                    || (getObject().getAllowableActions().getAllowableActions() == null)
-                    || doc.hasAllowableAction(Action.CAN_GET_ALL_VERSIONS);
-
-            if (fetchVersions) {
-                SwingUtilities.invokeLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                            List<Document> newVersions = doc.getAllVersions(getClientModel().getClientSession()
-                                    .getVersionOperationContext());
-
-                            lock.writeLock().lock();
+                if (fetchVersions) {
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
                             try {
-                                versions = newVersions;
+                                setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                                List<Document> newVersions = doc.getAllVersions(getClientModel().getClientSession()
+                                        .getVersionOperationContext());
+
+                                lock.writeLock().lock();
+                                try {
+                                    versions = newVersions;
+                                } finally {
+                                    lock.writeLock().unlock();
+                                }
+                            } catch (Exception ex) {
+                                if (!(ex instanceof CmisNotSupportedException)) {
+                                    ClientHelper.showError(null, ex);
+                                }
                             } finally {
-                                lock.writeLock().unlock();
+                                setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
                             }
-                        } catch (Exception ex) {
-                            if (!(ex instanceof CmisNotSupportedException)) {
-                                ClientHelper.showError(null, ex);
-                            }
-                        } finally {
-                            setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+                            ((DetailsTableModel) getModel()).fireTableDataChanged();
                         }
-                        ((DetailsTableModel) getModel()).fireTableDataChanged();
-                    }
-                });
+                    });
+                }
+            }
+            default -> {
+                // not a Document, do nothing
             }
         }
 
@@ -136,16 +139,17 @@ public class VersionTable extends AbstractDetailsTable {
 
     @Override
     public int getDetailRowCount() {
-        if (!(getObject() instanceof Document)) {
-            return 0;
-        }
-
-        lock.readLock().lock();
-        try {
-            return versions.size();
-        } finally {
-            lock.readLock().unlock();
-        }
+        return switch (getObject()) {
+            case Document d -> {
+                lock.readLock().lock();
+                try {
+                    yield versions.size();
+                } finally {
+                    lock.readLock().unlock();
+                }
+            }
+            default -> 0;
+        };
     }
 
     @Override

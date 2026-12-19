@@ -106,29 +106,33 @@ public class TypeDefinitionInfoPanel extends InfoPanel {
                 typeMutabilityField.setText("");
             }
 
-            if (type instanceof DocumentTypeDefinition) {
-                DocumentTypeDefinition docType = (DocumentTypeDefinition) type;
-                versionableLabel.setVisible(true);
-                versionableLabel.setValue(is(docType.isVersionable()));
-                contentStreamAllowedField.setVisible(true);
-                contentStreamAllowedField.setText(docType.getContentStreamAllowed() == null ? "???" : docType
-                        .getContentStreamAllowed().value());
-            } else {
-                versionableLabel.setVisible(false);
-                contentStreamAllowedField.setVisible(false);
+            switch (type) {
+                case DocumentTypeDefinition docType -> {
+                    versionableLabel.setVisible(true);
+                    versionableLabel.setValue(is(docType.isVersionable()));
+                    contentStreamAllowedField.setVisible(true);
+                    contentStreamAllowedField.setText(docType.getContentStreamAllowed() == null ? "???" : docType
+                            .getContentStreamAllowed().value());
+                }
+                default -> {
+                    versionableLabel.setVisible(false);
+                    contentStreamAllowedField.setVisible(false);
+                }
             }
 
-            if (type instanceof RelationshipTypeDefinition) {
-                RelationshipTypeDefinition relationshipType = (RelationshipTypeDefinition) type;
-                allowedSourceTypesField.setVisible(true);
-                allowedSourceTypesField.setText(relationshipType.getAllowedSourceTypeIds() == null ? "???"
-                        : relationshipType.getAllowedSourceTypeIds().toString());
-                allowedTargetTypesField.setVisible(true);
-                allowedTargetTypesField.setText(relationshipType.getAllowedTargetTypeIds() == null ? "???"
-                        : relationshipType.getAllowedTargetTypeIds().toString());
-            } else {
-                allowedSourceTypesField.setVisible(false);
-                allowedTargetTypesField.setVisible(false);
+            switch (type) {
+                case RelationshipTypeDefinition relationshipType -> {
+                    allowedSourceTypesField.setVisible(true);
+                    allowedSourceTypesField.setText(relationshipType.getAllowedSourceTypeIds() == null ? "???"
+                            : relationshipType.getAllowedSourceTypeIds().toString());
+                    allowedTargetTypesField.setVisible(true);
+                    allowedTargetTypesField.setText(relationshipType.getAllowedTargetTypeIds() == null ? "???"
+                            : relationshipType.getAllowedTargetTypeIds().toString());
+                }
+                default -> {
+                    allowedSourceTypesField.setVisible(false);
+                    allowedTargetTypesField.setVisible(false);
+                }
             }
 
             extensionsTree.setData(type.getExtensions());

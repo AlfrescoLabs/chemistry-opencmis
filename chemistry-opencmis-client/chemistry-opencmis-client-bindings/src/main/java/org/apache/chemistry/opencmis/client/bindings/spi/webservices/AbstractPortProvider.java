@@ -378,27 +378,18 @@ public abstract class AbstractPortProvider {
                 authProvider.putResponseHeaders(url, statusCode == null ? -1 : statusCode, headers);
             }
 
-            CmisWebSerivcesService service = null;
-
-            if (portObject instanceof RepositoryServicePort) {
-                service = CmisWebSerivcesService.REPOSITORY_SERVICE;
-            } else if (portObject instanceof NavigationServicePort) {
-                service = CmisWebSerivcesService.NAVIGATION_SERVICE;
-            } else if (portObject instanceof ObjectServicePort) {
-                service = CmisWebSerivcesService.OBJECT_SERVICE;
-            } else if (portObject instanceof VersioningServicePort) {
-                service = CmisWebSerivcesService.VERSIONING_SERVICE;
-            } else if (portObject instanceof DiscoveryServicePort) {
-                service = CmisWebSerivcesService.DISCOVERY_SERVICE;
-            } else if (portObject instanceof MultiFilingServicePort) {
-                service = CmisWebSerivcesService.MULTIFILING_SERVICE;
-            } else if (portObject instanceof RelationshipServicePort) {
-                service = CmisWebSerivcesService.RELATIONSHIP_SERVICE;
-            } else if (portObject instanceof PolicyServicePort) {
-                service = CmisWebSerivcesService.POLICY_SERVICE;
-            } else if (portObject instanceof ACLServicePort) {
-                service = CmisWebSerivcesService.ACL_SERVICE;
-            }
+            CmisWebSerivcesService service = switch (portObject) {
+                case RepositoryServicePort p -> CmisWebSerivcesService.REPOSITORY_SERVICE;
+                case NavigationServicePort p -> CmisWebSerivcesService.NAVIGATION_SERVICE;
+                case ObjectServicePort p -> CmisWebSerivcesService.OBJECT_SERVICE;
+                case VersioningServicePort p -> CmisWebSerivcesService.VERSIONING_SERVICE;
+                case DiscoveryServicePort p -> CmisWebSerivcesService.DISCOVERY_SERVICE;
+                case MultiFilingServicePort p -> CmisWebSerivcesService.MULTIFILING_SERVICE;
+                case RelationshipServicePort p -> CmisWebSerivcesService.RELATIONSHIP_SERVICE;
+                case PolicyServicePort p -> CmisWebSerivcesService.POLICY_SERVICE;
+                case ACLServicePort p -> CmisWebSerivcesService.ACL_SERVICE;
+                case null, default -> null;
+            };
 
             if (service == null) {
                 return;
@@ -519,21 +510,15 @@ public abstract class AbstractPortProvider {
             throw ce;
         } catch (HTTPException he) {
             String message = "Cannot connect to Web Services [" + service.getServiceName() + "]: " + he.getMessage();
-            if (he.getStatusCode() == 401) {
-                throw new CmisUnauthorizedException(message, he);
-            } else if (he.getStatusCode() == 404) {
-                throw new CmisObjectNotFoundException(message, he);
-            } else if (he.getStatusCode() == 407) {
-                throw new CmisProxyAuthenticationException(message, he);
-            } else if (he.getStatusCode() == 429) {
-                throw new CmisTooManyRequestsException(message, he);
-            } else if (he.getStatusCode() == 301 || he.getStatusCode() == 302 || he.getStatusCode() == 303
-                    || he.getStatusCode() == 307) {
-                throw new CmisConnectionException("Redirects are not supported (HTTP status code " + he.getStatusCode()
+            throw switch (he.getStatusCode()) {
+                case 401 -> new CmisUnauthorizedException(message, he);
+                case 404 -> new CmisObjectNotFoundException(message, he);
+                case 407 -> new CmisProxyAuthenticationException(message, he);
+                case 429 -> new CmisTooManyRequestsException(message, he);
+                case 301, 302, 303, 307 -> new CmisConnectionException("Redirects are not supported (HTTP status code " + he.getStatusCode()
                         + "): " + message, he);
-            } else {
-                throw new CmisConnectionException(message, he);
-            }
+                default -> new CmisConnectionException(message, he);
+            };
         } catch (InvocationTargetException ite) {
             String message = "Cannot initalize Web Services service object [" + service.getServiceName() + "]: "
                     + ite.getCause().getMessage();

@@ -321,7 +321,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(this.maxNumItems), BigInteger.valueOf(skipCount), null);
 
                 // convert objects
-                List<Document> page = new ArrayList<Document>();
+                var page = new ArrayList<Document>();
                 if (checkedOutDocs.getObjects() != null) {
                     for (ObjectData objectData : checkedOutDocs.getObjects()) {
                         CmisObject doc = of.convertObject(objectData, ctxt);
@@ -400,7 +400,7 @@ public class SessionImpl implements Session {
                         ctxt.isIncludeAcls(), BigInteger.valueOf(this.maxNumItems), null);
 
                 // convert type definitions
-                List<ChangeEvent> page = new ArrayList<ChangeEvent>();
+                var page = new ArrayList<ChangeEvent>();
                 for (ObjectData objectData : objectList.getObjects()) {
                     page.add(of.convertChangeEvent(objectData));
                 }
@@ -627,15 +627,13 @@ public class SessionImpl implements Session {
 
         // first attempt: if we got a Document object, try getting the version
         // series ID from it
-        if (objectId instanceof Document) {
-            Document sourceDoc = (Document) objectId;
-
-            if (!sourceDoc.isVersionable()) {
+        if (objectId instanceof Document doc) {
+            if (!doc.isVersionable()) {
                 // if it is not versionable, a getObject() is sufficient
-                return (Document) getObject(sourceDoc, context);
+                return (Document) getObject(doc, context);
             }
 
-            versionSeriesId = sourceDoc.getVersionSeriesId();
+            versionSeriesId = doc.getVersionSeriesId();
         }
 
         // second attempt: if we have a Document object in the cache, retrieve
@@ -643,15 +641,13 @@ public class SessionImpl implements Session {
         if (versionSeriesId == null) {
             if (context.isCacheEnabled()) {
                 CmisObject sourceObj = cache.getById(objectId.getId(), context.getCacheKey());
-                if (sourceObj instanceof Document) {
-                    Document sourceDoc = (Document) sourceObj;
-
-                    if (!sourceDoc.isVersionable()) {
+                if (sourceObj instanceof Document doc) {
+                    if (!doc.isVersionable()) {
                         // if it is not versionable, a getObject() is sufficient
-                        return (Document) getObject(sourceDoc, context);
+                        return (Document) getObject(doc, context);
                     }
 
-                    versionSeriesId = sourceDoc.getVersionSeriesId();
+                    versionSeriesId = doc.getVersionSeriesId();
                 }
             }
         }
@@ -676,14 +672,14 @@ public class SessionImpl implements Session {
 
                     PropertyData<?> objectTypeIdProp = sourceObjectData.getProperties().getProperties()
                             .get(PropertyIds.OBJECT_TYPE_ID);
-                    if (objectTypeIdProp != null && objectTypeIdProp.getFirstValue() instanceof String) {
-                        objectTypeId = (String) objectTypeIdProp.getFirstValue();
+                    if (objectTypeIdProp != null && objectTypeIdProp.getFirstValue() instanceof String objTypeIdStr) {
+                        objectTypeId = objTypeIdStr;
                     }
 
                     PropertyData<?> verionsSeriesIdProp = sourceObjectData.getProperties().getProperties()
                             .get(PropertyIds.VERSION_SERIES_ID);
-                    if (verionsSeriesIdProp != null && verionsSeriesIdProp.getFirstValue() instanceof String) {
-                        versionSeriesId = (String) verionsSeriesIdProp.getFirstValue();
+                    if (verionsSeriesIdProp != null && verionsSeriesIdProp.getFirstValue() instanceof String verSeriesIdStr) {
+                        versionSeriesId = verSeriesIdStr;
                     }
                 }
 
@@ -691,7 +687,7 @@ public class SessionImpl implements Session {
                 if (versionSeriesId == null) {
 
                     ObjectType type = getTypeDefinition(objectTypeId);
-                    if (type instanceof DocumentType && Boolean.FALSE.equals(((DocumentType) type).isVersionable())) {
+                    if (type instanceof DocumentType docType && Boolean.FALSE.equals(docType.isVersionable())) {
                         // if the document is not versionable, we don't need a
                         // version series ID
                         return (Document) getObject(objectId, context);
@@ -820,7 +816,7 @@ public class SessionImpl implements Session {
                                 BigInteger.valueOf(skipCount), null);
 
                         // convert type definitions
-                        List<ObjectType> page = new ArrayList<ObjectType>(tdl.getList().size());
+                        var page = new ArrayList<ObjectType>(tdl.getList().size());
                         for (TypeDefinition typeDefinition : tdl.getList()) {
                             page.add(convertTypeDefinition(typeDefinition));
                         }
@@ -866,7 +862,7 @@ public class SessionImpl implements Session {
      * <code>Container</code>.
      */
     private List<Tree<ObjectType>> convertTypeDescendants(List<TypeDefinitionContainer> descendantsList) {
-        List<Tree<ObjectType>> result = new ArrayList<Tree<ObjectType>>();
+        var result = new ArrayList<Tree<ObjectType>>();
 
         for (TypeDefinitionContainer container : descendantsList) {
             ObjectType objectType = convertTypeDefinition(container.getTypeDefinition());
@@ -909,7 +905,7 @@ public class SessionImpl implements Session {
 
                 final int maxEntries = cacheSize;
 
-                objectTypeCache = new LinkedHashMap<String, ObjectType>(maxEntries + 1, 0.70f, true) {
+                objectTypeCache = new LinkedHashMap<>(maxEntries + 1, 0.70f, true) {
                     private static final long serialVersionUID = 1L;
 
                     @Override
@@ -1003,7 +999,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert query results
-                List<QueryResult> page = new ArrayList<QueryResult>();
+                var page = new ArrayList<QueryResult>();
                 if (resultList.getObjects() != null) {
                     for (ObjectData objectData : resultList.getObjects()) {
                         if (objectData == null) {
@@ -1070,7 +1066,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert query results
-                List<CmisObject> page = new ArrayList<CmisObject>();
+                var page = new ArrayList<CmisObject>();
                 if (resultList.getObjects() != null) {
                     for (ObjectData objectData : resultList.getObjects()) {
                         if (objectData == null) {
@@ -1178,9 +1174,9 @@ public class SessionImpl implements Session {
         // get the type of the source document
         ObjectType type = null;
         List<SecondaryType> secondaryTypes = null;
-        if (source instanceof CmisObject) {
-            type = ((CmisObject) source).getType();
-            secondaryTypes = ((CmisObject) source).getSecondaryTypes();
+        if (source instanceof CmisObject cmisObj) {
+            type = cmisObj.getType();
+            secondaryTypes = cmisObj.getSecondaryTypes();
         } else {
             CmisObject sourceObj = getObject(source);
             type = sourceObj.getType();
@@ -1228,7 +1224,7 @@ public class SessionImpl implements Session {
 
     @Override
     public ObjectId createPath(ObjectId startFolderId, String newPath, String typeId) {
-        Map<String, Object> properties = new HashMap<String, Object>();
+        var properties = new HashMap<String, Object>();
         properties.put(PropertyIds.OBJECT_TYPE_ID, typeId);
 
         return createPath(startFolderId, newPath, properties, null, null, null);
@@ -1267,8 +1263,7 @@ public class SessionImpl implements Session {
 
         // check start folder
         if (startFolderId != null && startFolderId.getId() != null) {
-            if (startFolderId instanceof Folder) {
-                Folder startFolder = (Folder) startFolderId;
+            if (startFolderId instanceof Folder startFolder) {
                 if (!startFolder.isRootFolder()) {
                     nextPath.append(startFolder.getPath());
                     lastFolderId = startFolder;
@@ -1348,7 +1343,7 @@ public class SessionImpl implements Session {
     }
 
     private Map<String, ?> buildCreatePathProperties(Map<String, ?> properties, String name) {
-        Map<String, Object> newProperties = new HashMap<String, Object>(properties);
+        var newProperties = new HashMap<String, Object>(properties);
         newProperties.put(PropertyIds.NAME, name);
 
         return newProperties;
@@ -1461,7 +1456,7 @@ public class SessionImpl implements Session {
                         BigInteger.valueOf(skipCount), null);
 
                 // convert relationship objects
-                List<Relationship> page = new ArrayList<Relationship>();
+                var page = new ArrayList<Relationship>();
                 if (relList.getObjects() != null) {
                     for (ObjectData rod : relList.getObjects()) {
                         CmisObject relationship = getObject(rod.getId(), ctxt);
@@ -1486,7 +1481,7 @@ public class SessionImpl implements Session {
         checkProperties(properties);
 
         ObjectType objectType = null;
-        Map<String, SecondaryType> secondaryTypes = new HashMap<String, SecondaryType>();
+        Map<String, SecondaryType> secondaryTypes = new HashMap<>();
 
         // gather secondary types
         if (addSecondaryTypeIds != null) {
@@ -1503,7 +1498,7 @@ public class SessionImpl implements Session {
         }
 
         // gather IDs and change tokens
-        List<BulkUpdateObjectIdAndChangeToken> objectIdsAndChangeTokens = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
+        var objectIdsAndChangeTokens = new ArrayList<BulkUpdateObjectIdAndChangeToken>();
         for (CmisObject object : objects) {
             if (object == null) {
                 continue;

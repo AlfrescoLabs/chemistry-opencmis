@@ -73,8 +73,8 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
     @Override
     public FolderType getFolderType() {
         ObjectType objectType = super.getType();
-        if (objectType instanceof FolderType) {
-            return (FolderType) objectType;
+        if (objectType instanceof FolderType folderType) {
+            return folderType;
         } else {
             throw new ClassCastException("Object type is not a folder type.");
         }
@@ -196,7 +196,7 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
 
     @Override
     public List<ObjectType> getAllowedChildObjectTypes() {
-        List<ObjectType> result = new ArrayList<ObjectType>();
+        var result = new ArrayList<ObjectType>();
 
         readLock();
         try {
@@ -241,7 +241,7 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
                         BigInteger.valueOf(this.maxNumItems), BigInteger.valueOf(skipCount), null);
 
                 // convert objects
-                List<Document> page = new ArrayList<Document>();
+                var page = new ArrayList<Document>();
                 if (checkedOutDocs.getObjects() != null) {
                     for (ObjectData objectData : checkedOutDocs.getObjects()) {
                         CmisObject doc = objectFactory.convertObject(objectData, ctxt);
@@ -286,7 +286,7 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
                         BigInteger.valueOf(this.maxNumItems), BigInteger.valueOf(skipCount), null);
 
                 // convert objects
-                List<CmisObject> page = new ArrayList<CmisObject>();
+                var page = new ArrayList<CmisObject>();
                 List<ObjectInFolderData> childObjects = children.getObjects();
                 if (childObjects != null) {
                     for (ObjectInFolderData objectData : childObjects) {
@@ -352,7 +352,7 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
 
         ObjectFactory of = getSession().getObjectFactory();
 
-        List<Tree<FileableCmisObject>> result = new ArrayList<Tree<FileableCmisObject>>();
+        var result = new ArrayList<Tree<FileableCmisObject>>();
         for (ObjectInFolderContainer oifc : bindingContainerList) {
             if (oifc.getObject() == null || oifc.getObject().getObject() == null) {
                 // shouldn't happen ...
@@ -418,8 +418,8 @@ public class FolderImpl extends AbstractFilableCmisObject implements Folder {
                 if (objectData.getProperties() != null && objectData.getProperties().getProperties() != null) {
                     PropertyData<?> pathProperty = objectData.getProperties().getProperties().get(PropertyIds.PATH);
 
-                    if (pathProperty instanceof PropertyString) {
-                        path = ((PropertyString) pathProperty).getFirstValue();
+                    if (pathProperty instanceof PropertyString propStr) {
+                        path = propStr.getFirstValue();
                     }
                 }
             }

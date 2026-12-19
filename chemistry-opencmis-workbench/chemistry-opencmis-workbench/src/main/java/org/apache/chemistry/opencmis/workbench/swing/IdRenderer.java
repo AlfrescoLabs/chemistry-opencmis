@@ -44,16 +44,16 @@ public class IdRenderer extends DefaultTableCellRenderer {
 
     @Override
     public void setValue(Object value) {
-        String text = "";
-        if (value instanceof ObjectId) {
-            if (((ObjectId) value).getId() != null) {
+        String text = switch (value) {
+            case ObjectId id when id.getId() != null -> {
                 StringBuilder sb = new StringBuilder(128);
                 sb.append("<html><u>");
-                ClientHelper.encodeHtml(sb, ((ObjectId) value).getId());
+                ClientHelper.encodeHtml(sb, id.getId());
                 sb.append("</u></html>");
-                text = sb.toString();
+                yield sb.toString();
             }
-        }
+            default -> "";
+        };
 
         setText(text);
     }

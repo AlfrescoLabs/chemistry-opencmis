@@ -93,7 +93,7 @@ public final class ClientHelper {
     private static final Logger LOG = LoggerFactory.getLogger(ClientHelper.class);
 
     private static final ImageIcon CMIS_ICON = getIcon("icon256.png");
-    private static final List<BufferedImage> CMIS_ICON_LIST = new ArrayList<BufferedImage>();
+    private static final List<BufferedImage> CMIS_ICON_LIST = new ArrayList<>();
 
     static {
         try {
@@ -115,9 +115,7 @@ public final class ClientHelper {
         if (LOG.isErrorEnabled()) {
             LOG.error(t.getClass().getSimpleName() + ": " + t.getMessage(), t);
 
-            if (t instanceof CmisBaseException) {
-                CmisBaseException cex = (CmisBaseException) t;
-
+            if (t instanceof CmisBaseException cex) {
                 if (cex.getCode() != null) {
                     LOG.error("Error code: " + cex.getCode());
                 }
@@ -138,15 +136,14 @@ public final class ClientHelper {
 
         if (parent == null) {
             new ExceptionDialog((Frame) null, t);
-        } else {
-            Window window = (Window) SwingUtilities.getRoot(parent);
-            if (window instanceof Frame) {
-                new ExceptionDialog((Frame) window, t);
-            } else if (window instanceof Dialog) {
-                new ExceptionDialog((Dialog) window, t);
-            } else {
-                new ExceptionDialog((Frame) null, t);
-            }
+            return;
+        }
+
+        Window window = (Window) SwingUtilities.getRoot(parent);
+        switch (window) {
+            case Frame frame -> new ExceptionDialog(frame, t);
+            case Dialog dialog -> new ExceptionDialog(dialog, t);
+            default -> new ExceptionDialog((Frame) null, t);
         }
     }
 
@@ -320,7 +317,7 @@ public final class ClientHelper {
                 try {
                     desktop.open(file);
                 } catch (Exception e) {
-                    if (e instanceof IOException) {
+                    if (e instanceof IOException ioException) {
                         copy(file);
                     } else {
                         showError(e);
@@ -441,11 +438,9 @@ public final class ClientHelper {
     private static String formatCSVValue(Object value) {
         if (value == null) {
             return "";
-        } else if (value instanceof GregorianCalendar) {
-            return getDateString((GregorianCalendar) value);
-        } else if (value instanceof String) {
-            String s = value.toString();
-
+        } else if (value instanceof GregorianCalendar cal) {
+            return getDateString(cal);
+        } else if (value instanceof String s) {
             StringBuilder sb = new StringBuilder(s.length() + 16);
             sb.append('\"');
 
@@ -460,11 +455,11 @@ public final class ClientHelper {
             sb.append('\"');
 
             return sb.toString();
-        } else if (value instanceof Collection<?>) {
-            StringBuilder sb = new StringBuilder(((Collection<?>) value).size() * 16 + 16);
+        } else if (value instanceof Collection<?> collection) {
+            StringBuilder sb = new StringBuilder(collection.size() * 16 + 16);
             sb.append('[');
 
-            for (Object v : (Collection<?>) value) {
+            for (Object v : collection) {
                 if (sb.length() > 1) {
                     sb.append(',');
                 }
@@ -474,8 +469,8 @@ public final class ClientHelper {
             sb.append(']');
 
             return sb.toString();
-        } else if (value instanceof ObjectId) {
-            return formatCSVValue(((ObjectId) value).getId());
+        } else if (value instanceof ObjectId objectId) {
+            return formatCSVValue(objectId.getId());
         } else if (value instanceof Icon) {
             return "<icon>";
         }
@@ -568,7 +563,7 @@ public final class ClientHelper {
             properties.load(stream);
             stream.close();
 
-            final List<FileEntry> result = new ArrayList<FileEntry>();
+            var result = new ArrayList<FileEntry>();
             for (String file : properties.stringPropertyNames()) {
 
                 try {

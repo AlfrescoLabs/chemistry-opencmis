@@ -104,31 +104,44 @@ public class AtomPubParser {
                 if (event == XMLStreamConstants.START_ELEMENT) {
                     QName name = parser.getName();
 
-                    if (XMLConstants.NAMESPACE_ATOM.equals(name.getNamespaceURI())) {
-                        if (TAG_FEED.equals(name.getLocalPart())) {
-                            parseResult = parseFeed(parser);
-                            break;
-                        } else if (TAG_ENTRY.equals(name.getLocalPart())) {
-                            parseResult = parseEntry(parser);
-                            break;
+                    switch (name.getNamespaceURI()) {
+                    case XMLConstants.NAMESPACE_ATOM -> {
+                        switch (name.getLocalPart()) {
+                            case TAG_FEED -> {
+                                parseResult = parseFeed(parser);
+                                break;
+                            }
+                            case TAG_ENTRY -> {
+                                parseResult = parseEntry(parser);
+                                break;
+                            }
                         }
-                    } else if (XMLConstants.NAMESPACE_CMIS.equals(name.getNamespaceURI())) {
-                        if (TAG_ALLOWABLEACTIONS.equals(name.getLocalPart())) {
-                            parseResult = parseAllowableActions(parser);
-                            break;
-                        } else if (TAG_ACL.equals(name.getLocalPart())) {
-                            parseResult = parseACL(parser);
-                            break;
+                    }
+                    case XMLConstants.NAMESPACE_CMIS -> {
+                        switch (name.getLocalPart()) {
+                            case TAG_ALLOWABLEACTIONS -> {
+                                parseResult = parseAllowableActions(parser);
+                                break;
+                            }
+                            case TAG_ACL -> {
+                                parseResult = parseACL(parser);
+                                break;
+                            }
                         }
-                    } else if (XMLConstants.NAMESPACE_APP.equals(name.getNamespaceURI())) {
+                    }
+                    case XMLConstants.NAMESPACE_APP -> {
                         if (TAG_SERVICE.equals(name.getLocalPart())) {
                             parseResult = parseServiceDoc(parser);
                             break;
                         }
-                    } else if (TAG_HTML.equalsIgnoreCase(name.getLocalPart())) {
-                        parseResult = new HtmlDoc();
-                        break;
                     }
+                    default -> {
+                        if (TAG_HTML.equalsIgnoreCase(name.getLocalPart())) {
+                            parseResult = new HtmlDoc();
+                            break;
+                        }
+                    }
+                }
                 }
 
                 if (!XMLUtils.next(parser)) {
@@ -236,24 +249,22 @@ public class AtomPubParser {
             if (event == XMLStreamConstants.START_ELEMENT) {
                 QName name = parser.getName();
 
-                if (XMLConstants.NAMESPACE_ATOM.equals(name.getNamespaceURI())) {
-                    if (TAG_LINK.equals(name.getLocalPart())) {
-                        result.addElement(parseLink(parser));
-                    } else if (TAG_ENTRY.equals(name.getLocalPart())) {
-                        result.addEntry(parseEntry(parser));
-                    } else {
-                        XMLUtils.skip(parser);
+                switch (name.getNamespaceURI()) {
+                    case XMLConstants.NAMESPACE_ATOM -> {
+                        switch (name.getLocalPart()) {
+                            case TAG_LINK -> result.addElement(parseLink(parser));
+                            case TAG_ENTRY -> result.addEntry(parseEntry(parser));
+                            default -> XMLUtils.skip(parser);
+                        }
                     }
-                } else if (XMLConstants.NAMESPACE_RESTATOM.equals(name.getNamespaceURI())) {
-                    if (TAG_NUM_ITEMS.equals(name.getLocalPart())) {
-                        result.addElement(parseBigInteger(parser));
-                    } else {
-                        XMLUtils.skip(parser);
+                    case XMLConstants.NAMESPACE_RESTATOM -> {
+                        switch (name.getLocalPart()) {
+                            case TAG_NUM_ITEMS -> result.addElement(parseBigInteger(parser));
+                            default -> XMLUtils.skip(parser);
+                        }
                     }
-                } else if (XMLConstants.NAMESPACE_APACHE_CHEMISTRY.equals(name.getNamespaceURI())) {
-                    result.addElement(parseText(parser));
-                } else {
-                    XMLUtils.skip(parser);
+                    case XMLConstants.NAMESPACE_APACHE_CHEMISTRY -> result.addElement(parseText(parser));
+                    default -> XMLUtils.skip(parser);
                 }
             } else if (event == XMLStreamConstants.END_ELEMENT) {
                 break;
@@ -287,10 +298,10 @@ public class AtomPubParser {
                     result.addElement(element);
 
                     // find and set object id
-                    if (element.getObject() instanceof ObjectData) {
-                        result.setId(((ObjectData) element.getObject()).getId());
-                    } else if (element.getObject() instanceof TypeDefinition) {
-                        result.setId(((TypeDefinition) element.getObject()).getId());
+                    switch (element.getObject()) {
+                        case ObjectData objData -> result.setId(objData.getId());
+                        case TypeDefinition typeDef -> result.setId(typeDef.getId());
+                        default -> {}
                     }
                 }
             } else if (event == XMLStreamConstants.END_ELEMENT) {
@@ -328,22 +339,27 @@ public class AtomPubParser {
         QName name = parser.getName();
 
         if (XMLConstants.NAMESPACE_RESTATOM.equals(name.getNamespaceURI())) {
-            if (TAG_OBJECT.equals(name.getLocalPart())) {
-                return new AtomElement(name, XMLConverter.convertObject(parser));
-            } else if (TAG_PATH_SEGMENT.equals(name.getLocalPart())
-                    || TAG_RELATIVE_PATH_SEGMENT.equals(name.getLocalPart())) {
-                return parseText(parser);
-            } else if (TAG_TYPE.equals(name.getLocalPart())) {
-                return new AtomElement(name, XMLConverter.convertTypeDefinition(parser));
-            } else if (TAG_CHILDREN.equals(name.getLocalPart())) {
-                return parseChildren(parser);
-            }
+            return switch (name.getLocalPart()) {
+                case TAG_OBJECT -> new AtomElement(name, XMLConverter.convertObject(parser));
+                case TAG_PATH_SEGMENT, TAG_RELATIVE_PATH_SEGMENT -> parseText(parser);
+                case TAG_TYPE -> new AtomElement(name, XMLConverter.convertTypeDefinition(parser));
+                case TAG_CHILDREN -> parseChildren(parser);
+                default -> {
+                    // we don't know it - skip it
+                    XMLUtils.skip(parser);
+                    yield null;
+                }
+            };
         } else if (XMLConstants.NAMESPACE_ATOM.equals(name.getNamespaceURI())) {
-            if (TAG_LINK.equals(name.getLocalPart())) {
-                return parseLink(parser);
-            } else if (TAG_CONTENT.equals(name.getLocalPart())) {
-                return parseAtomContentSrc(parser);
-            }
+            return switch (name.getLocalPart()) {
+                case TAG_LINK -> parseLink(parser);
+                case TAG_CONTENT -> parseAtomContentSrc(parser);
+                default -> {
+                    // we don't know it - skip it
+                    XMLUtils.skip(parser);
+                    yield null;
+                }
+            };
         }
 
         // we don't know it - skip it
@@ -396,19 +412,23 @@ public class AtomPubParser {
     private static AtomElement parseWorkspaceElement(XMLStreamReader parser) throws XMLStreamException {
         QName name = parser.getName();
 
-        if (XMLConstants.NAMESPACE_RESTATOM.equals(name.getNamespaceURI())) {
-            if (TAG_REPOSITORY_INFO.equals(name.getLocalPart())) {
-                return new AtomElement(name, XMLConverter.convertRepositoryInfo(parser));
-            } else if (TAG_URI_TEMPLATE.equals(name.getLocalPart())) {
-                return parseTemplate(parser);
+        switch (name.getNamespaceURI()) {
+            case XMLConstants.NAMESPACE_RESTATOM -> {
+                return switch (name.getLocalPart()) {
+                    case TAG_REPOSITORY_INFO -> new AtomElement(name, XMLConverter.convertRepositoryInfo(parser));
+                    case TAG_URI_TEMPLATE -> parseTemplate(parser);
+                    default -> null;
+                };
             }
-        } else if (XMLConstants.NAMESPACE_ATOM.equals(name.getNamespaceURI())) {
-            if (TAG_LINK.equals(name.getLocalPart())) {
-                return parseLink(parser);
+            case XMLConstants.NAMESPACE_ATOM -> {
+                if (TAG_LINK.equals(name.getLocalPart())) {
+                    return parseLink(parser);
+                }
             }
-        } else if (XMLConstants.NAMESPACE_APP.equals(name.getNamespaceURI())) {
-            if (TAG_COLLECTION.equals(name.getLocalPart())) {
-                return parseCollection(parser);
+            case XMLConstants.NAMESPACE_APP -> {
+                if (TAG_COLLECTION.equals(name.getLocalPart())) {
+                    return parseCollection(parser);
+                }
             }
         }
 
@@ -500,12 +520,10 @@ public class AtomPubParser {
 
         // save attributes
         for (int i = 0; i < parser.getAttributeCount(); i++) {
-            if (LINK_REL.equals(parser.getAttributeLocalName(i))) {
-                result.setRel(parser.getAttributeValue(i));
-            } else if (LINK_HREF.equals(parser.getAttributeLocalName(i))) {
-                result.setHref(parser.getAttributeValue(i));
-            } else if (LINK_TYPE.equals(parser.getAttributeLocalName(i))) {
-                result.setType(parser.getAttributeValue(i));
+            switch (parser.getAttributeLocalName(i)) {
+                case LINK_REL -> result.setRel(parser.getAttributeValue(i));
+                case LINK_HREF -> result.setHref(parser.getAttributeValue(i));
+                case LINK_TYPE -> result.setType(parser.getAttributeValue(i));
             }
         }
 

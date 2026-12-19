@@ -126,7 +126,7 @@ public class UrlBuilder {
             return this;
         }
 
-        String valueStr = normalizeParameter(value);
+        var valueStr = normalizeParameter(value);
 
         if (queryPart.length() > 0) {
             queryPart.append('&');
@@ -206,7 +206,7 @@ public class UrlBuilder {
         } catch (Exception e) {
             throw new IllegalArgumentException("Illegal characters in: " + s, e);
         }
-        String r = uri.toASCIIString().substring(2); // remove x:
+        var r = uri.toASCIIString().substring(2); // remove x:
         // quote some additional reserved characters to be safe
         for (char c : RFC7232_RESERVED) {
             if (r.indexOf(c) >= 0) {
@@ -225,21 +225,17 @@ public class UrlBuilder {
     public static String normalizeParameter(Object value) {
         if (value == null) {
             return null;
-        } else if (value instanceof IncludeRelationships) {
-            return ((IncludeRelationships) value).value();
-        } else if (value instanceof VersioningState) {
-            return ((VersioningState) value).value();
-        } else if (value instanceof UnfileObject) {
-            return ((UnfileObject) value).value();
-        } else if (value instanceof RelationshipDirection) {
-            return ((RelationshipDirection) value).value();
-        } else if (value instanceof ReturnVersion) {
-            return ((ReturnVersion) value).value();
-        } else if (value instanceof AclPropagation) {
-            return ((AclPropagation) value).value();
         }
 
-        return value.toString();
+        return switch (value) {
+            case IncludeRelationships ir -> ir.value();
+            case VersioningState vs -> vs.value();
+            case UnfileObject uo -> uo.value();
+            case RelationshipDirection rd -> rd.value();
+            case ReturnVersion rv -> rv.value();
+            case AclPropagation ap -> ap.value();
+            default -> value.toString();
+        };
     }
 
     @Override

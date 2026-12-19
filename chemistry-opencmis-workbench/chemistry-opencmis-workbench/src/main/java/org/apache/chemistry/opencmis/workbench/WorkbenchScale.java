@@ -97,24 +97,25 @@ public class WorkbenchScale {
     }
 
     public static Border scaleBorder(Border border) {
-        if (scale) {
-            if (border instanceof EmptyBorder) {
-                Insets borderInsets = scaleInsets(((EmptyBorder) border).getBorderInsets());
-                return BorderFactory.createEmptyBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
-                        borderInsets.right);
-            } else if (border instanceof LineBorder) {
-                return BorderFactory.createLineBorder(((LineBorder) border).getLineColor(),
-                        scaleInt(((LineBorder) border).getThickness()));
-            } else if (border instanceof MatteBorder) {
-                Insets borderInsets = scaleInsets(((MatteBorder) border).getBorderInsets());
-                return BorderFactory.createMatteBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
-                        borderInsets.right, ((MatteBorder) border).getMatteColor());
-            } else {
-                return border;
-            }
-        } else {
+        if (!scale) {
             return border;
         }
+
+        return switch (border) {
+            case LineBorder lineBorder -> BorderFactory.createLineBorder(lineBorder.getLineColor(),
+                    scaleInt(lineBorder.getThickness()));
+            case MatteBorder matteBorder -> {
+                Insets borderInsets = scaleInsets(matteBorder.getBorderInsets());
+                yield BorderFactory.createMatteBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
+                        borderInsets.right, matteBorder.getMatteColor());
+            }
+            case EmptyBorder emptyBorder -> {
+                Insets borderInsets = scaleInsets(emptyBorder.getBorderInsets());
+                yield BorderFactory.createEmptyBorder(borderInsets.top, borderInsets.left, borderInsets.bottom,
+                        borderInsets.right);
+            }
+            default -> border;
+        };
     }
 
     public static ImageIcon scaleIcon(ImageIcon icon) {

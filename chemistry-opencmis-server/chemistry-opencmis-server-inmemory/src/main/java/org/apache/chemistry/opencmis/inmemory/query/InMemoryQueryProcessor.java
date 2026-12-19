@@ -734,73 +734,75 @@ public class InMemoryQueryProcessor {
     }
 
     protected int compareTo(PropertyDefinition<?> td, Object lValue, Object rVal) {
-        switch (td.getPropertyType()) {
-        case BOOLEAN:
-            if (rVal instanceof Boolean) {
-                return ((Boolean) lValue).compareTo((Boolean) rVal);
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+        return switch (td.getPropertyType()) {
+            case BOOLEAN -> {
+                if (rVal instanceof Boolean) {
+                    yield ((Boolean) lValue).compareTo((Boolean) rVal);
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        case INTEGER:
-            Long lLongValue = ((BigInteger) lValue).longValue();
-            if (rVal instanceof Long) {
-                return (lLongValue).compareTo((Long) rVal);
-            } else if (rVal instanceof Double) {
-                return Double.valueOf(((Integer) lValue).doubleValue()).compareTo((Double) rVal);
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+            case INTEGER -> {
+                Long lLongValue = ((BigInteger) lValue).longValue();
+                if (rVal instanceof Long) {
+                    yield (lLongValue).compareTo((Long) rVal);
+                } else if (rVal instanceof Double) {
+                    yield Double.valueOf(((Integer) lValue).doubleValue()).compareTo((Double) rVal);
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        case DATETIME:
-            if (rVal instanceof GregorianCalendar) {
-                return ((GregorianCalendar) lValue).compareTo((GregorianCalendar) rVal);
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+            case DATETIME -> {
+                if (rVal instanceof GregorianCalendar) {
+                    yield ((GregorianCalendar) lValue).compareTo((GregorianCalendar) rVal);
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        case DECIMAL:
-            Double lDoubleValue = ((BigDecimal) lValue).doubleValue();
-            if (rVal instanceof Double) {
-                return lDoubleValue.compareTo((Double) rVal);
-            } else if (rVal instanceof Long) {
-                return lDoubleValue.compareTo(Double.valueOf(((Long) rVal)));
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+            case DECIMAL -> {
+                Double lDoubleValue = ((BigDecimal) lValue).doubleValue();
+                if (rVal instanceof Double) {
+                    yield lDoubleValue.compareTo((Double) rVal);
+                } else if (rVal instanceof Long) {
+                    yield lDoubleValue.compareTo(Double.valueOf(((Long) rVal)));
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        case HTML:
-        case URI:
-        case ID:
-            if (rVal instanceof String) {
-                LOG.debug("compare strings: " + lValue + " with " + rVal);
-                return ((String) lValue).compareTo((String) rVal);
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+            case HTML, URI, ID -> {
+                if (rVal instanceof String) {
+                    LOG.debug("compare strings: " + lValue + " with " + rVal);
+                    yield ((String) lValue).compareTo((String) rVal);
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        case STRING:
-            if (rVal instanceof String) {
-                String unesc = StringUtil.unescape((String) rVal, null);
-                LOG.debug("compare strings: " + lValue + " with " + unesc);
-                return ((String) lValue).compareTo(unesc);
-            } else {
-                throwIncompatibleTypesException(lValue, rVal);
+            case STRING -> {
+                if (rVal instanceof String) {
+                    String unesc = StringUtil.unescape((String) rVal, null);
+                    LOG.debug("compare strings: " + lValue + " with " + unesc);
+                    yield ((String) lValue).compareTo(unesc);
+                } else {
+                    throwIncompatibleTypesException(lValue, rVal);
+                    yield 0;
+                }
             }
-            break;
-        }
-        return 0;
+            default -> 0;
+        };
     }
 
     private ColumnReference getColumnReference(Tree columnNode) {
         CmisSelector sel = queryObj.getColumnReference(columnNode.getTokenStartIndex());
-        if (null == sel) {
-            throw new IllegalStateException("Unknown property query name " + columnNode.getChild(0));
-        } else if (sel instanceof ColumnReference) {
-            return (ColumnReference) sel;
-        } else {
-            throw new IllegalStateException("Unexpected numerical value function in where clause");
-        }
+        return switch (sel) {
+            case null -> throw new IllegalStateException("Unknown property query name " + columnNode.getChild(0));
+            case ColumnReference cr -> cr;
+            default -> throw new IllegalStateException("Unexpected numerical value function in where clause");
+        };
     }
 
     private String getTableReference(Tree tableNode) {

@@ -53,7 +53,7 @@ public class RepositoryImpl extends RepositoryInfoImpl implements Repository {
 
         assert sessionFactory != null;
 
-        this.parameters = new HashMap<String, String>(parameters);
+        this.parameters = new HashMap<>(parameters);
         this.parameters.put(SessionParameter.REPOSITORY_ID, getId());
 
         this.sessionFactory = sessionFactory;

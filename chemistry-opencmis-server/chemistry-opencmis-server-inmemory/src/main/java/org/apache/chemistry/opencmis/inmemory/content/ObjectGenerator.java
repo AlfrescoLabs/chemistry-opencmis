@@ -389,20 +389,12 @@ public class ObjectGenerator {
         String id = null;
 
         if (fContentSizeInK > 0) {
-            switch (fContentKind) {
-            case STATIC_TEXT:
-                contentStream = createContentStaticText();
-                break;
-            case LOREM_IPSUM_TEXT:
-                contentStream = createContentLoremIpsumText();
-                break;
-            case LOREM_IPSUM_HTML:
-                contentStream = createContentLoremIpsumHtml();
-                break;
-            case IMAGE_FRACTAL_JPEG:
-                contentStream = createContentFractalimageJpeg();
-                break;
-            }
+            contentStream = switch (fContentKind) {
+                case STATIC_TEXT -> createContentStaticText();
+                case LOREM_IPSUM_TEXT -> createContentLoremIpsumText();
+                case LOREM_IPSUM_HTML -> createContentLoremIpsumHtml();
+                case IMAGE_FRACTAL_JPEG -> createContentFractalimageJpeg();
+            };
         }
 
         id = fObjSvc.createDocument(fRepositoryId, props, folderId, contentStream, versioningState, policies, addACEs,

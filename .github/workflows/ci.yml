@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - modernize
+      - trunk
+  pull_request:
+    branches:
+      - modernize
+      - trunk
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+
+    strategy:
+      matrix:
+        java-version: ['21']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build all modules
+        run: mvn clean install -DskipTests
+
+      - name: Run test suites
+        run: mvn test
+
+      - name: Code quality checks (SonarQube, Checkstyle, etc.)
+        run: mvn verify -DskipTests
+
+      - name: Upload workbench JAR as artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chemistry-opencmis-workbench-${{ github.run_number }}
+          path: chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-*.jar
+          retention-days: 30
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ github.run_number }}
+          path: |
+            **/target/surefire-reports/
+            **/target/failsafe-reports/
+          retention-days: 30
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
+        if: always()
+        with:
+          files: |
+            **/target/surefire-reports/TEST-*.xml
+            **/target/failsafe-reports/TEST-*.xml
+          check_name: 'Test Results'

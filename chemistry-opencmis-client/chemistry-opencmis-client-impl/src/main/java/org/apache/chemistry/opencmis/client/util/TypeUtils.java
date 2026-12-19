@@ -242,12 +242,10 @@ public final class TypeUtils {
             }
         }
 
-        if (type instanceof DocumentTypeDefinition) {
+        if (type instanceof DocumentTypeDefinition docType) {
             if (type.getBaseTypeId() != BaseTypeId.CMIS_DOCUMENT) {
                 errors.add(new ValidationError("baseId", "Base type id does not match the type."));
             }
-
-            DocumentTypeDefinition docType = (DocumentTypeDefinition) type;
 
             if (docType.isVersionable() == null) {
                 errors.add(new ValidationError("versionable", "Versionable flag must be set."));
@@ -257,33 +255,21 @@ public final class TypeUtils {
                 errors.add(new ValidationError("contentStreamAllowed", "ContentStreamAllowed flag must be set."));
             }
 
-        } else if (type instanceof FolderTypeDefinition) {
-            if (type.getBaseTypeId() != BaseTypeId.CMIS_FOLDER) {
-                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
-            }
-
-        } else if (type instanceof RelationshipTypeDefinition) {
-            if (type.getBaseTypeId() != BaseTypeId.CMIS_RELATIONSHIP) {
-                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
-            }
-
-        } else if (type instanceof PolicyTypeDefinition) {
-            if (type.getBaseTypeId() != BaseTypeId.CMIS_POLICY) {
-                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
-            }
-
-        } else if (type instanceof ItemTypeDefinition) {
-            if (type.getBaseTypeId() != BaseTypeId.CMIS_ITEM) {
-                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
-            }
-
-        } else if (type instanceof SecondaryTypeDefinition) {
-            if (type.getBaseTypeId() != BaseTypeId.CMIS_SECONDARY) {
-                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
-            }
-
         } else {
-            errors.add(new ValidationError("baseId", "Unknown base interface."));
+            BaseTypeId expectedBaseId = switch (type) {
+                case FolderTypeDefinition t -> BaseTypeId.CMIS_FOLDER;
+                case RelationshipTypeDefinition t -> BaseTypeId.CMIS_RELATIONSHIP;
+                case PolicyTypeDefinition t -> BaseTypeId.CMIS_POLICY;
+                case ItemTypeDefinition t -> BaseTypeId.CMIS_ITEM;
+                case SecondaryTypeDefinition t -> BaseTypeId.CMIS_SECONDARY;
+                default -> null;
+            };
+
+            if (expectedBaseId == null) {
+                errors.add(new ValidationError("baseId", "Unknown base interface."));
+            } else if (type.getBaseTypeId() != expectedBaseId) {
+                errors.add(new ValidationError("baseId", "Base type id does not match the type."));
+            }
         }
 
         return errors;
@@ -351,45 +337,25 @@ public final class TypeUtils {
             errors.add(new ValidationError("propertyType", "Property type id must be set."));
         }
 
-        if (propDef instanceof PropertyIdDefinition) {
-            if (propDef.getPropertyType() != PropertyType.ID) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyStringDefinition) {
-            if (propDef.getPropertyType() != PropertyType.STRING) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyIntegerDefinition) {
-            if (propDef.getPropertyType() != PropertyType.INTEGER) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyDecimalDefinition) {
-            if (propDef.getPropertyType() != PropertyType.DECIMAL) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyBooleanDefinition) {
-            if (propDef.getPropertyType() != PropertyType.BOOLEAN) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyDateTimeDefinition) {
-            if (propDef.getPropertyType() != PropertyType.DATETIME) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyHtmlDefinition) {
-            if (propDef.getPropertyType() != PropertyType.HTML) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
-            }
-        } else if (propDef instanceof PropertyUriDefinition) {
-            if (propDef.getPropertyType() != PropertyType.URI) {
-                errors.add(
-                        new ValidationError("propertyType", "Property type does not match the property definition."));
+        switch (propDef) {
+            case PropertyIdDefinition p when p.getPropertyType() != PropertyType.ID ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyStringDefinition p when p.getPropertyType() != PropertyType.STRING ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyIntegerDefinition p when p.getPropertyType() != PropertyType.INTEGER ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyDecimalDefinition p when p.getPropertyType() != PropertyType.DECIMAL ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyBooleanDefinition p when p.getPropertyType() != PropertyType.BOOLEAN ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyDateTimeDefinition p when p.getPropertyType() != PropertyType.DATETIME ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyHtmlDefinition p when p.getPropertyType() != PropertyType.HTML ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            case PropertyUriDefinition p when p.getPropertyType() != PropertyType.URI ->
+                    errors.add(new ValidationError("propertyType", "Property type does not match the property definition."));
+            default -> {
+                // No specific type validation needed
             }
         }
 

@@ -408,8 +408,8 @@ public class RepositoryInfoFrame extends JFrame {
                 Component comp = super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
 
                 Object node = ((DefaultMutableTreeNode) value).getUserObject();
-                if (node instanceof ExtensionFeature) {
-                    setText(((ExtensionFeature) node).getId());
+                if (node instanceof ExtensionFeature ef) {
+                    setText(ef.getId());
                     setIcon(EXTENSION_ICON);
                 } else {
                     setIcon(null);

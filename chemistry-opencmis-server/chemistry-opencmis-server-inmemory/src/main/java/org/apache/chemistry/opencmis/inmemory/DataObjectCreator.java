@@ -198,13 +198,11 @@ public final class DataObjectCreator {
     public static List<ObjectData> getRelationships(CallContext context, TypeManager tm, ObjectStore objStore,
             IncludeRelationships includeRelationships, StoredObject spo, String user) {
         if (includeRelationships != IncludeRelationships.NONE) {
-            RelationshipDirection relationshipDirection = RelationshipDirection.SOURCE;
-            // source is default
-            if (includeRelationships == IncludeRelationships.TARGET) {
-                relationshipDirection = RelationshipDirection.TARGET;
-            } else if (includeRelationships == IncludeRelationships.BOTH) {
-                relationshipDirection = RelationshipDirection.EITHER;
-            }
+            var relationshipDirection = switch (includeRelationships) {
+                case TARGET -> RelationshipDirection.TARGET;
+                case BOTH -> RelationshipDirection.EITHER;
+                default -> RelationshipDirection.SOURCE;
+            };
 
             List<StoredObject> relationships = objStore.getRelationships(spo.getId(), null, relationshipDirection);
             List<ObjectData> res = new ArrayList<ObjectData>(relationships.size());

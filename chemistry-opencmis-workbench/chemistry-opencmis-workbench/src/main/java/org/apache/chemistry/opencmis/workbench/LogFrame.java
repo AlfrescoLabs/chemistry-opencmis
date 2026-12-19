@@ -107,7 +107,9 @@ public class LogFrame extends JFrame {
         setLocationRelativeTo(null);
         setVisible(false);
 
+        System.out.println("[LOGFRAME] About to register text area with appender");
         ClientWriterAppender.setTextArea(logTextArea);
+        System.out.println("[LOGFRAME] Text area registered");
     }
 
     public void showFrame() {

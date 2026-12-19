@@ -75,7 +75,7 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
 
     private static final long serialVersionUID = 1L;
 
-    private final Set<String> scriptExtensions;
+    private final Set<String> scriptExtensions = new HashSet<>();
 
     private JTextField nameField;
     private JTextField idField;
@@ -107,7 +107,6 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
         model.addObjectListener(this);
 
         // get all installed script engines
-        scriptExtensions = new HashSet<String>();
         ScriptEngineManager mgr = new ScriptEngineManager();
         for (ScriptEngineFactory sef : mgr.getEngineFactories()) {
             scriptExtensions.addAll(sef.getExtensions());
@@ -151,7 +150,7 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                         basetypeField.setValue(object.getBaseTypeId());
 
                         if (object.getSecondaryTypes() != null) {
-                            List<String> secTypeIds = new ArrayList<String>();
+                            var secTypeIds = new ArrayList<String>();
                             for (SecondaryType type : object.getSecondaryTypes()) {
                                 secTypeIds.add(type.getId());
                             }
@@ -160,40 +159,40 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                             secondaryTypesList.removeAll();
                         }
 
-                        if (object instanceof Document) {
-                            Document doc = (Document) object;
+                        switch (object) {
+                            case Document doc -> {
+                                latestAccessibleStateIdField.setText(doc.getLatestAccessibleStateId());
 
-                            latestAccessibleStateIdField.setText(doc.getLatestAccessibleStateId());
+                                try {
+                                    versionLabelField.setText(doc.getVersionLabel());
+                                } catch (Exception e) {
+                                    versionLabelField.setText("???");
+                                }
 
-                            try {
-                                versionLabelField.setText(doc.getVersionLabel());
-                            } catch (Exception e) {
-                                versionLabelField.setText("???");
+                                pwcField.setText(switch (doc.isVersionSeriesCheckedOut()) {
+                                    case null -> "";
+                                    default -> doc.isVersionSeriesCheckedOut().booleanValue()
+                                        ? doc.getVersionSeriesCheckedOutId()
+                                        : "(not checked out)";
+                                });
+
+                                sizeField.setText(doc.getContentStreamLength() >= 0
+                                        ? NumberFormat.getInstance().format(doc.getContentStreamLength()) + " bytes" : "");
+                                mimeTypeField.setText(
+                                        doc.getContentStreamMimeType() != null ? doc.getContentStreamMimeType() : "");
                             }
-
-                            if (doc.isVersionSeriesCheckedOut() == null) {
+                            default -> {
+                                latestAccessibleStateIdField.setText("");
                                 pwcField.setText("");
-                            } else if (doc.isVersionSeriesCheckedOut().booleanValue()) {
-                                pwcField.setText(doc.getVersionSeriesCheckedOutId());
-                            } else {
-                                pwcField.setText("(not checked out)");
+                                versionLabelField.setText("");
+                                mimeTypeField.setText("");
+                                sizeField.setText("");
                             }
-
-                            sizeField.setText(doc.getContentStreamLength() >= 0
-                                    ? NumberFormat.getInstance().format(doc.getContentStreamLength()) + " bytes" : "");
-                            mimeTypeField.setText(
-                                    doc.getContentStreamMimeType() != null ? doc.getContentStreamMimeType() : "");
-                        } else {
-                            latestAccessibleStateIdField.setText("");
-                            pwcField.setText("");
-                            versionLabelField.setText("");
-                            mimeTypeField.setText("");
-                            sizeField.setText("");
                         }
 
                         if (object instanceof FileableCmisObject) {
-                            if (object instanceof Folder) {
-                                pathsList.setList(Collections.singletonList(((Folder) object).getPath()));
+                            if (object instanceof Folder folder) {
+                                pathsList.setList(Collections.singletonList(folder.getPath()));
                             } else {
                                 pathsList.setList(Collections.singletonList(""));
                                 final FileableCmisObject pathObject = (FileableCmisObject) object;
@@ -232,24 +231,21 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                             allowableActionsList.setList(Collections.singletonList("(missing)"));
                         }
 
-                        if (object.getAcl() == null) {
-                            aclExactField.setText("(no ACL)");
-                        } else {
-                            if (object.getAcl().isExact() == null) {
-                                aclExactField.setText("exact flag not set");
-                            } else if (object.getAcl().isExact().booleanValue()) {
-                                aclExactField.setText("is exact");
-                            } else {
-                                aclExactField.setText("is not exact");
-                            }
-                        }
+                        aclExactField.setText(switch (object.getAcl()) {
+                            case null -> "(no ACL)";
+                            default -> switch (object.getAcl().isExact()) {
+                                case Boolean b when b.TRUE -> "is exact";
+                                case Boolean b when b.FALSE -> "is not exact";
+                                case null, default -> "exact flag not set";
+                            };
+                        });
 
                         refreshButton.setEnabled(true);
                         checkButton.setEnabled(true);
                         consoleButton.setEnabled(true);
 
-                        if (object instanceof Document) {
-                            String name = object.getName().toLowerCase(Locale.ENGLISH);
+                        if (object instanceof Document doc) {
+                            String name = doc.getName().toLowerCase(Locale.ENGLISH);
                             int x = name.lastIndexOf('.');
                             if ((x > -1) && (scriptExtensions.contains(name.substring(x + 1)))) {
                                 scriptPanel.setVisible(true);
@@ -337,7 +333,7 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                 try {
                     setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-                    Map<String, String> parameters = new HashMap<String, String>(
+                    var parameters = new HashMap<String, String>(
                             getClientModel().getClientSession().getSessionParameters());
                     parameters.put(SessionParameter.REPOSITORY_ID, getClientModel().getRepositoryInfo().getId());
                     String objectId = getClientModel().getCurrentObject().getId();
@@ -345,7 +341,7 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
                     ObjectComplianceTestGroup octg = new ObjectComplianceTestGroup(parameters, objectId);
                     octg.run();
 
-                    List<CmisTestGroup> groups = new ArrayList<CmisTestGroup>();
+                    var groups = new ArrayList<CmisTestGroup>();
                     groups.add(octg);
                     SwingReport report = new SwingReport(null, 700, 500);
                     report.createReport(parameters, groups, (Writer) null);
@@ -431,11 +427,10 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
     }
 
     private String getDocumentURL(final CmisObject document, final Session session) {
-        if (!(document instanceof Document)) {
-            return null;
+        if (document instanceof Document doc) {
+            return doc.getContentUrl();
         }
-
-        return ((Document) document).getContentUrl();
+        return null;
     }
 
     private String createGroovySourceCode(CmisObject object) {
@@ -451,26 +446,14 @@ public class ObjectPanel extends InfoPanel implements ObjectListener {
         sb.append(object.getName());
         sb.append('\n');
 
-        switch (object.getBaseTypeId()) {
-        case CMIS_DOCUMENT:
-            sb.append("Document doc = (Document)");
-            break;
-        case CMIS_FOLDER:
-            sb.append("Folder folder = (Folder)");
-            break;
-        case CMIS_POLICY:
-            sb.append("Policy policy = (Policy)");
-            break;
-        case CMIS_RELATIONSHIP:
-            sb.append("Relationship rel = (Relationship)");
-            break;
-        case CMIS_ITEM:
-            sb.append("Item item = (Item)");
-            break;
-        default:
-            sb.append("CmisObject obj =");
-            break;
-        }
+        sb.append(switch (object.getBaseTypeId()) {
+            case CMIS_DOCUMENT -> "Document doc = (Document)";
+            case CMIS_FOLDER -> "Folder folder = (Folder)";
+            case CMIS_POLICY -> "Policy policy = (Policy)";
+            case CMIS_RELATIONSHIP -> "Relationship rel = (Relationship)";
+            case CMIS_ITEM -> "Item item = (Item)";
+            default -> "CmisObject obj =";
+        });
 
         sb.append(" session.getObject(\"");
         sb.append(object.getId().replaceAll("\"", "\\\""));

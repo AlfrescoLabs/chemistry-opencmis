@@ -52,8 +52,8 @@ public class QueryResultImpl implements QueryResult, Serializable {
      * Constructor.
      */
     public QueryResultImpl(Session session, ObjectData objectData) {
-        propertiesById = new LinkedHashMap<String, PropertyData<?>>();
-        propertiesByQueryName = new LinkedHashMap<String, PropertyData<?>>();
+        this.propertiesById = new LinkedHashMap<String, PropertyData<?>>();
+        this.propertiesByQueryName = new LinkedHashMap<String, PropertyData<?>>();
 
         if (objectData != null) {
 
@@ -64,8 +64,8 @@ public class QueryResultImpl implements QueryResult, Serializable {
                 List<PropertyData<?>> queryProperties = of.convertQueryProperties(objectData.getProperties());
 
                 for (PropertyData<?> property : queryProperties) {
-                    propertiesById.put(property.getId(), property);
-                    propertiesByQueryName.put(property.getQueryName(), property);
+                    this.propertiesById.put(property.getId(), property);
+                    this.propertiesByQueryName.put(property.getQueryName(), property);
                 }
             }
 
@@ -76,11 +76,11 @@ public class QueryResultImpl implements QueryResult, Serializable {
 
             // handle relationships
             if (objectData.getRelationships() != null) {
-                relationships = new ArrayList<Relationship>();
+                this.relationships = new ArrayList<Relationship>();
                 for (ObjectData rod : objectData.getRelationships()) {
                     CmisObject relationship = of.convertObject(rod, session.getDefaultContext());
                     if (relationship instanceof Relationship) {
-                        relationships.add((Relationship) relationship);
+                        this.relationships.add((Relationship) relationship);
                     }
                 }
             }

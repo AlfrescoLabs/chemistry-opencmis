@@ -50,7 +50,7 @@ public class QueryStatementImpl implements QueryStatement, Cloneable {
 
     private final Session session;
     private final String statement;
-    private final Map<Integer, String> parametersMap = new HashMap<Integer, String>();
+    private final Map<Integer, String> parametersMap = new HashMap<>();
 
     /**
      * Creates a QueryStatement object with a given statement.
@@ -111,7 +111,7 @@ public class QueryStatementImpl implements QueryStatement, Cloneable {
         ObjectType primaryType = null;
         String primaryAlias = null;
 
-        Map<String, ObjectType> types = new HashMap<String, ObjectType>();
+        var types = new HashMap<String, ObjectType>();
         for (Map.Entry<String, String> fte : fromTypes.entrySet()) {
             ObjectType type = session.getTypeDefinition(fte.getValue());
 

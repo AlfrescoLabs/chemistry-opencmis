@@ -56,90 +56,92 @@ public final class TypeUtil {
     }
 
     public static TypeDefinition cloneType(TypeDefinition type) {
-        if (type instanceof DocumentTypeDefinition) {
-            return cloneTypeDoc((DocumentTypeDefinition) type);
-        } else if (type instanceof FolderTypeDefinition) {
-            return cloneTypeFolder((FolderTypeDefinition) type);
-        } else if (type instanceof PolicyTypeDefinition) {
-            return cloneTypePolicy((PolicyTypeDefinition) type);
-        } else if (type instanceof ItemTypeDefinition) {
-            return cloneTypeItem((ItemTypeDefinition) type);
-        } else if (type instanceof RelationshipTypeDefinition) {
-            return cloneTypeRelationship((RelationshipTypeDefinition) type);
-        } else if (type instanceof SecondaryTypeDefinition) {
-            return cloneTypeSecondary((SecondaryTypeDefinition) type);
-        } else {
-            return null;
-        }
+        return switch (type) {
+            case DocumentTypeDefinition dt -> cloneTypeDoc(dt);
+            case FolderTypeDefinition ft -> cloneTypeFolder(ft);
+            case PolicyTypeDefinition pt -> cloneTypePolicy(pt);
+            case ItemTypeDefinition it -> cloneTypeItem(it);
+            case RelationshipTypeDefinition rt -> cloneTypeRelationship(rt);
+            case SecondaryTypeDefinition st -> cloneTypeSecondary(st);
+            default -> null;
+        };
     }
 
     public static AbstractPropertyDefinition<?> clonePropertyDefinition(PropertyDefinition<?> pd) {
-        if (pd instanceof PropertyBooleanDefinition) {
-            PropertyBooleanDefinitionImpl pdBoolDef = new PropertyBooleanDefinitionImpl();
-            PropertyBooleanDefinitionImpl pdSrc = (PropertyBooleanDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdBoolDef);
-            pdBoolDef.setChoices(pdSrc.getChoices());
-            pdBoolDef.setDefaultValue(pdSrc.getDefaultValue());
-            return pdBoolDef;
-        } else if (pd instanceof PropertyDateTimeDefinition) {
-            PropertyDateTimeDefinitionImpl pdDateDef = new PropertyDateTimeDefinitionImpl();
-            PropertyDateTimeDefinitionImpl pdSrc = (PropertyDateTimeDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdDateDef);
-            pdDateDef.setChoices(pdSrc.getChoices());
-            pdDateDef.setDefaultValue(pdSrc.getDefaultValue());
-            pdDateDef.setDateTimeResolution(pdSrc.getDateTimeResolution());
-            return pdDateDef;
-        } else if (pd instanceof PropertyDecimalDefinition) {
-            PropertyDecimalDefinitionImpl pdDecDef = new PropertyDecimalDefinitionImpl();
-            PropertyDecimalDefinitionImpl pdSrc = (PropertyDecimalDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdDecDef);
-            pdDecDef.setChoices(pdSrc.getChoices());
-            pdDecDef.setDefaultValue(pdSrc.getDefaultValue());
-            pdDecDef.setMinValue(pdSrc.getMinValue());
-            pdDecDef.setMaxValue(pdSrc.getMaxValue());
-            pdDecDef.setPrecision(pdSrc.getPrecision());
-            return pdDecDef;
-        } else if (pd instanceof PropertyHtmlDefinition) {
-            PropertyHtmlDefinitionImpl pdHtmlDef = new PropertyHtmlDefinitionImpl();
-            PropertyHtmlDefinitionImpl pdSrc = (PropertyHtmlDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdHtmlDef);
-            pdHtmlDef.setChoices(pdSrc.getChoices());
-            pdHtmlDef.setDefaultValue(pdSrc.getDefaultValue());
-            return pdHtmlDef;
-        } else if (pd instanceof PropertyIdDefinition) {
-            PropertyIdDefinitionImpl pdIdDef = new PropertyIdDefinitionImpl();
-            PropertyIdDefinitionImpl pdSrc = (PropertyIdDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdIdDef);
-            pdIdDef.setChoices(pdSrc.getChoices());
-            pdIdDef.setDefaultValue(pdSrc.getDefaultValue());
-            return pdIdDef;
-        } else if (pd instanceof PropertyIntegerDefinition) {
-            PropertyIntegerDefinitionImpl pdIntDef = new PropertyIntegerDefinitionImpl();
-            PropertyIntegerDefinitionImpl pdSrc = (PropertyIntegerDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdIntDef);
-            pdIntDef.setChoices(pdSrc.getChoices());
-            pdIntDef.setDefaultValue(pdSrc.getDefaultValue());
-            pdIntDef.setMinValue(pdSrc.getMinValue());
-            pdIntDef.setMaxValue(pdSrc.getMaxValue());
-            return pdIntDef;
-        } else if (pd instanceof PropertyStringDefinition) {
-            PropertyStringDefinitionImpl pdStringDef = new PropertyStringDefinitionImpl();
-            PropertyStringDefinitionImpl pdSrc = (PropertyStringDefinitionImpl) pd;
-            initializeAbstractPropertyDefinition(pd, pdStringDef);
-            pdStringDef.setChoices(pdSrc.getChoices());
-            pdStringDef.setDefaultValue(pdSrc.getDefaultValue());
-            pdStringDef.setMaxLength(pdSrc.getMaxLength());
-            return pdStringDef;
-        } else if (pd instanceof PropertyUriDefinition) {
-            PropertyUriDefinitionImpl pdUriDef = new PropertyUriDefinitionImpl();
-            PropertyUriDefinition pdSrc = (PropertyUriDefinition) pd;
-            initializeAbstractPropertyDefinition(pd, pdUriDef);
-            pdUriDef.setChoices(pdSrc.getChoices());
-            pdUriDef.setDefaultValue(pdSrc.getDefaultValue());
-            return pdUriDef;
-        } else {
-            return null;
-        }
+        return switch (pd) {
+            case PropertyBooleanDefinition pbd -> {
+                PropertyBooleanDefinitionImpl pdBoolDef = new PropertyBooleanDefinitionImpl();
+                PropertyBooleanDefinitionImpl pdSrc = (PropertyBooleanDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdBoolDef);
+                pdBoolDef.setChoices(pdSrc.getChoices());
+                pdBoolDef.setDefaultValue(pdSrc.getDefaultValue());
+                yield pdBoolDef;
+            }
+            case PropertyDateTimeDefinition pdt -> {
+                PropertyDateTimeDefinitionImpl pdDateDef = new PropertyDateTimeDefinitionImpl();
+                PropertyDateTimeDefinitionImpl pdSrc = (PropertyDateTimeDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdDateDef);
+                pdDateDef.setChoices(pdSrc.getChoices());
+                pdDateDef.setDefaultValue(pdSrc.getDefaultValue());
+                pdDateDef.setDateTimeResolution(pdSrc.getDateTimeResolution());
+                yield pdDateDef;
+            }
+            case PropertyDecimalDefinition pdd -> {
+                PropertyDecimalDefinitionImpl pdDecDef = new PropertyDecimalDefinitionImpl();
+                PropertyDecimalDefinitionImpl pdSrc = (PropertyDecimalDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdDecDef);
+                pdDecDef.setChoices(pdSrc.getChoices());
+                pdDecDef.setDefaultValue(pdSrc.getDefaultValue());
+                pdDecDef.setMinValue(pdSrc.getMinValue());
+                pdDecDef.setMaxValue(pdSrc.getMaxValue());
+                pdDecDef.setPrecision(pdSrc.getPrecision());
+                yield pdDecDef;
+            }
+            case PropertyHtmlDefinition phd -> {
+                PropertyHtmlDefinitionImpl pdHtmlDef = new PropertyHtmlDefinitionImpl();
+                PropertyHtmlDefinitionImpl pdSrc = (PropertyHtmlDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdHtmlDef);
+                pdHtmlDef.setChoices(pdSrc.getChoices());
+                pdHtmlDef.setDefaultValue(pdSrc.getDefaultValue());
+                yield pdHtmlDef;
+            }
+            case PropertyIdDefinition pid -> {
+                PropertyIdDefinitionImpl pdIdDef = new PropertyIdDefinitionImpl();
+                PropertyIdDefinitionImpl pdSrc = (PropertyIdDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdIdDef);
+                pdIdDef.setChoices(pdSrc.getChoices());
+                pdIdDef.setDefaultValue(pdSrc.getDefaultValue());
+                yield pdIdDef;
+            }
+            case PropertyIntegerDefinition pid -> {
+                PropertyIntegerDefinitionImpl pdIntDef = new PropertyIntegerDefinitionImpl();
+                PropertyIntegerDefinitionImpl pdSrc = (PropertyIntegerDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdIntDef);
+                pdIntDef.setChoices(pdSrc.getChoices());
+                pdIntDef.setDefaultValue(pdSrc.getDefaultValue());
+                pdIntDef.setMinValue(pdSrc.getMinValue());
+                pdIntDef.setMaxValue(pdSrc.getMaxValue());
+                yield pdIntDef;
+            }
+            case PropertyStringDefinition psd -> {
+                PropertyStringDefinitionImpl pdStringDef = new PropertyStringDefinitionImpl();
+                PropertyStringDefinitionImpl pdSrc = (PropertyStringDefinitionImpl) pd;
+                initializeAbstractPropertyDefinition(pd, pdStringDef);
+                pdStringDef.setChoices(pdSrc.getChoices());
+                pdStringDef.setDefaultValue(pdSrc.getDefaultValue());
+                pdStringDef.setMaxLength(pdSrc.getMaxLength());
+                yield pdStringDef;
+            }
+            case PropertyUriDefinition pud -> {
+                PropertyUriDefinitionImpl pdUriDef = new PropertyUriDefinitionImpl();
+                PropertyUriDefinition pdSrc = (PropertyUriDefinition) pd;
+                initializeAbstractPropertyDefinition(pd, pdUriDef);
+                pdUriDef.setChoices(pdSrc.getChoices());
+                pdUriDef.setDefaultValue(pdSrc.getDefaultValue());
+                yield pdUriDef;
+            }
+            default -> null;
+        };
     }
 
     public static DocumentTypeDefinitionImpl cloneTypeDoc(DocumentTypeDefinition type) {

@@ -46,18 +46,11 @@ public class SimpleCmisBindingFactory {
         String bindingTypeStr = parameters.get(SessionParameter.BINDING_TYPE);
         BindingType bindingType = BindingType.fromValue(bindingTypeStr);
 
-        CmisBinding binding = null;
-        switch (bindingType) {
-        case WEBSERVICES:
-            binding = BINDING_FACTORY.createCmisWebServicesBinding(parameters);
-            break;
-        case BROWSER:
-            binding = BINDING_FACTORY.createCmisBrowserBinding(parameters);
-            break;
-        default:
-            binding = BINDING_FACTORY.createCmisAtomPubBinding(parameters);
-            break;
-        }
+        CmisBinding binding = switch (bindingType) {
+            case WEBSERVICES -> BINDING_FACTORY.createCmisWebServicesBinding(parameters);
+            case BROWSER -> BINDING_FACTORY.createCmisBrowserBinding(parameters);
+            default -> BINDING_FACTORY.createCmisAtomPubBinding(parameters);
+        };
 
         return binding;
     }

@@ -143,37 +143,22 @@ public abstract class AbstractWebServicesService {
             errorContent = sb.toString();
         }
 
-        switch (ex.getFaultInfo().getType()) {
-        case CONSTRAINT:
-            return new CmisConstraintException(msg, code, errorContent, additionalData);
-        case CONTENT_ALREADY_EXISTS:
-            return new CmisContentAlreadyExistsException(msg, code, errorContent, additionalData);
-        case FILTER_NOT_VALID:
-            return new CmisFilterNotValidException(msg, code, errorContent, additionalData);
-        case INVALID_ARGUMENT:
-            return new CmisInvalidArgumentException(msg, code, errorContent, additionalData);
-        case NAME_CONSTRAINT_VIOLATION:
-            return new CmisNameConstraintViolationException(msg, code, errorContent, additionalData);
-        case NOT_SUPPORTED:
-            return new CmisNotSupportedException(msg, code, errorContent, additionalData);
-        case OBJECT_NOT_FOUND:
-            return new CmisObjectNotFoundException(msg, code, errorContent, additionalData);
-        case PERMISSION_DENIED:
-            return new CmisPermissionDeniedException(msg, code, errorContent, additionalData);
-        case RUNTIME:
-            return new CmisRuntimeException(msg, code, errorContent, additionalData);
-        case STORAGE:
-            return new CmisStorageException(msg, code, errorContent, additionalData);
-        case STREAM_NOT_SUPPORTED:
-            return new CmisStreamNotSupportedException(msg, code, errorContent, additionalData);
-        case UPDATE_CONFLICT:
-            return new CmisUpdateConflictException(msg, code, errorContent, additionalData);
-        case VERSIONING:
-            return new CmisVersioningException(msg, code, errorContent, additionalData);
-        default:
-        }
-
-        return new CmisRuntimeException("Unknown exception[" + ex.getFaultInfo().getType().value() + "]: " + msg);
+        return switch (ex.getFaultInfo().getType()) {
+            case CONSTRAINT -> new CmisConstraintException(msg, code, errorContent, additionalData);
+            case CONTENT_ALREADY_EXISTS -> new CmisContentAlreadyExistsException(msg, code, errorContent, additionalData);
+            case FILTER_NOT_VALID -> new CmisFilterNotValidException(msg, code, errorContent, additionalData);
+            case INVALID_ARGUMENT -> new CmisInvalidArgumentException(msg, code, errorContent, additionalData);
+            case NAME_CONSTRAINT_VIOLATION -> new CmisNameConstraintViolationException(msg, code, errorContent, additionalData);
+            case NOT_SUPPORTED -> new CmisNotSupportedException(msg, code, errorContent, additionalData);
+            case OBJECT_NOT_FOUND -> new CmisObjectNotFoundException(msg, code, errorContent, additionalData);
+            case PERMISSION_DENIED -> new CmisPermissionDeniedException(msg, code, errorContent, additionalData);
+            case RUNTIME -> new CmisRuntimeException(msg, code, errorContent, additionalData);
+            case STORAGE -> new CmisStorageException(msg, code, errorContent, additionalData);
+            case STREAM_NOT_SUPPORTED -> new CmisStreamNotSupportedException(msg, code, errorContent, additionalData);
+            case UPDATE_CONFLICT -> new CmisUpdateConflictException(msg, code, errorContent, additionalData);
+            case VERSIONING -> new CmisVersioningException(msg, code, errorContent, additionalData);
+            default -> new CmisRuntimeException("Unknown exception[" + ex.getFaultInfo().getType().value() + "]: " + msg);
+        };
     }
 
     private static String getNodeAsString(Node node) {

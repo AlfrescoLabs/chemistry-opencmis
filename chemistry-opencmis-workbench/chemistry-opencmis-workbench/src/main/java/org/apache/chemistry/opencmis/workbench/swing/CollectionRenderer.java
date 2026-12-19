@@ -91,21 +91,19 @@ public class CollectionRenderer extends DefaultTableCellRenderer {
             if (bold) {
                 sb.append("<b>");
             }
-            if (o == null) {
-                sb.append("<i>null</i>");
-            } else if (o instanceof GregorianCalendar) {
-                sb.append(ClientHelper.getDateString((GregorianCalendar) o));
-            } else if (o instanceof Choice<?>) {
-                Object choiceValue = ((Choice<?>) o).getValue();
-                if (choiceValue == null) {
-                    sb.append("<i>null</i>");
-                } else if (o instanceof GregorianCalendar) {
-                    sb.append(ClientHelper.getDateString((GregorianCalendar) o));
-                } else {
-                    ClientHelper.encodeHtml(sb, choiceValue.toString());
+            switch (o) {
+                case null -> sb.append("<i>null</i>");
+                case GregorianCalendar gregorianCalendar -> sb.append(ClientHelper.getDateString(gregorianCalendar));
+                case Choice<?> choice -> {
+                    Object choiceValue = choice.getValue();
+                    switch (choiceValue) {
+                        case null -> sb.append("<i>null</i>");
+                        case GregorianCalendar gregorianCalendarChoice ->
+                            sb.append(ClientHelper.getDateString(gregorianCalendarChoice));
+                        default -> ClientHelper.encodeHtml(sb, choiceValue.toString());
+                    }
                 }
-            } else {
-                ClientHelper.encodeHtml(sb, o.toString());
+                default -> ClientHelper.encodeHtml(sb, o.toString());
             }
             if (bold) {
                 sb.append("</b>");

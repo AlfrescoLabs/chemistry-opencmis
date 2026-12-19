@@ -401,24 +401,14 @@ public abstract class AbstractCmisService implements CmisService, ObjectInfoHand
         TypeDefinition type = getTypeDefinition(repositoryId, objectTypeId, null);
 
         // create object
-        String newId;
-        switch (type.getBaseTypeId()) {
-        case CMIS_DOCUMENT:
-            newId = createDocument(repositoryId, properties, folderId, contentStream, versioningState, policies, null,
+        String newId = switch (type.getBaseTypeId()) {
+            case CMIS_DOCUMENT -> createDocument(repositoryId, properties, folderId, contentStream, versioningState, policies, null,
                     null, extension);
-            break;
-        case CMIS_FOLDER:
-            newId = createFolder(repositoryId, properties, folderId, policies, null, null, extension);
-            break;
-        case CMIS_POLICY:
-            newId = createPolicy(repositoryId, properties, folderId, policies, null, null, extension);
-            break;
-        case CMIS_ITEM:
-            newId = createItem(repositoryId, properties, folderId, policies, null, null, extension);
-            break;
-        default:
-            newId = null;
-        }
+            case CMIS_FOLDER -> createFolder(repositoryId, properties, folderId, policies, null, null, extension);
+            case CMIS_POLICY -> createPolicy(repositoryId, properties, folderId, policies, null, null, extension);
+            case CMIS_ITEM -> createItem(repositoryId, properties, folderId, policies, null, null, extension);
+            default -> null;
+        };
 
         // check new object id
         if (newId == null) {
@@ -1347,41 +1337,41 @@ public abstract class AbstractCmisService implements CmisService, ObjectInfoHand
 
     protected String getStringProperty(ObjectData object, String name) {
         PropertyData<?> property = object.getProperties().getProperties().get(name);
-        if (property instanceof PropertyString) {
-            return ((PropertyString) property).getFirstValue();
-        }
-        return null;
+        return switch (property) {
+            case PropertyString ps -> ps.getFirstValue();
+            default -> null;
+        };
     }
 
     protected String getIdProperty(ObjectData object, String name) {
         PropertyData<?> property = object.getProperties().getProperties().get(name);
-        if (property instanceof PropertyId) {
-            return ((PropertyId) property).getFirstValue();
-        }
-        return null;
+        return switch (property) {
+            case PropertyId pi -> pi.getFirstValue();
+            default -> null;
+        };
     }
 
     protected GregorianCalendar getDateTimeProperty(ObjectData object, String name) {
         PropertyData<?> property = object.getProperties().getProperties().get(name);
-        if (property instanceof PropertyDateTime) {
-            return ((PropertyDateTime) property).getFirstValue();
-        }
-        return null;
+        return switch (property) {
+            case PropertyDateTime pdt -> pdt.getFirstValue();
+            default -> null;
+        };
     }
 
     protected Boolean getBooleanProperty(ObjectData object, String name) {
         PropertyData<?> property = object.getProperties().getProperties().get(name);
-        if (property instanceof PropertyBoolean) {
-            return ((PropertyBoolean) property).getFirstValue();
-        }
-        return null;
+        return switch (property) {
+            case PropertyBoolean pb -> pb.getFirstValue();
+            default -> null;
+        };
     }
 
     protected BigInteger getIntegerProperty(ObjectData object, String name) {
         PropertyData<?> property = object.getProperties().getProperties().get(name);
-        if (property instanceof PropertyInteger) {
-            return ((PropertyInteger) property).getFirstValue();
-        }
-        return null;
+        return switch (property) {
+            case PropertyInteger pi -> pi.getFirstValue();
+            default -> null;
+        };
     }
 }

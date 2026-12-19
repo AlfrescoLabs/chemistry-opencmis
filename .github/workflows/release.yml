@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., 1.2.0)'
+        required: true
+        type: string
+  push:
+    tags:
+      - 'release/workbench-*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Extract version from tag or input
+        id: version
+        env:
+          MANUAL_VERSION: ${{ github.event.inputs.version }}
+          GIT_REF: ${{ github.ref }}
+        run: |
+          if [[ "$GIT_REF" == refs/tags/* ]]; then
+            VERSION="${GIT_REF#refs/tags/release/workbench-}"
+          else
+            VERSION="$MANUAL_VERSION"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Release version: $VERSION"
+
+      - name: Update version in pom.xml
+        run: |
+          mvn versions:set -DnewVersion=${{ steps.version.outputs.version }} -DgenerateBackupPoms=false
+
+      - name: Build all modules
+        run: mvn clean install -DskipTests
+
+      - name: Run tests
+        run: mvn test
+
+      - name: Create workbench JAR
+        run: |
+          JAR_FILE="chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}.jar"
+          if [ ! -f "$JAR_FILE" ]; then
+            echo "ERROR: JAR file not found at $JAR_FILE"
+            exit 1
+          fi
+          echo "JAR_FILE=$JAR_FILE" >> $GITHUB_ENV
+
+      - name: Create workbench ZIP bundle
+        run: |
+          cd chemistry-opencmis-workbench/chemistry-opencmis-workbench/target
+          ASSEMBLY_ZIP=$(ls chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-full.zip 2>/dev/null || echo "NOT_FOUND")
+          if [ "$ASSEMBLY_ZIP" == "NOT_FOUND" ]; then
+            echo "ERROR: Assembly ZIP not found"
+            exit 1
+          fi
+          echo "ASSEMBLY_ZIP=$ASSEMBLY_ZIP" >> $GITHUB_ENV
+
+      - name: Create Mac app package
+        run: |
+          cd chemistry-opencmis-workbench/chemistry-opencmis-workbench/target
+          ASSEMBLY_APP=$(ls "CMIS Workbench ${{ steps.version.outputs.version }}.app.zip" 2>/dev/null || echo "NOT_FOUND")
+          if [ "$ASSEMBLY_APP" == "NOT_FOUND" ]; then
+            echo "ERROR: Mac app assembly not found"
+            exit 1
+          fi
+          echo "ASSEMBLY_APP=$ASSEMBLY_APP" >> $GITHUB_ENV
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1 (v0.1.15)
+        with:
+          tag_name: release/workbench-${{ steps.version.outputs.version }}
+          name: CMIS Workbench ${{ steps.version.outputs.version }}
+          body: |
+            # CMIS Workbench ${{ steps.version.outputs.version }}
+
+            Modernized with Java 21 features and bug fixes.
+
+            ## Artifacts
+            - **JAR**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}.jar
+            - **Sources JAR**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-sources.jar
+            - **ZIP Bundle**: chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-full.zip
+            - **Mac App**: CMIS Workbench ${{ steps.version.outputs.version }}.app.zip
+          files: |
+            chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}.jar
+            chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-sources.jar
+            chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/chemistry-opencmis-workbench-${{ steps.version.outputs.version }}-full.zip
+            chemistry-opencmis-workbench/chemistry-opencmis-workbench/target/CMIS Workbench ${{ steps.version.outputs.version }}.app.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare next release version
+        run: |
+          CURRENT_VERSION="${{ steps.version.outputs.version }}"
+          MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+          MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+          NEXT_MINOR=$((MINOR + 1))
+          NEXT_VERSION="$MAJOR.$NEXT_MINOR.0-SNAPSHOT"
+
+          echo "Bumping version from $CURRENT_VERSION to $NEXT_VERSION"
+          mvn versions:set -DnewVersion=$NEXT_VERSION -DgenerateBackupPoms=false
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pom.xml */pom.xml
+          git commit -m "chore: Bump version to next SNAPSHOT for next release" || true
+          git push
+
+      - name: Post-release summary
+        run: |
+          echo "✅ Release completed successfully!"
+          echo "📦 Version: ${{ steps.version.outputs.version }}"
+          echo "📄 GitHub Release: https://github.com/${{ github.repository }}/releases/tag/release/workbench-${{ steps.version.outputs.version }}"

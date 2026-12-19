@@ -215,6 +215,7 @@ public abstract class AbstractBrowserServiceCall extends AbstractServiceCall {
             transactionCookie.setMaxAge(expiry);
             transactionCookie.setPath(request.getContextPath() + request.getServletPath() + "/" + repositoryId);
             transactionCookie.setSecure(request.isSecure());
+            transactionCookie.setHttpOnly(true);
 
             response.addCookie(transactionCookie);
         }
@@ -342,73 +343,66 @@ public abstract class AbstractBrowserServiceCall extends AbstractServiceCall {
             strValues = (List<String>) value;
         }
 
-        PropertyData<?> propertyData = null;
-        switch (propDef.getPropertyType()) {
-        case STRING:
-            propertyData = new PropertyStringImpl(propDef.getId(), strValues);
-            break;
-        case ID:
-            propertyData = new PropertyIdImpl(propDef.getId(), strValues);
-            break;
-        case BOOLEAN:
-            List<Boolean> boolValues = new ArrayList<Boolean>(strValues.size());
-            for (String s : strValues) {
-                boolValues.add(Boolean.valueOf(s));
-            }
-            propertyData = new PropertyBooleanImpl(propDef.getId(), boolValues);
-            break;
-        case INTEGER:
-            List<BigInteger> intValues = new ArrayList<BigInteger>(strValues.size());
-            try {
+        PropertyData<?> propertyData = switch (propDef.getPropertyType()) {
+            case STRING -> new PropertyStringImpl(propDef.getId(), strValues);
+            case ID -> new PropertyIdImpl(propDef.getId(), strValues);
+            case BOOLEAN -> {
+                List<Boolean> boolValues = new ArrayList<Boolean>(strValues.size());
                 for (String s : strValues) {
-                    intValues.add(new BigInteger(s));
+                    boolValues.add(Boolean.valueOf(s));
                 }
-            } catch (NumberFormatException e) {
-                throw new CmisInvalidArgumentException(propDef.getId() + " value is not an integer value!", e);
+                yield new PropertyBooleanImpl(propDef.getId(), boolValues);
             }
-            propertyData = new PropertyIntegerImpl(propDef.getId(), intValues);
-            break;
-        case DECIMAL:
-            List<BigDecimal> decValues = new ArrayList<BigDecimal>(strValues.size());
-            try {
-                for (String s : strValues) {
-                    decValues.add(new BigDecimal(s));
-                }
-            } catch (NumberFormatException e) {
-                throw new CmisInvalidArgumentException(propDef.getId() + " value is not an integer value!", e);
-            }
-            propertyData = new PropertyDecimalImpl(propDef.getId(), decValues);
-            break;
-        case DATETIME:
-            List<GregorianCalendar> calValues = new ArrayList<GregorianCalendar>(strValues.size());
-            for (String s : strValues) {
-                GregorianCalendar cal;
+            case INTEGER -> {
+                List<BigInteger> intValues = new ArrayList<BigInteger>(strValues.size());
                 try {
-                    long timestamp = Long.parseLong(s);
-                    cal = new GregorianCalendar(DateTimeHelper.GMT);
-                    cal.setTimeInMillis(timestamp);
+                    for (String s : strValues) {
+                        intValues.add(new BigInteger(s));
+                    }
                 } catch (NumberFormatException e) {
-                    cal = DateTimeHelper.parseXmlDateTime(s);
+                    throw new CmisInvalidArgumentException(propDef.getId() + " value is not an integer value!", e);
                 }
-
-                if (cal == null) {
-                    throw new CmisInvalidArgumentException(propDef.getId() + " value is not an datetime value!");
-                }
-
-                calValues.add(cal);
+                yield new PropertyIntegerImpl(propDef.getId(), intValues);
             }
+            case DECIMAL -> {
+                List<BigDecimal> decValues = new ArrayList<BigDecimal>(strValues.size());
+                try {
+                    for (String s : strValues) {
+                        decValues.add(new BigDecimal(s));
+                    }
+                } catch (NumberFormatException e) {
+                    throw new CmisInvalidArgumentException(propDef.getId() + " value is not an integer value!", e);
+                }
+                yield new PropertyDecimalImpl(propDef.getId(), decValues);
+            }
+            case DATETIME -> {
+                List<GregorianCalendar> calValues = new ArrayList<GregorianCalendar>(strValues.size());
+                for (String s : strValues) {
+                    GregorianCalendar cal;
+                    try {
+                        long timestamp = Long.parseLong(s);
+                        cal = new GregorianCalendar(DateTimeHelper.GMT);
+                        cal.setTimeInMillis(timestamp);
+                    } catch (NumberFormatException e) {
+                        cal = DateTimeHelper.parseXmlDateTime(s);
+                    }
 
-            propertyData = new PropertyDateTimeImpl(propDef.getId(), calValues);
-            break;
-        case HTML:
-            propertyData = new PropertyHtmlImpl(propDef.getId(), strValues);
-            break;
-        case URI:
-            propertyData = new PropertyUriImpl(propDef.getId(), strValues);
-            break;
-        default:
-            assert false;
-        }
+                    if (cal == null) {
+                        throw new CmisInvalidArgumentException(propDef.getId() + " value is not an datetime value!");
+                    }
+
+                    calValues.add(cal);
+                }
+
+                yield new PropertyDateTimeImpl(propDef.getId(), calValues);
+            }
+            case HTML -> new PropertyHtmlImpl(propDef.getId(), strValues);
+            case URI -> new PropertyUriImpl(propDef.getId(), strValues);
+            default -> {
+                assert false;
+                yield null;
+            }
+        };
 
         return propertyData;
     }

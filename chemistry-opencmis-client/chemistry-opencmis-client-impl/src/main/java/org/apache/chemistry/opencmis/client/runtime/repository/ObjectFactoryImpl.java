@@ -145,9 +145,9 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             return null;
         }
 
-        BindingsObjectFactory bof = getBindingsObjectFactory();
+        var bof = getBindingsObjectFactory();
 
-        List<Ace> bindingAces = new ArrayList<Ace>();
+        var bindingAces = new ArrayList<Ace>();
         for (Ace ace : aces) {
             bindingAces.add(bof.createAccessControlEntry(ace.getPrincipalId(), ace.getPermissions()));
         }
@@ -157,18 +157,18 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
 
     @Override
     public Ace createAce(String principal, List<String> permissions) {
-        BindingsObjectFactory bof = getBindingsObjectFactory();
+        var bof = getBindingsObjectFactory();
 
-        Ace ace = bof.createAccessControlEntry(principal, permissions);
+        var ace = bof.createAccessControlEntry(principal, permissions);
 
         return ace;
     }
 
     @Override
     public Acl createAcl(List<Ace> aces) {
-        BindingsObjectFactory bof = getBindingsObjectFactory();
+        var bof = getBindingsObjectFactory();
 
-        Acl acl = bof.createAccessControlList(aces);
+        var acl = bof.createAccessControlList(aces);
 
         return acl;
     }
@@ -181,7 +181,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             return null;
         }
 
-        List<String> result = new ArrayList<String>();
+        var result = new ArrayList<String>();
 
         for (Policy policy : policies) {
             if ((policy != null) && (policy.getId() != null)) {
@@ -200,9 +200,9 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             throw new IllegalArgumentException("Rendition must be set!");
         }
 
-        long length = (rendition.getBigLength() == null ? -1 : rendition.getBigLength().longValue());
-        int height = (rendition.getBigHeight() == null ? -1 : rendition.getBigHeight().intValue());
-        int width = (rendition.getBigWidth() == null ? -1 : rendition.getBigWidth().intValue());
+        var length = (rendition.getBigLength() == null ? -1 : rendition.getBigLength().longValue());
+        var height = (rendition.getBigHeight() == null ? -1 : rendition.getBigHeight().intValue());
+        var width = (rendition.getBigWidth() == null ? -1 : rendition.getBigWidth().intValue());
 
         return new RenditionImpl(this.session, objectId, rendition.getStreamId(), rendition.getRenditionDocumentId(),
                 rendition.getKind(), length, rendition.getMimeType(), rendition.getTitle(), height, width);
@@ -232,7 +232,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             return null;
         }
 
-        BigInteger length = (contentStream.getLength() < 0 ? null : BigInteger.valueOf(contentStream.getLength()));
+        var length = (contentStream.getLength() < 0 ? null : BigInteger.valueOf(contentStream.getLength()));
 
         return getBindingsObjectFactory().createContentStream(contentStream.getFileName(), length,
                 contentStream.getMimeType(), contentStream.getStream());
@@ -242,23 +242,16 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
 
     @Override
     public ObjectType convertTypeDefinition(TypeDefinition typeDefinition) {
-        if (typeDefinition instanceof DocumentTypeDefinition) {
-            return new DocumentTypeImpl(this.session, (DocumentTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof FolderTypeDefinition) {
-            return new FolderTypeImpl(this.session, (FolderTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof RelationshipTypeDefinition) {
-            return new RelationshipTypeImpl(this.session, (RelationshipTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof PolicyTypeDefinition) {
-            return new PolicyTypeImpl(this.session, (PolicyTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof ItemTypeDefinition) {
-            return new ItemTypeImpl(this.session, (ItemTypeDefinition) typeDefinition);
-        } else if (typeDefinition instanceof SecondaryTypeDefinition) {
-            return new SecondaryTypeImpl(this.session, (SecondaryTypeDefinition) typeDefinition);
-        } else if (typeDefinition == null) {
-            throw new CmisRuntimeException("No base type supplied!");
-        } else {
-            throw new CmisRuntimeException("Unknown base type! Received " + typeDefinition.getClass().getName());
-        }
+        return switch (typeDefinition) {
+            case DocumentTypeDefinition docTypeDef -> new DocumentTypeImpl(this.session, docTypeDef);
+            case FolderTypeDefinition folderTypeDef -> new FolderTypeImpl(this.session, folderTypeDef);
+            case RelationshipTypeDefinition relTypeDef -> new RelationshipTypeImpl(this.session, relTypeDef);
+            case PolicyTypeDefinition policyTypeDef -> new PolicyTypeImpl(this.session, policyTypeDef);
+            case ItemTypeDefinition itemTypeDef -> new ItemTypeImpl(this.session, itemTypeDef);
+            case SecondaryTypeDefinition secondaryTypeDef -> new SecondaryTypeImpl(this.session, secondaryTypeDef);
+            case null -> throw new CmisRuntimeException("No base type supplied!");
+            default -> throw new CmisRuntimeException("Unknown base type! Received " + typeDefinition.getClass().getName());
+        };
     }
 
     @Override
@@ -268,7 +261,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             return null;
         }
 
-        PropertyData<?> typeProperty = objectData.getProperties().getProperties().get(PropertyIds.OBJECT_TYPE_ID);
+        var typeProperty = objectData.getProperties().getProperties().get(PropertyIds.OBJECT_TYPE_ID);
         if (!(typeProperty instanceof PropertyId)) {
             return null;
         }
@@ -392,7 +385,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         }
 
         // iterate through properties and convert them
-        Map<String, Property<?>> result = new LinkedHashMap<String, Property<?>>();
+        var result = new LinkedHashMap<String, Property<?>>();
         for (Map.Entry<String, PropertyData<?>> entry : properties.getProperties().entrySet()) {
             // find property definition
             Property<?> apiProperty = convertProperty(objectType, secondaryTypes, entry.getValue());
@@ -415,10 +408,10 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         if (type == null) {
             Object typeId = properties.get(PropertyIds.OBJECT_TYPE_ID);
 
-            if (typeId instanceof String) {
-                type = session.getTypeDefinition(typeId.toString());
-            } else if (typeId instanceof List && !((List) typeId).isEmpty() && ((List) typeId).get(0) instanceof String) {
-                type = session.getTypeDefinition(((List) typeId).get(0).toString());
+            if (typeId instanceof String typeIdStr) {
+                type = session.getTypeDefinition(typeIdStr);
+            } else if (typeId instanceof List<?> typeIdList && !typeIdList.isEmpty() && typeIdList.get(0) instanceof String) {
+                type = session.getTypeDefinition(typeIdList.get(0).toString());
             } else {
                 throw new IllegalArgumentException("Type or type property must be set!");
             }
@@ -426,17 +419,17 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
 
         // get secondary types
         Collection<SecondaryType> allSecondaryTypes = null;
-        Object secondaryTypeIds = properties.get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS);
-        if (secondaryTypeIds instanceof List) {
+        var secondaryTypeIds = properties.get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS);
+        if (secondaryTypeIds instanceof List<?> secondaryTypeIdList) {
             allSecondaryTypes = new ArrayList<SecondaryType>();
 
-            for (Object secondaryTypeId : (List<?>) secondaryTypeIds) {
+            for (Object secondaryTypeId : secondaryTypeIdList) {
                 if (!(secondaryTypeId instanceof String)) {
                     throw new IllegalArgumentException("Secondary types property contains an invalid entry: "
                             + secondaryTypeId);
                 }
 
-                ObjectType secondaryType = session.getTypeDefinition(secondaryTypeId.toString());
+                var secondaryType = session.getTypeDefinition(secondaryTypeId.toString());
                 if (!(secondaryType instanceof SecondaryType)) {
                     throw new IllegalArgumentException(
                             "Secondary types property contains a type that is not a secondary type: " + secondaryTypeId);
@@ -451,8 +444,8 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         }
 
         // some preparation
-        BindingsObjectFactory bof = getBindingsObjectFactory();
-        List<PropertyData<?>> propertyList = new ArrayList<PropertyData<?>>();
+        var bof = getBindingsObjectFactory();
+        var propertyList = new ArrayList<PropertyData<?>>();
 
         // the big loop
         for (Map.Entry<String, ?> property : properties.entrySet()) {
@@ -463,12 +456,11 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             String id = property.getKey();
             Object value = property.getValue();
 
-            if (value instanceof Property<?>) {
-                Property<?> p = (Property<?>) value;
-                if (!id.equals(p.getId())) {
-                    throw new IllegalArgumentException("Property id mismatch: '" + id + "' != '" + p.getId() + "'!");
+            if (value instanceof Property<?> prop) {
+                if (!id.equals(prop.getId())) {
+                    throw new IllegalArgumentException("Property id mismatch: '" + id + "' != '" + prop.getId() + "'!");
                 }
-                value = (p.getDefinition().getCardinality() == Cardinality.SINGLE ? p.getFirstValue() : p.getValues());
+                value = (prop.getDefinition().getCardinality() == Cardinality.SINGLE ? prop.getFirstValue() : prop.getValues());
             }
 
             // get the property definition
@@ -530,103 +522,117 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             }
 
             // assemble property
-            PropertyData<?> propertyData = null;
             Object firstValue = (isNullOrEmpty(values) ? null : values.get(0));
-
-            if (definition instanceof PropertyStringDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyStringData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
-                    propertyData = bof.createPropertyStringData(id, (List<String>) values);
-                } else {
-                    throwWrongTypeError(firstValue, "string", String.class, id);
-                }
-            } else if (definition instanceof PropertyIdDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyIdData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
-                    propertyData = bof.createPropertyIdData(id, (List<String>) values);
-                } else {
-                    throwWrongTypeError(firstValue, "string", String.class, id);
-                }
-            } else if (definition instanceof PropertyHtmlDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyHtmlData(id, (List<String>) values);
-                } else if (firstValue instanceof String) {
-                    propertyData = bof.createPropertyHtmlData(id, (List<String>) values);
-                } else {
-                    throwWrongTypeError(firstValue, "html", String.class, id);
-                }
-            } else if (definition instanceof PropertyUriDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyUriData(id, (List<String>) null);
-                } else if (firstValue instanceof String) {
-                    propertyData = bof.createPropertyUriData(id, (List<String>) values);
-                } else {
-                    throwWrongTypeError(firstValue, "uri", String.class, id);
-                }
-            } else if (definition instanceof PropertyIntegerDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyIntegerData(id, (List<BigInteger>) null);
-                } else if (firstValue instanceof BigInteger) {
-                    propertyData = bof.createPropertyIntegerData(id, (List<BigInteger>) values);
-                } else if ((firstValue instanceof Byte) || (firstValue instanceof Short)
-                        || (firstValue instanceof Integer) || (firstValue instanceof Long)) {
-                    // we accept all kinds of integers
-                    List<BigInteger> list = new ArrayList<BigInteger>(values.size());
-                    for (Object v : values) {
-                        list.add(BigInteger.valueOf(((Number) v).longValue()));
+            PropertyData<?> propertyData = switch (definition) {
+                case PropertyStringDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyStringData(id, (List<String>) null);
+                    } else if (firstValue instanceof String stringVal) {
+                        yield bof.createPropertyStringData(id, (List<String>) values);
+                    } else {
+                        throwWrongTypeError(firstValue, "string", String.class, id);
+                        yield null;
                     }
-
-                    propertyData = bof.createPropertyIntegerData(id, list);
-                } else {
-                    throwWrongTypeError(firstValue, "integer", BigInteger.class, id);
                 }
-            } else if (definition instanceof PropertyBooleanDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyBooleanData(id, (List<Boolean>) null);
-                } else if (firstValue instanceof Boolean) {
-                    propertyData = bof.createPropertyBooleanData(id, (List<Boolean>) values);
-                } else {
-                    throwWrongTypeError(firstValue, "boolean", Boolean.class, id);
-                }
-            } else if (definition instanceof PropertyDecimalDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyDecimalData(id, (List<BigDecimal>) null);
-                } else if (firstValue instanceof BigDecimal) {
-                    propertyData = bof.createPropertyDecimalData(id, (List<BigDecimal>) values);
-                } else if ((firstValue instanceof Float) || (firstValue instanceof Double)
-                        || (firstValue instanceof Byte) || (firstValue instanceof Short)
-                        || (firstValue instanceof Integer) || (firstValue instanceof Long)) {
-                    // we accept all kinds of integers
-                    // as well as floats and doubles
-                    List<BigDecimal> list = new ArrayList<BigDecimal>(values.size());
-                    for (Object v : values) {
-                        list.add(new BigDecimal(v.toString()));
+                case PropertyIdDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyIdData(id, (List<String>) null);
+                    } else if (firstValue instanceof String stringVal) {
+                        yield bof.createPropertyIdData(id, (List<String>) values);
+                    } else {
+                        throwWrongTypeError(firstValue, "string", String.class, id);
+                        yield null;
                     }
-
-                    propertyData = bof.createPropertyDecimalData(id, list);
-                } else {
-                    throwWrongTypeError(firstValue, "decimal", BigDecimal.class, id);
                 }
-            } else if (definition instanceof PropertyDateTimeDefinition) {
-                if (firstValue == null) {
-                    propertyData = bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) null);
-                } else if (firstValue instanceof GregorianCalendar) {
-                    propertyData = bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) values);
-                } else if (firstValue instanceof Date) {
-                    List<GregorianCalendar> list = new ArrayList<GregorianCalendar>(values.size());
-                    for (Object d : values) {
-                        GregorianCalendar cal = new GregorianCalendar();
-                        cal.setTimeZone(DateTimeHelper.GMT);
-                        cal.setTime((Date) d);
-                        list.add(cal);
+                case PropertyHtmlDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyHtmlData(id, (List<String>) values);
+                    } else if (firstValue instanceof String stringVal) {
+                        yield bof.createPropertyHtmlData(id, (List<String>) values);
+                    } else {
+                        throwWrongTypeError(firstValue, "html", String.class, id);
+                        yield null;
                     }
-                    propertyData = bof.createPropertyDateTimeData(id, list);
-                } else {
-                    throwWrongTypeError(firstValue, "datetime", GregorianCalendar.class, id);
                 }
-            }
+                case PropertyUriDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyUriData(id, (List<String>) null);
+                    } else if (firstValue instanceof String stringVal) {
+                        yield bof.createPropertyUriData(id, (List<String>) values);
+                    } else {
+                        throwWrongTypeError(firstValue, "uri", String.class, id);
+                        yield null;
+                    }
+                }
+                case PropertyIntegerDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyIntegerData(id, (List<BigInteger>) null);
+                    } else if (firstValue instanceof BigInteger bigIntVal) {
+                        yield bof.createPropertyIntegerData(id, (List<BigInteger>) values);
+                    } else if ((firstValue instanceof Byte) || (firstValue instanceof Short)
+                            || (firstValue instanceof Integer) || (firstValue instanceof Long)) {
+                        // we accept all kinds of integers
+                        var list = new ArrayList<BigInteger>(values.size());
+                        for (Object v : values) {
+                            list.add(BigInteger.valueOf(((Number) v).longValue()));
+                        }
+                        yield bof.createPropertyIntegerData(id, list);
+                    } else {
+                        throwWrongTypeError(firstValue, "integer", BigInteger.class, id);
+                        yield null;
+                    }
+                }
+                case PropertyBooleanDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyBooleanData(id, (List<Boolean>) null);
+                    } else if (firstValue instanceof Boolean boolVal) {
+                        yield bof.createPropertyBooleanData(id, (List<Boolean>) values);
+                    } else {
+                        throwWrongTypeError(firstValue, "boolean", Boolean.class, id);
+                        yield null;
+                    }
+                }
+                case PropertyDecimalDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyDecimalData(id, (List<BigDecimal>) null);
+                    } else if (firstValue instanceof BigDecimal bigDecVal) {
+                        yield bof.createPropertyDecimalData(id, (List<BigDecimal>) values);
+                    } else if ((firstValue instanceof Float) || (firstValue instanceof Double)
+                            || (firstValue instanceof Byte) || (firstValue instanceof Short)
+                            || (firstValue instanceof Integer) || (firstValue instanceof Long)) {
+                        // we accept all kinds of integers
+                        // as well as floats and doubles
+                        var list = new ArrayList<BigDecimal>(values.size());
+                        for (Object v : values) {
+                            list.add(new BigDecimal(v.toString()));
+                        }
+                        yield bof.createPropertyDecimalData(id, list);
+                    } else {
+                        throwWrongTypeError(firstValue, "decimal", BigDecimal.class, id);
+                        yield null;
+                    }
+                }
+                case PropertyDateTimeDefinition d -> {
+                    if (firstValue == null) {
+                        yield bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) null);
+                    } else if (firstValue instanceof GregorianCalendar calVal) {
+                        yield bof.createPropertyDateTimeData(id, (List<GregorianCalendar>) values);
+                    } else if (firstValue instanceof Date dateVal) {
+                        var list = new ArrayList<GregorianCalendar>(values.size());
+                        for (Object v : values) {
+                            GregorianCalendar cal = new GregorianCalendar();
+                            cal.setTimeZone(DateTimeHelper.GMT);
+                            cal.setTime((Date) v);
+                            list.add(cal);
+                        }
+                        yield bof.createPropertyDateTimeData(id, list);
+                    } else {
+                        throwWrongTypeError(firstValue, "datetime", GregorianCalendar.class, id);
+                        yield null;
+                    }
+                }
+                default -> null;
+            };
 
             // do we have something?
             if (propertyData == null) {
@@ -667,22 +673,15 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
         ObjectType type = getTypeFromObjectData(objectData);
 
         /* determine type */
-        switch (objectData.getBaseTypeId()) {
-        case CMIS_DOCUMENT:
-            return new DocumentImpl((SessionImpl) session, type, objectData, context);
-        case CMIS_FOLDER:
-            return new FolderImpl((SessionImpl) session, type, objectData, context);
-        case CMIS_POLICY:
-            return new PolicyImpl((SessionImpl) session, type, objectData, context);
-        case CMIS_RELATIONSHIP:
-            return new RelationshipImpl((SessionImpl) session, type, objectData, context);
-        case CMIS_ITEM:
-            return new ItemImpl((SessionImpl) session, type, objectData, context);
-        case CMIS_SECONDARY:
-            throw new CmisRuntimeException("Secondary type is used as object type: " + objectData.getBaseTypeId());
-        default:
-            throw new CmisRuntimeException("Unsupported base type: " + objectData.getBaseTypeId());
-        }
+        return switch (objectData.getBaseTypeId()) {
+            case CMIS_DOCUMENT -> new DocumentImpl((SessionImpl) session, type, objectData, context);
+            case CMIS_FOLDER -> new FolderImpl((SessionImpl) session, type, objectData, context);
+            case CMIS_POLICY -> new PolicyImpl((SessionImpl) session, type, objectData, context);
+            case CMIS_RELATIONSHIP -> new RelationshipImpl((SessionImpl) session, type, objectData, context);
+            case CMIS_ITEM -> new ItemImpl((SessionImpl) session, type, objectData, context);
+            case CMIS_SECONDARY -> throw new CmisRuntimeException("Secondary type is used as object type: " + objectData.getBaseTypeId());
+            default -> throw new CmisRuntimeException("Unsupported base type: " + objectData.getBaseTypeId());
+        };
     }
 
     @Override
@@ -740,7 +739,7 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
             return null;
         }
 
-        List<ChangeEvent> events = new ArrayList<ChangeEvent>();
+        var events = new ArrayList<ChangeEvent>();
         if (objectList.getObjects() != null) {
             for (ObjectData objectData : objectList.getObjects()) {
                 if (objectData == null) {
@@ -758,16 +757,12 @@ public class ObjectFactoryImpl implements ObjectFactory, Serializable {
     }
 
     private void throwWrongTypeError(Object obj, String type, Class<?> clazz, String id) {
-        String expectedTypes;
-        if (BigInteger.class.isAssignableFrom(clazz)) {
-            expectedTypes = "<BigInteger, Byte, Short, Integer, Long>";
-        } else if (BigDecimal.class.isAssignableFrom(clazz)) {
-            expectedTypes = "<BigDecimal, Double, Float, Byte, Short, Integer, Long>";
-        } else if (GregorianCalendar.class.isAssignableFrom(clazz)) {
-            expectedTypes = "<java.util.GregorianCalendar, java.util.Date>";
-        } else {
-            expectedTypes = clazz.getName();
-        }
+        String expectedTypes = switch (clazz) {
+            case Class<?> c when BigInteger.class.isAssignableFrom(c) -> "<BigInteger, Byte, Short, Integer, Long>";
+            case Class<?> c when BigDecimal.class.isAssignableFrom(c) -> "<BigDecimal, Double, Float, Byte, Short, Integer, Long>";
+            case Class<?> c when GregorianCalendar.class.isAssignableFrom(c) -> "<java.util.GregorianCalendar, java.util.Date>";
+            default -> clazz.getName();
+        };
 
         String message = "Property '" + id + "' is a " + type + " property. Expected type '" + expectedTypes
                 + "' but received a '" + obj.getClass().getName() + "' property.";

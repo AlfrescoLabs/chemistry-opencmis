@@ -131,12 +131,12 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             List<String> stids = (List<String>) objectData.getProperties().getProperties()
                     .get(PropertyIds.SECONDARY_OBJECT_TYPE_IDS).getValues();
             if (isNotEmpty(stids)) {
-                secondaryTypes = new ArrayList<SecondaryType>(stids.size());
+                this.secondaryTypes = new ArrayList<SecondaryType>(stids.size());
                 for (String stid : stids) {
                     if (stid != null) {
                         ObjectType type = session.getTypeDefinition(stid);
                         if (type instanceof SecondaryType) {
-                            secondaryTypes.add((SecondaryType) type);
+                            this.secondaryTypes.add((SecondaryType) type);
                         }
                     }
                 }
@@ -159,9 +159,9 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
 
         // handle renditions
         if (objectData.getRenditions() != null && !objectData.getRenditions().isEmpty()) {
-            renditions = new ArrayList<Rendition>(objectData.getRenditions().size());
+            this.renditions = new ArrayList<Rendition>(objectData.getRenditions().size());
             for (RenditionData rd : objectData.getRenditions()) {
-                renditions.add(of.convertRendition(getId(), rd));
+                this.renditions.add(of.convertRendition(getId(), rd));
             }
         } else {
             renditions = null;
@@ -217,11 +217,11 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
 
         // handle relationships
         if (objectData.getRelationships() != null && !objectData.getRelationships().isEmpty()) {
-            relationships = new ArrayList<Relationship>(objectData.getRelationships().size());
+            this.relationships = new ArrayList<Relationship>(objectData.getRelationships().size());
             for (ObjectData rod : objectData.getRelationships()) {
                 CmisObject relationship = of.convertObject(rod, this.creationContext);
                 if (relationship instanceof Relationship) {
-                    relationships.add((Relationship) relationship);
+                    this.relationships.add((Relationship) relationship);
                 }
             }
         } else {
@@ -447,7 +447,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             return updateProperties(properties, refresh);
         }
 
-        List<String> secondaryTypeIds = new ArrayList<String>();
+        var secondaryTypeIds = new ArrayList<String>();
 
         readLock();
         try {
@@ -477,7 +477,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
         }
 
         // set up properties
-        Map<String, Object> newProperties = new HashMap<String, Object>();
+        var newProperties = new HashMap<String, Object>();
         if (properties != null) {
             newProperties.putAll(properties);
         }
@@ -492,7 +492,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             throw new IllegalArgumentException("New name must not be empty!");
         }
 
-        Map<String, Object> prop = new HashMap<String, Object>(2);
+        var prop = new HashMap<String, Object>(2);
         prop.put(PropertyIds.NAME, newName);
 
         return updateProperties(prop);
@@ -504,7 +504,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             throw new IllegalArgumentException("New name must not be empty!");
         }
 
-        Map<String, Object> prop = new HashMap<String, Object>(2);
+        var prop = new HashMap<String, Object>(2);
         prop.put(PropertyIds.NAME, newName);
 
         return updateProperties(prop, refresh);
@@ -752,7 +752,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
             return Collections.emptySet();
         }
 
-        HashSet<String> result = new HashSet<String>();
+        var result = new HashSet<String>();
 
         for (Ace ace : acl.getAces()) {
             if (principalId.equals(ace.getPrincipalId()) && ace.getPermissions() != null) {
@@ -831,12 +831,12 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
         writeLock();
         try {
             if (policies == null) {
-                policies = new ArrayList<Policy>(policyIds.size());
+                this.policies = new ArrayList<Policy>(policyIds.size());
                 for (String pid : policyIds) {
                     try {
                         CmisObject policy = session.getObject(pid);
                         if (policy instanceof Policy) {
-                            policies.add((Policy) policy);
+                            this.policies.add((Policy) policy);
                         }
                     } catch (CmisObjectNotFoundException nfe) {
                         // ignore
@@ -858,7 +858,7 @@ public abstract class AbstractCmisObject implements CmisObject, Serializable {
                 return null;
             }
 
-            List<ObjectId> result = new ArrayList<ObjectId>(policyIds.size());
+            var result = new ArrayList<ObjectId>(policyIds.size());
             for (String pid : policyIds) {
                 result.add(session.createObjectId(pid));
             }

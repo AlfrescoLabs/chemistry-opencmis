@@ -399,10 +399,10 @@ public class QueryFrame extends JFrame {
 
         private int columnCount = 0;
         private int rowCount = 0;
-        private final Map<String, Integer> columnMapping = new HashMap<String, Integer>();
-        private final Map<Integer, Map<Integer, Object>> data = new HashMap<Integer, Map<Integer, Object>>();
-        private final Map<Integer, Map<Integer, List<?>>> multivalue = new HashMap<Integer, Map<Integer, List<?>>>();
-        private final Map<Integer, Class<?>> columnClass = new HashMap<Integer, Class<?>>();
+        private final Map<String, Integer> columnMapping = new HashMap<>();
+        private final Map<Integer, Map<Integer, Object>> data = new HashMap<>();
+        private final Map<Integer, Map<Integer, List<?>>> multivalue = new HashMap<>();
+        private final Map<Integer, Class<?>> columnClass = new HashMap<>();
 
         public ResultTableModel() {
         }
@@ -436,8 +436,7 @@ public class QueryFrame extends JFrame {
                 return;
             }
 
-            if (value instanceof List<?>) {
-                List<?> values = (List<?>) value;
+            if (value instanceof List<?> values) {
                 if (values.isEmpty()) {
                     return;
                 }
@@ -454,8 +453,8 @@ public class QueryFrame extends JFrame {
                 }
             }
 
-            if (value instanceof GregorianCalendar) {
-                value = ClientHelper.getDateString((GregorianCalendar) value);
+            if (value instanceof GregorianCalendar cal) {
+                value = ClientHelper.getDateString(cal);
             }
 
             columnClass.put(col, value.getClass());

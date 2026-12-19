@@ -286,24 +286,18 @@ public final class AtomEntryParser {
                 QName name = parser.getName();
 
                 if (XMLConstants.NAMESPACE_RESTATOM.equals(name.getNamespaceURI())) {
-                    if (TAG_OBJECT.equals(name.getLocalPart())) {
-                        parseObject(parser);
-                    } else if (TAG_TYPE.equals(name.getLocalPart())) {
-                        parseTypeDefinition(parser);
-                    } else if (TAG_BULK_UPDATE.equals(name.getLocalPart())) {
-                        parseBulkUpdate(parser);
-                    } else if (TAG_CONTENT.equals(name.getLocalPart())) {
-                        parseCmisContent(parser);
-                    } else {
-                        XMLUtils.skip(parser);
+                    switch (name.getLocalPart()) {
+                        case TAG_OBJECT -> parseObject(parser);
+                        case TAG_TYPE -> parseTypeDefinition(parser);
+                        case TAG_BULK_UPDATE -> parseBulkUpdate(parser);
+                        case TAG_CONTENT -> parseCmisContent(parser);
+                        default -> XMLUtils.skip(parser);
                     }
                 } else if (XMLConstants.NAMESPACE_ATOM.equals(name.getNamespaceURI())) {
-                    if (TAG_CONTENT.equals(name.getLocalPart())) {
-                        parseAtomContent(parser);
-                    } else if (TAG_TITLE.equals(name.getLocalPart())) {
-                        atomTitle = XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH);
-                    } else {
-                        XMLUtils.skip(parser);
+                    switch (name.getLocalPart()) {
+                        case TAG_CONTENT -> parseAtomContent(parser);
+                        case TAG_TITLE -> atomTitle = XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH);
+                        default -> XMLUtils.skip(parser);
                     }
                 } else {
                     XMLUtils.skip(parser);
@@ -384,26 +378,32 @@ public final class AtomEntryParser {
             }
         }
 
-        TempStoreOutputStream tsos = null;
-        if (type.equals("text")) {
-            mimeType = "text/plain";
-            tsos = readContentBytes(parser, mimeType);
-        } else if (type.equals("html")) {
-            mimeType = "text/html";
-            tsos = readContentBytes(parser, mimeType);
-        } else if (type.equals("xhtml")) {
-            mimeType = "application/xhtml+xml";
-            tsos = copy(parser, mimeType);
-        } else if (type.endsWith("/xml") || type.endsWith("+xml")) {
-            mimeType = type;
-            tsos = copy(parser, mimeType);
-        } else if (type.startsWith("text/")) {
-            mimeType = type;
-            tsos = readContentBytes(parser, mimeType);
-        } else {
-            mimeType = type;
-            tsos = readBase64(parser, mimeType, null);
-        }
+        TempStoreOutputStream tsos = switch (type) {
+            case "text" -> {
+                mimeType = "text/plain";
+                yield readContentBytes(parser, mimeType);
+            }
+            case "html" -> {
+                mimeType = "text/html";
+                yield readContentBytes(parser, mimeType);
+            }
+            case "xhtml" -> {
+                mimeType = "application/xhtml+xml";
+                yield copy(parser, mimeType);
+            }
+            case String s when s.endsWith("/xml") || s.endsWith("+xml") -> {
+                mimeType = type;
+                yield copy(parser, mimeType);
+            }
+            case String s when s.startsWith("text/") -> {
+                mimeType = type;
+                yield readContentBytes(parser, mimeType);
+            }
+            default -> {
+                mimeType = type;
+                yield readBase64(parser, mimeType, null);
+            }
+        };
 
         atomContentStream.setMimeType(mimeType);
 
@@ -438,30 +438,33 @@ public final class AtomEntryParser {
             if (event == XMLStreamConstants.START_ELEMENT) {
                 QName name = parser.getName();
 
-                if (XMLConstants.NAMESPACE_RESTATOM.equals(name.getNamespaceURI())) {
-                    if (TAG_MEDIATYPE.equals(name.getLocalPart())) {
-                        cmisContentStream.setMimeType(XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH));
-                    } else if (TAG_BASE64.equals(name.getLocalPart())) {
-                        TempStoreOutputStream tsos = readBase64(parser, cmisContentStream.getMimeType(),
-                                cmisContentStream.getFileName());
-                        try {
-                            cmisContentStream.setStream(tsos.getInputStream());
-                            cmisContentStream.setLength(BigInteger.valueOf(tsos.getLength()));
-                        } catch (IOException e) {
-                            tsos.destroy(e);
-                            throw e;
+                switch (name.getNamespaceURI()) {
+                    case XMLConstants.NAMESPACE_RESTATOM -> {
+                        switch (name.getLocalPart()) {
+                            case TAG_MEDIATYPE ->
+                                cmisContentStream.setMimeType(XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH));
+                            case TAG_BASE64 -> {
+                                TempStoreOutputStream tsos = readBase64(parser, cmisContentStream.getMimeType(),
+                                        cmisContentStream.getFileName());
+                                try {
+                                    cmisContentStream.setStream(tsos.getInputStream());
+                                    cmisContentStream.setLength(BigInteger.valueOf(tsos.getLength()));
+                                } catch (IOException e) {
+                                    tsos.destroy(e);
+                                    throw e;
+                                }
+                            }
+                            default -> XMLUtils.skip(parser);
                         }
-                    } else {
-                        XMLUtils.skip(parser);
                     }
-                } else if (XMLConstants.NAMESPACE_APACHE_CHEMISTRY.equals(name.getNamespaceURI())) {
-                    if (TAG_FILENAME.equals(name.getLocalPart())) {
-                        cmisContentStream.setFileName(XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH));
-                    } else {
-                        XMLUtils.skip(parser);
+                    case XMLConstants.NAMESPACE_APACHE_CHEMISTRY -> {
+                        if (TAG_FILENAME.equals(name.getLocalPart())) {
+                            cmisContentStream.setFileName(XMLUtils.readText(parser, XMLConstraints.MAX_STRING_LENGTH));
+                        } else {
+                            XMLUtils.skip(parser);
+                        }
                     }
-                } else {
-                    XMLUtils.skip(parser);
+                    default -> XMLUtils.skip(parser);
                 }
             } else if (event == XMLStreamConstants.END_ELEMENT) {
                 break;
@@ -490,16 +493,20 @@ public final class AtomEntryParser {
                 int event = parser.getEventType();
                 if (event == XMLStreamConstants.END_ELEMENT) {
                     break;
-                } else if (event == XMLStreamConstants.CHARACTERS) {
-                    String s = parser.getText();
-                    if (s != null) {
-                        byte[] bytes = IOUtils.toUTF8Bytes(s);
-                        bufferStream.write(bytes);
-                        cappedStream.deductBytes(bytes.length);
+                }
+                switch (event) {
+                    case XMLStreamConstants.CHARACTERS -> {
+                        String s = parser.getText();
+                        if (s != null) {
+                            byte[] bytes = IOUtils.toUTF8Bytes(s);
+                            bufferStream.write(bytes);
+                            cappedStream.deductBytes(bytes.length);
+                        }
                     }
-                } else if (event == XMLStreamConstants.START_ELEMENT) {
-                    bufferStream.destroy(null);
-                    throw new CmisInvalidArgumentException("Unexpected tag: " + parser.getName());
+                    case XMLStreamConstants.START_ELEMENT -> {
+                        bufferStream.destroy(null);
+                        throw new CmisInvalidArgumentException("Unexpected tag: " + parser.getName());
+                    }
                 }
 
                 if (!XMLUtils.next(parser)) {
@@ -536,23 +543,27 @@ public final class AtomEntryParser {
         try {
             while (true) {
                 int event = parser.getEventType();
-                if (event == XMLStreamConstants.END_ELEMENT) {
-                    break;
-                } else if (event == XMLStreamConstants.CHARACTERS) {
-                    int len = parser.getTextLength();
-                    if (len > 0) {
-                        char[] chars = parser.getTextCharacters();
-                        int offset = parser.getTextStart();
-                        for (int i = 0; i < len; i++) {
-                            // it's base64/ASCII
-                            b64stream.write(chars[offset + i]);
-                        }
-                        cappedStream.deductBytes(len);
+                switch (event) {
+                    case XMLStreamConstants.END_ELEMENT -> {
+                        break;
                     }
-                } else if (event == XMLStreamConstants.START_ELEMENT) {
-                    b64stream.close();
-                    bufferStream.destroy(null);
-                    throw new CmisInvalidArgumentException("Unexpected tag: " + parser.getName());
+                    case XMLStreamConstants.CHARACTERS -> {
+                        int len = parser.getTextLength();
+                        if (len > 0) {
+                            char[] chars = parser.getTextCharacters();
+                            int offset = parser.getTextStart();
+                            for (int i = 0; i < len; i++) {
+                                // it's base64/ASCII
+                                b64stream.write(chars[offset + i]);
+                            }
+                            cappedStream.deductBytes(len);
+                        }
+                    }
+                    case XMLStreamConstants.START_ELEMENT -> {
+                        b64stream.close();
+                        bufferStream.destroy(null);
+                        throw new CmisInvalidArgumentException("Unexpected tag: " + parser.getName());
+                    }
                 }
 
                 if (!XMLUtils.next(parser)) {
@@ -593,23 +604,24 @@ public final class AtomEntryParser {
             int level = 1;
             while (XMLUtils.next(parser)) {
                 int event = parser.getEventType();
-                if (event == XMLStreamConstants.START_ELEMENT) {
-                    copyStartElement(parser, writer);
-                    level++;
-                } else if (event == XMLStreamConstants.CHARACTERS) {
-                    writer.writeCharacters(parser.getText());
-                } else if (event == XMLStreamConstants.COMMENT) {
-                    writer.writeComment(parser.getText());
-                } else if (event == XMLStreamConstants.CDATA) {
-                    writer.writeCData(parser.getText());
-                } else if (event == XMLStreamConstants.END_ELEMENT) {
-                    level--;
-                    if (level == 0) {
+                switch (event) {
+                    case XMLStreamConstants.START_ELEMENT -> {
+                        copyStartElement(parser, writer);
+                        level++;
+                    }
+                    case XMLStreamConstants.CHARACTERS -> writer.writeCharacters(parser.getText());
+                    case XMLStreamConstants.COMMENT -> writer.writeComment(parser.getText());
+                    case XMLStreamConstants.CDATA -> writer.writeCData(parser.getText());
+                    case XMLStreamConstants.END_ELEMENT -> {
+                        level--;
+                        if (level == 0) {
+                            break;
+                        }
+                        writer.writeEndElement();
+                    }
+                    default -> {
                         break;
                     }
-                    writer.writeEndElement();
-                } else {
-                    break;
                 }
             }
 

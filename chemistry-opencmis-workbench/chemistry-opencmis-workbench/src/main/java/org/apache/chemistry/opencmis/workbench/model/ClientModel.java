@@ -25,7 +25,12 @@ import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -290,17 +295,34 @@ public class ClientModel {
     }
 
     public ContentStream createContentStream(String filename) throws FileNotFoundException {
-        ContentStream content = null;
-        if ((filename != null) && (filename.length() > 0)) {
-            File file = new File(filename);
-            InputStream stream = new LoggingInputStream(new BufferedInputStream(new FileInputStream(file), 512 * 1024),
-                    file.getName());
-
-            content = getClientSession().getSession().getObjectFactory()
-                    .createContentStream(file.getName(), file.length(), MimeTypes.getMIMEType(file), stream);
+        if (filename == null || filename.trim().isEmpty()) {
+            return null;
         }
 
-        return content;
+        // validate and sanitize the user supplied path before using it
+        if (filename.indexOf('\0') >= 0) {
+            throw new FileNotFoundException("Invalid file path.");
+        }
+
+        Path path;
+        try {
+            // normalize ".." segments and resolve symbolic links to the real target
+            path = Paths.get(filename.trim()).toAbsolutePath().normalize().toRealPath();
+        } catch (InvalidPathException | IOException e) {
+            throw new FileNotFoundException("File not found or invalid path.");
+        }
+
+        // only regular, readable files (no directories, devices, pipes)
+        if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
+            throw new FileNotFoundException("Not a readable file: " + path.getFileName());
+        }
+
+        File file = path.toFile();
+        InputStream stream = new LoggingInputStream(new BufferedInputStream(new FileInputStream(file), 512 * 1024),
+                file.getName());
+
+        return getClientSession().getSession().getObjectFactory().createContentStream(file.getName(), file.length(),
+                MimeTypes.getMIMEType(file), stream);
     }
 
     public ObjectId createDocument(String name, String type, String filename, Map<String, Object> additionalProperties,

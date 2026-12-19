@@ -147,6 +147,7 @@
         <apacheclient.version>4.5.14</apacheclient.version>
         <cxf.version>3.6.3</cxf.version>
         <okhttp.version>4.11.0</okhttp.version>
+        <commons-text.version>1.15.0</commons-text.version>
     </properties>
 
     <build>

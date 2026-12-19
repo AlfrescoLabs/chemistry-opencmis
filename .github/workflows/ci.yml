@@ -39,11 +39,9 @@ jobs:
 
       - name: Run test suites
         run: mvn test
-        continue-on-error: true
 
       - name: Code quality checks (SonarQube, Checkstyle, etc.)
         run: mvn verify -DskipTests
-        continue-on-error: true
 
       - name: Upload workbench JAR as artifact
         uses: actions/upload-artifact@v4
@@ -64,7 +62,7 @@ jobs:
           retention-days: 30
 
       - name: Publish test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         if: always()
         with:
           files: |

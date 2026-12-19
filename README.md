@@ -2,6 +2,15 @@
 
 OpenCMIS is a collection of Java libraries, frameworks and tools around the CMIS (Content Management Interoperability Services) specification.
 
+**THIS PROJECT SPECIFICALLY TARGETS PROVIDING THE CMIS WORKBENCH.**
+
+_It does not build the following modules:_
+* chemistry-opencmis-android
+* chemistry-opencmis-bridge
+* chemistry-opencmis-dist
+* chemistry-opencmis-osgi
+* chemistry-opencmis-server
+
 ## Supported Specifications
 
 OpenCMIS supports the following CMIS specification versions:
@@ -67,3 +76,5 @@ OpenCMIS uses some libraries with open source licenses that require reciprocal l
 Some libraries used by OpenCMIS are dual-licensed under different open source licenses. These libraries are redistributed under the license whose terms are compatible with the Apache License.
 
 See the LICENSE file included in all Apache Chemistry OpenCMIS packages for full licensing details.
+
+See the THIRD-PARTY_LICENSES file the list of the dependencies included and their licenses.
